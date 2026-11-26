@@ -1,0 +1,92 @@
+/* =========================================================
+   MAKİNE ŞEHRİ — TEMA DOSYASI
+   Bütün renkler, yazı tipleri ve ortak parçalar burada.
+   Başka bir sayfada yeni renk TANIMLANMAZ, buradaki değişkenler kullanılır.
+   ========================================================= */
+
+/* ---- 1. Yazı tipleri (internetsiz çalışsın diye lib/fonts klasöründen yüklenir) ----
+   latin: İngilizce harfler + ç ö ü ı
+   latin-ext: ğ ş İ gibi Türkçe harfler */
+@font-face{font-family:'Fredoka';font-weight:400;font-display:swap;src:url('../lib/fonts/fredoka-latin-400-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Fredoka';font-weight:400;font-display:swap;src:url('../lib/fonts/fredoka-latin-ext-400-normal.woff2') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Fredoka';font-weight:600;font-display:swap;src:url('../lib/fonts/fredoka-latin-600-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Fredoka';font-weight:600;font-display:swap;src:url('../lib/fonts/fredoka-latin-ext-600-normal.woff2') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Fredoka';font-weight:700;font-display:swap;src:url('../lib/fonts/fredoka-latin-700-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Fredoka';font-weight:700;font-display:swap;src:url('../lib/fonts/fredoka-latin-ext-700-normal.woff2') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Nunito Sans';font-weight:400;font-display:swap;src:url('../lib/fonts/nunito-sans-latin-400-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Nunito Sans';font-weight:400;font-display:swap;src:url('../lib/fonts/nunito-sans-latin-ext-400-normal.woff2') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Nunito Sans';font-weight:700;font-display:swap;src:url('../lib/fonts/nunito-sans-latin-700-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Nunito Sans';font-weight:700;font-display:swap;src:url('../lib/fonts/nunito-sans-latin-ext-700-normal.woff2') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+
+/* ---- 2. Renkler ve ölçüler (CSS değişkenleri) ----
+   var(--turuncu) gibi kullanılır. Rengi değiştirmek için sadece burayı değiştir. */
+:root{
+  --gece:#111A2E;      /* ana arka plan (koyu lacivert) */
+  --panel:#1B2742;     /* kart ve kutu arka planı */
+  --cizgi:#2C3B5E;     /* kenarlıklar, kilitli öğeler */
+  --kilit:#6B7A92;     /* kilitli yazılar */
+  --krem:#F6F3EC;      /* ana yazı rengi */
+  --soluk:#B9C7D6;     /* ikincil yazı rengi */
+  --turuncu:#F2A93B;   /* vurgu: şu an açık olan, XP */
+  --turkuaz:#3CC6B5;   /* başarı: bitmiş olan */
+  --kirmizi:#E8684A;   /* uyarı */
+  --yazi-baslik:'Fredoka','Trebuchet MS',sans-serif;
+  --yazi-govde:'Nunito Sans',Arial,sans-serif;
+  --kose:20px;         /* kutuların köşe yuvarlaklığı */
+}
+
+/* ---- 3. Genel sayfa ayarları ---- */
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--gece);
+  color:var(--krem);
+  font-family:var(--yazi-govde);
+  font-size:18px;
+  line-height:1.5;
+  min-height:100vh;
+}
+h1,h2,h3{font-family:var(--yazi-baslik);font-weight:600;margin:0;line-height:1.15}
+a{color:inherit}
+button{font-family:inherit}
+
+/* ---- 4. Üst bar (logo + XP + seri + rozet) ---- */
+.ust-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:16px 32px;border-bottom:2px solid var(--cizgi);
+  position:sticky;top:0;background:var(--gece);z-index:10;
+}
+.logo{font-family:var(--yazi-baslik);font-size:28px;font-weight:700;text-decoration:none}
+.logo span{color:var(--turuncu)}
+.rozetler{display:flex;gap:10px;flex-wrap:wrap}
+
+/* ---- 5. Ortak parçalar ---- */
+.cip{                               /* küçük yuvarlak etiket */
+  display:inline-flex;align-items:center;gap:6px;
+  font-weight:700;font-size:16px;padding:8px 16px;border-radius:999px;
+  background:var(--cizgi);color:var(--krem);
+}
+.cip.vurgu{background:var(--turuncu);color:var(--gece)}
+.cip.basari{background:var(--turkuaz);color:var(--gece)}
+
+.dugme{                             /* büyük düğme: dokunmatik için en az 48px */
+  min-height:48px;padding:12px 28px;border:none;border-radius:999px;
+  font-size:18px;font-weight:700;cursor:pointer;
+  background:var(--turuncu);color:var(--gece);
+}
+.dugme.ikincil{background:var(--cizgi);color:var(--krem)}
+.dugme:active{transform:scale(.97)}
+
+.kart{background:var(--panel);border-radius:var(--kose);padding:24px}
+
+.kapsayici{max-width:1200px;margin:0 auto;padding:32px}
+.soluk{color:var(--soluk)}
+
+/* ---- 6. Bildirim (ekranın altında beliren kısa mesaj) ---- */
+.bildirim{
+  position:fixed;left:50%;bottom:32px;transform:translate(-50%,40px);
+  background:var(--krem);color:var(--gece);font-weight:700;
+  padding:14px 24px;border-radius:999px;opacity:0;pointer-events:none;
+  transition:opacity .25s,transform .25s;z-index:50;
+}
+.bildirim.gorunur{opacity:1;transform:translate(-50%,0)}

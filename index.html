@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<!-- ANA SAYFA: Şehir haritası. Duraklar ve oyunlar js/veri.js dosyasından okunur. -->
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Makine Şehri</title>
+  <link rel="stylesheet" href="css/tema.css">
+  <link rel="stylesheet" href="css/harita.css">
+</head>
+<body>
+
+  <!-- Üst bar: XP, seri ve rozet sayısı js/ilerleme.js tarafından doldurulur -->
+  <header class="ust-bar">
+    <a class="logo" href="index.html">Makine <span>Şehri</span></a>
+    <div class="rozetler">
+      <span class="cip vurgu" id="xp">0 XP</span>
+      <span class="cip" id="seri">Seri: 0 gün</span>
+      <span class="cip" id="rozet">Rozet: 0 / 4</span>
+      <span class="cip basari">Misafir</span>
+    </div>
+  </header>
+
+  <main class="kapsayici">
+    <div class="giris">
+      <h1>Şehri makinelerle kur</h1>
+      <p class="soluk">Her durak yeni bir makine. Bitirdiğin durak yanar, sıradaki durak ve bir oyun açılır.</p>
+    </div>
+
+    <!-- Harita: içi aşağıdaki haritayiCiz() fonksiyonuyla doldurulur -->
+    <svg class="harita" id="harita" viewBox="0 0 1664 620" role="img" aria-label="Yedi duraklı şehir haritası"></svg>
+    <p class="aciklama-satiri soluk">Turkuaz: bitti · Turuncu: şu an açık · Gri ve kesik çizgili: kilitli</p>
+
+    <h2 class="oyunlar-baslik">Oyunlar</h2>
+    <div class="oyun-izgara" id="oyunlar"></div>
+
+    <!-- Geçici test düğmeleri. Site bitince silinecek. -->
+    <div class="alt-arac">
+      <button class="dugme ikincil" id="test-bitir">Test: sıradaki durağı bitir</button>
+      <button class="dugme ikincil" id="test-sifirla">Test: her şeyi sıfırla</button>
+    </div>
+  </main>
+
+  <!-- Sıra önemli: önce veri, sonra ilerleme, sonra bu sayfanın kodu -->
+  <script src="js/veri.js"></script>
+  <script src="js/ilerleme.js"></script>
+  <script>
+    const SVG_NS = "http://www.w3.org/2000/svg";
+
+    // SVG içinde yeni bir öğe oluşturur. Örnek: svgOge("circle", {cx: 10, r: 5})
+    function svgOge(etiket, ozellikler) {
+      const oge = document.createElementNS(SVG_NS, etiket);
+      for (const ad in ozellikler) oge.setAttribute(ad, ozellikler[ad]);
+      return oge;
+    }
+
+    // İki durak arasındaki kıvrımlı yolu çizer (S biçimli eğri)
+    function yolMetni(sonNo) {
+      let d = "M" + DURAKLAR[0].x + " " + DURAKLAR[0].y;
+      for (let i = 1; i <= sonNo; i++) {
+        const onceki = DURAKLAR[i - 1], simdiki = DURAKLAR[i];
+        const ortaX = (onceki.x + simdiki.x) / 2;
+        d += " C " + ortaX + " " + onceki.y + ", " + ortaX + " " + simdiki.y + ", " + simdiki.x + " " + simdiki.y;
+      }
+      return d;
+    }
+
+    function haritayiCiz() {
+      const harita = document.getElementById("harita");
+      harita.innerHTML = "";
+      const k = Ilerleme.durum();
+
+      // 1) Yolun tamamı (gri, kesik) ve bitmiş kısmı (turkuaz)
+      harita.appendChild(svgOge("path", { d: yolMetni(DURAKLAR.length - 1), class: "yol-arka" }));
+      const sonBiten = Math.max.apply(null, [-1].concat(k.bitenler));
+      if (sonBiten >= 0) {
+        const nereye = Math.min(sonBiten + 1, DURAKLAR.length - 1);
+        harita.appendChild(svgOge("path", { d: yolMetni(nereye), class: "yol-on" }));
+      }
+
+      // 2) Duraklar
+      DURAKLAR.forEach(function (durak) {
+        const hal = Ilerleme.durakBittiMi(durak.no) ? "bitti" : (Ilerleme.durakAcikMi(durak.no) ? "acik" : "kilitli");
+        const grup = svgOge("g", { class: "durak " + hal, tabindex: 0, role: "button",
+          "aria-label": "Durak " + durak.no + ": " + durak.ad + " (" + { bitti: "bitti", acik: "açık", kilitli: "kilitli" }[hal] + ")" });
+
+        if (hal === "acik") grup.appendChild(svgOge("circle", { cx: durak.x, cy: durak.y, r: 48, class: "halka" }));
+        grup.appendChild(svgOge("circle", { cx: durak.x, cy: durak.y, r: 48, class: "govde" }));
+
+        const numara = svgOge("text", { x: durak.x, y: durak.y + 14, class: "numara" });
+        numara.textContent = durak.no;
+        grup.appendChild(numara);
+
+        // Üstteki duraklarda isim dairenin üstünde, alttakilerde altında yazar
+        const ustte = durak.y < 400;
+        const isim = svgOge("text", { x: durak.x, y: ustte ? durak.y - 100 : durak.y + 95, class: "isim" });
+        isim.textContent = durak.ad;
+        const oyunAdi = svgOge("text", { x: durak.x, y: ustte ? durak.y - 68 : durak.y + 128, class: "oyun-adi" });
+        oyunAdi.textContent = OYUNLAR[durak.oyun].ad;
+        grup.appendChild(isim);
+        grup.appendChild(oyunAdi);
+
+        function tiklandi() {
+          if (hal === "kilitli") bildirimGoster("Önce Durak " + (durak.no - 1) + "'i bitir.");
+          else location.href = durak.sayfa;
+        }
+        grup.addEventListener("click", tiklandi);
+        grup.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") tiklandi(); });
+        harita.appendChild(grup);
+      });
+    }
+
+    function oyunlariCiz() {
+      const kutu = document.getElementById("oyunlar");
+      kutu.innerHTML = "";
+      DURAKLAR.forEach(function (durak) {
+        const oyun = OYUNLAR[durak.oyun];
+        const acik = Ilerleme.oyunAcikMi(durak.oyun);
+        const kart = document.createElement("button");
+        kart.className = "kart oyun-karti " + (acik ? "acik" : "kilitli");
+        kart.innerHTML =
+          '<span class="durum">' + (acik ? "Açık" : "Kilitli · Durak " + durak.no + " bitince açılır") + "</span>" +
+          "<h3>" + oyun.ad + "</h3>" +
+          '<span class="soluk">' + oyun.aciklama + "</span>";
+        kart.addEventListener("click", function () {
+          if (acik) location.href = oyun.sayfa;
+          else bildirimGoster("Bu oyun Durak " + durak.no + " bitince açılır.");
+        });
+        kutu.appendChild(kart);
+      });
+    }
+
+    function hepsiniCiz() { haritayiCiz(); oyunlariCiz(); }
+
+    // İlerleme değişince (durak bitince vs.) harita kendini yeniden çizer
+    document.addEventListener("ilerleme-degisti", hepsiniCiz);
+    document.addEventListener("DOMContentLoaded", hepsiniCiz);
+
+    // Test düğmeleri
+    document.getElementById("test-bitir").addEventListener("click", function () {
+      const siradaki = DURAKLAR.find(function (d) { return !Ilerleme.durakBittiMi(d.no); });
+      if (siradaki) { Ilerleme.durakBitir(siradaki.no); bildirimGoster("Durak " + siradaki.no + " bitti, +50 XP"); }
+      else bildirimGoster("Bütün duraklar bitti.");
+    });
+    document.getElementById("test-sifirla").addEventListener("click", function () {
+      Ilerleme.sifirla(); bildirimGoster("Her şey sıfırlandı.");
+    });
+  </script>
+</body>
+</html>
