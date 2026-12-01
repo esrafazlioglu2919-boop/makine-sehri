@@ -20,7 +20,8 @@ const Ilerleme = (function () {
       seri: 0,             // kaç gündür üst üste çalışılıyor
       enUzunSeri: 0,
       sonAktifGun: null,   // "2026-11-26" biçiminde
-      rozetler: []         // kazanılan rozet id'leri
+      rozetler: [],        // kazanılan rozet id'leri
+      oyunlar: {}          // oyunlardaki en iyi sonuçlar, örnek: { "kural-avcisi": { "1": 3, "2": 2 } } (seviye: yıldız)
     };
   }
 
@@ -119,6 +120,25 @@ const Ilerleme = (function () {
       return durak ? this.durakBittiMi(durak.no) : false;
     },
 
+    // Oyun bitince çağrılır: o seviyedeki en iyi yıldız sayısını saklar, dişli ekler
+    oyunSonucu: function (oyunAnahtari, seviye, yildiz, disli) {
+      const k = oku();
+      k.oyunlar[oyunAnahtari] = k.oyunlar[oyunAnahtari] || {};
+      const onceki = k.oyunlar[oyunAnahtari][seviye] || 0;
+      if (yildiz > onceki) k.oyunlar[oyunAnahtari][seviye] = yildiz;
+      k.xp += disli || 0;
+      seriGuncelle(k);
+      const yeni = rozetKontrol(k);
+      yaz(k);
+      haberVer(yeni);
+    },
+
+    // Bir oyunun bir seviyesindeki en iyi yıldız sayısı (hiç oynanmadıysa 0)
+    oyunEnIyi: function (oyunAnahtari, seviye) {
+      const o = oku().oyunlar[oyunAnahtari];
+      return (o && o[seviye]) || 0;
+    },
+
     // Her şeyi siler (sergi modunda ve test için)
     sifirla: function () {
       try { localStorage.removeItem(ANAHTAR); } catch (e) {}
@@ -137,7 +157,7 @@ function ustBariGuncelle() {
   const xp = document.getElementById("xp");
   const seri = document.getElementById("seri");
   const rozet = document.getElementById("rozet");
-  if (xp) xp.textContent = k.xp + " XP";
+  if (xp) xp.innerHTML = ODUL.ikon + k.xp + " " + ODUL.ad;
   if (seri) seri.textContent = "Seri: " + Ilerleme.gorunenSeri() + " gün";
   if (rozet) rozet.textContent = "Rozet: " + k.rozetler.length + " / " + ROZETLER.length;
 }
@@ -162,6 +182,23 @@ document.addEventListener("ilerleme-degisti", function (e) {
   e.detail.yeniRozetler.forEach(function (r) { bildirimGoster("Yeni rozet: " + r.ad); });
 });
 document.addEventListener("DOMContentLoaded", ustBariGuncelle);
+
+/* İç sayfalarda (bolumler/ ve oyunlar/) üst bara "← Haritaya dön" düğmesi ekler.
+   Böylece kullanıcı her an çıkabilir. */
+document.addEventListener("DOMContentLoaded", function () {
+  if (!/\/(bolumler|oyunlar)\//.test(location.pathname.replace(/\\/g, "/"))) return;
+  const bar = document.querySelector(".ust-bar");
+  if (!bar || bar.querySelector(".geri-don")) return;
+  const a = document.createElement("a");
+  a.className = "geri-don";
+  a.href = "../index.html";
+  a.innerHTML = "<span aria-hidden=\"true\">←</span> Haritaya dön";
+  const sol = document.createElement("div");
+  sol.className = "ust-sol";
+  bar.insertBefore(sol, bar.firstChild);
+  sol.appendChild(a);
+  sol.appendChild(bar.querySelector(".logo"));
+});
 
 
 /* ---------------------------------------------------------

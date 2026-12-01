@@ -1,0 +1,46 @@
+/* =========================================================
+   OYUN.CSS — Bütün oyun sayfalarının ortak görünüşü
+   (seviye sekmeleri, deneme noktaları, yıldızlar, sonuç kartı)
+   bolum.css'ten SONRA eklenir, onun parçalarını da kullanır.
+   ========================================================= */
+
+.oyun-ust{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:20px}
+.oyun-ust h1{font-size:40px}
+.oyun-ust p{margin:4px 0 0}
+
+/* Seviye sekmeleri */
+.seviyeler{display:flex;gap:10px;flex-wrap:wrap}
+.seviye{
+  display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:140px;
+  padding:10px 16px;border-radius:16px;border:2px solid var(--cizgi);background:rgba(255,255,255,.8);
+  cursor:pointer;font-weight:700;font-size:16px;text-align:left;
+}
+.seviye small{font-weight:400;color:var(--yazi-soluk);font-size:13px}
+.seviye.secili{border-color:transparent;background:var(--gecis-vurgu);color:#FFFFFF}
+.seviye.secili small{color:rgba(255,255,255,.85)}
+.seviye:disabled{opacity:.55;cursor:not-allowed}
+
+/* Yıldızlar */
+.yildizlar{letter-spacing:2px;color:var(--odul);font-size:18px}
+.yildizlar .bos{color:var(--kilit)}
+.seviye.secili .yildizlar .bos{color:rgba(255,255,255,.45)}
+
+/* Deneme noktaları */
+.denemeler{display:flex;align-items:center;gap:8px;font-weight:700}
+.denemeler span.nokta{width:16px;height:16px;border-radius:50%;background:rgba(124,92,250,.15)}
+.denemeler span.nokta.harcandi{background:var(--gecis-vurgu)}
+
+/* Sayı girme */
+.sayi-gir{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+/* Tahmin paneli */
+.tahmin-paneli{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px;padding:20px;border-radius:18px;background:rgba(124,92,250,.06)}
+.tahmin-paneli label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:16px}
+.tahmin-paneli select{height:52px;min-width:110px;border-radius:14px;border:2px solid var(--cizgi);font-size:20px;font-family:var(--yazi-baslik);padding:0 12px;background:#FFFFFF;color:var(--yazi)}
+.tahmin-paneli select:focus{outline:none;border-color:var(--vurgu)}
+
+/* Sonuç kartı */
+.sonuc{text-align:center;align-items:center}
+.sonuc .buyuk-yildiz{font-size:56px;letter-spacing:6px;color:var(--odul);line-height:1}
+.sonuc .buyuk-yildiz .bos{color:var(--kilit)}
+.sonuc h2{font-size:36px}

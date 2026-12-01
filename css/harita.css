@@ -1,52 +1,72 @@
 /* =========================================================
-   HARİTA.CSS — Sadece ana sayfadaki şehir haritası ve oyun kartları
+   HARİTA.CSS — Sadece ana sayfa: giriş, ilerleme çubuğu, şehir haritası, oyun kartları
    Renkler tema.css'teki değişkenlerden gelir.
    ========================================================= */
 
-.giris{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
-.giris h1{font-size:44px}
+/* ---- Giriş ve ilerleme çubuğu ---- */
+.giris{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:8px}
+.giris-metin{display:flex;flex-direction:column;gap:8px;max-width:640px}
+.giris h1{font-size:48px}
+.giris h1 em{font-style:normal;background:var(--gecis-vurgu);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ilerleme-kutu{min-width:300px;display:flex;flex-direction:column;gap:10px}
+.ilerleme-ust{display:flex;justify-content:space-between;font-weight:700;font-size:16px}
+.ilerleme-ray{height:14px;border-radius:999px;background:rgba(124,92,250,.12);overflow:hidden}
+.ilerleme-dolu{height:100%;border-radius:999px;background:var(--gecis-basari);transition:width .8s cubic-bezier(.2,.8,.2,1)}
 
-/* Harita SVG'si ekran genişliğine göre küçülür/büyür */
-.harita{width:100%;height:auto;display:block}
+/* ---- Harita ---- */
+.harita{width:100%;height:auto;display:block;overflow:visible}
+.yol-arka{fill:none;stroke:var(--kilit);stroke-width:8;stroke-dasharray:4 16;stroke-linecap:round;opacity:.7}
+.yol-on{fill:none;stroke:url(#g-yol);stroke-width:12;stroke-linecap:round}
 
-/* Duraklar arasındaki yol */
-.yol-arka{fill:none;stroke:var(--cizgi);stroke-width:10;stroke-dasharray:20 14}
-.yol-on{fill:none;stroke:var(--turkuaz);stroke-width:10}
-
-/* Bir durak: daire + numara + isim + oyun adı */
-.durak{cursor:pointer}
-.durak circle.govde{stroke-width:4;transition:transform .2s;transform-box:fill-box;transform-origin:center}
-.durak:hover circle.govde{transform:scale(1.08)}
+.durak{cursor:pointer;outline:none}
+.durak .govde{stroke:#FFFFFF;stroke-width:6;transition:transform .25s cubic-bezier(.2,.8,.2,1);transform-box:fill-box;transform-origin:center;filter:drop-shadow(0 8px 14px rgba(27,37,89,.18))}
+.durak:hover .govde,.durak:focus-visible .govde{transform:scale(1.1)}
 .durak text{text-anchor:middle;pointer-events:none}
 .durak .numara{font-family:var(--yazi-baslik);font-weight:700;font-size:40px}
-.durak .isim{font-family:var(--yazi-baslik);font-weight:600;font-size:26px;fill:var(--krem)}
-.durak .oyun-adi{font-family:var(--yazi-govde);font-size:22px;fill:var(--soluk)}
+.durak .isim{font-family:var(--yazi-baslik);font-weight:600;font-size:26px;fill:var(--yazi)}
+.durak .oyun-adi{font-family:var(--yazi-govde);font-size:22px;fill:var(--yazi-soluk)}
 
-/* Durak hâlleri: bitti / açık / kilitli */
-.durak.bitti circle.govde{fill:var(--turkuaz);stroke:var(--turkuaz)}
-.durak.bitti .numara{fill:var(--gece)}
-.durak.acik circle.govde{fill:var(--turuncu);stroke:var(--turuncu)}
-.durak.acik .numara{fill:var(--gece)}
-.durak.acik .isim{fill:var(--turuncu)}
+.durak.bitti .govde{fill:url(#g-bitti)}
+.durak.bitti .numara{fill:#FFFFFF}
+.durak.acik .govde{fill:url(#g-acik)}
+.durak.acik .numara{fill:#FFFFFF}
+.durak.acik .isim{fill:var(--vurgu)}
 .durak.kilitli{cursor:not-allowed}
-.durak.kilitli circle.govde{fill:var(--panel);stroke:var(--kilit);stroke-dasharray:10 8}
+.durak.kilitli .govde{fill:rgba(255,255,255,.8);stroke:var(--kilit);stroke-width:3;stroke-dasharray:8 7;filter:none}
 .durak.kilitli .numara{fill:var(--kilit)}
-.durak.kilitli .isim{fill:var(--kilit)}
+.durak.kilitli .isim{fill:var(--yazi-soluk)}
 
-/* Açık durağın etrafında yayılan halka */
-.halka{fill:none;stroke:var(--turuncu);stroke-width:6;transform-box:fill-box;transform-origin:center;animation:nabiz 1.6s ease-out infinite}
-@keyframes nabiz{from{transform:scale(1);opacity:.9}to{transform:scale(1.7);opacity:0}}
+/* Açık durağın etrafında yayılan iki halka */
+.halka{fill:none;stroke:var(--vurgu);stroke-width:5;transform-box:fill-box;transform-origin:center;animation:nabiz 2s ease-out infinite}
+.halka.ikinci{animation-delay:1s;stroke:var(--vurgu2)}
+@keyframes nabiz{from{transform:scale(1);opacity:.8}to{transform:scale(1.8);opacity:0}}
 
-.aciklama-satiri{font-size:16px;margin-top:8px}
+/* "Buradasın" etiketi */
+.burada rect{fill:var(--yazi)}
+.burada text{fill:#FFFFFF;font-family:var(--yazi-govde);font-weight:700;font-size:20px;text-anchor:middle}
+.burada{animation:zipla 1.4s ease-in-out infinite alternate}
+@keyframes zipla{to{transform:translateY(-6px)}}
 
-/* Oyun kartları */
-.oyunlar-baslik{margin:40px 0 16px;font-size:32px}
+.aciklama-satiri{font-size:16px;margin-top:4px}
+
+/* ---- Oyun kartları ---- */
+.oyunlar-baslik{margin:48px 0 16px;font-size:34px}
 .oyun-izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px}
-.oyun-karti{display:flex;flex-direction:column;gap:8px;border:2px solid transparent;cursor:pointer;text-align:left;color:inherit;font-size:16px}
+.oyun-karti{display:flex;flex-direction:column;gap:8px;cursor:pointer;text-align:left;font-size:16px;transition:transform .2s, box-shadow .2s}
+.oyun-karti:hover{transform:translateY(-4px);box-shadow:0 16px 34px rgba(27,37,89,.12)}
 .oyun-karti h3{font-size:22px}
-.oyun-karti.acik{border-color:var(--turkuaz)}
-.oyun-karti.kilitli{opacity:.55;cursor:not-allowed}
-.oyun-karti .durum{font-weight:700;font-size:14px;color:var(--turkuaz)}
-.oyun-karti.kilitli .durum{color:var(--kilit)}
+.oyun-simge{
+  width:56px;height:56px;border-radius:16px;display:grid;place-items:center;
+  font-family:var(--yazi-baslik);font-weight:700;font-size:22px;color:#FFFFFF;
+  background:var(--gecis-vurgu);box-shadow:0 8px 18px rgba(124,92,250,.28);margin-bottom:6px;
+}
+.oyun-karti:nth-child(3n+2) .oyun-simge{background:var(--gecis-basari);box-shadow:0 8px 18px rgba(34,179,166,.28)}
+.oyun-karti:nth-child(3n) .oyun-simge{background:linear-gradient(135deg,var(--vurgu2),var(--basari));box-shadow:0 8px 18px rgba(79,140,255,.28)}
+.oyun-karti .durum{font-weight:700;font-size:14px;color:#16857A}
+.oyun-karti.kilitli{cursor:not-allowed;background:rgba(255,255,255,.45);box-shadow:none}
+.oyun-karti.kilitli:hover{transform:none}
+.oyun-karti.kilitli .oyun-simge{background:var(--kilit);box-shadow:none}
+.oyun-karti.kilitli .durum{color:var(--yazi-soluk)}
+.oyun-karti.kilitli h3,.oyun-karti.kilitli .soluk{opacity:.6}
 
 .alt-arac{margin-top:40px;display:flex;gap:12px;flex-wrap:wrap}

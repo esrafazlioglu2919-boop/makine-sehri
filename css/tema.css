@@ -4,89 +4,124 @@
    Başka bir sayfada yeni renk TANIMLANMAZ, buradaki değişkenler kullanılır.
    ========================================================= */
 
-/* ---- 1. Yazı tipleri (internetsiz çalışsın diye lib/fonts klasöründen yüklenir) ----
-   latin: İngilizce harfler + ç ö ü ı
-   latin-ext: ğ ş İ gibi Türkçe harfler */
-@font-face{font-family:'Fredoka';font-weight:400;font-display:swap;src:url('../lib/fonts/fredoka-latin-400-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:'Fredoka';font-weight:400;font-display:swap;src:url('../lib/fonts/fredoka-latin-ext-400-normal.woff2') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:'Fredoka';font-weight:600;font-display:swap;src:url('../lib/fonts/fredoka-latin-600-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:'Fredoka';font-weight:600;font-display:swap;src:url('../lib/fonts/fredoka-latin-ext-600-normal.woff2') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:'Fredoka';font-weight:700;font-display:swap;src:url('../lib/fonts/fredoka-latin-700-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:'Fredoka';font-weight:700;font-display:swap;src:url('../lib/fonts/fredoka-latin-ext-700-normal.woff2') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:'Nunito Sans';font-weight:400;font-display:swap;src:url('../lib/fonts/nunito-sans-latin-400-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:'Nunito Sans';font-weight:400;font-display:swap;src:url('../lib/fonts/nunito-sans-latin-ext-400-normal.woff2') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:'Nunito Sans';font-weight:700;font-display:swap;src:url('../lib/fonts/nunito-sans-latin-700-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:'Nunito Sans';font-weight:700;font-display:swap;src:url('../lib/fonts/nunito-sans-latin-ext-700-normal.woff2') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+/* ---- 1. Yazı tipleri ----
+   Fredoka (başlıklar) ve Nunito Sans (metinler) yazitipleri.css içinde gömülü olarak durur.
+   @import her zaman dosyanın en başında olmalı. */
+@import url("yazitipleri.css");
 
-/* ---- 2. Renkler ve ölçüler (CSS değişkenleri) ----
-   var(--turuncu) gibi kullanılır. Rengi değiştirmek için sadece burayı değiştir. */
+/* ---- 2. Renkler ----
+   Bütün sayfalar bu değişkenleri kullanır. Renk değiştirmek için SADECE burayı değiştir.
+   var(--vurgu) gibi kullanılır. */
 :root{
-  --gece:#111A2E;      /* ana arka plan (koyu lacivert) */
-  --panel:#1B2742;     /* kart ve kutu arka planı */
-  --cizgi:#2C3B5E;     /* kenarlıklar, kilitli öğeler */
-  --kilit:#6B7A92;     /* kilitli yazılar */
-  --krem:#F6F3EC;      /* ana yazı rengi */
-  --soluk:#B9C7D6;     /* ikincil yazı rengi */
-  --turuncu:#F2A93B;   /* vurgu: şu an açık olan, XP */
-  --turkuaz:#3CC6B5;   /* başarı: bitmiş olan */
-  --kirmizi:#E8684A;   /* uyarı */
+  --zemin:#F4F6FF;      /* sayfa arka planı */
+  --aura1:#C9F2EC;      /* arka plandaki yumuşak renk lekeleri */
+  --aura2:#DCD3FF;
+  --aura3:#FFD6EC;
+  --kart:#FFFFFF;       /* kart ve kutu arka planı */
+  --cizgi:#DDE2F2;      /* kenarlıklar */
+  --yazi:#1B2559;       /* ana yazı (lacivert) */
+  --yazi-soluk:#576083; /* ikincil yazı */
+  --vurgu:#7C5CFA;      /* mor: şu an açık olan durak, ana düğmeler */
+  --vurgu2:#4F8CFF;     /* mavi: mor ile birlikte renk geçişinde kullanılır */
+  --vurgu-yazi:#FFFFFF; /* vurgu renginin üstündeki yazı */
+  --basari:#22B3A6;     /* turkuaz: bitmiş olan */
+  --basari2:#3DD68C;    /* yeşil: turkuaz ile birlikte renk geçişinde kullanılır */
+  --basari-yazi:#0E2A3A;
+  --kilit:#A9B0C8;      /* kilitli öğeler */
+  --odul:#F5A524;       /* dişli/puan rengi */
   --yazi-baslik:'Fredoka','Trebuchet MS',sans-serif;
   --yazi-govde:'Nunito Sans',Arial,sans-serif;
-  --kose:20px;         /* kutuların köşe yuvarlaklığı */
+  --kose:22px;
+  --golge:0 10px 30px rgba(27,37,89,.08);
+  --gecis-vurgu:linear-gradient(135deg,var(--vurgu),var(--vurgu2));   /* mor → mavi */
+  --gecis-basari:linear-gradient(135deg,var(--basari),var(--basari2)); /* turkuaz → yeşil */
+  --izgara:rgba(27,37,89,.05); /* arka plandaki kareli defter çizgileri */
 }
-
 /* ---- 3. Genel sayfa ayarları ---- */
 *{box-sizing:border-box}
+[hidden]{display:none !important}  /* hidden özelliği her zaman gizlesin */
 html,body{margin:0}
 body{
-  background:var(--gece);
-  color:var(--krem);
+  color:var(--yazi);
   font-family:var(--yazi-govde);
   font-size:18px;
   line-height:1.5;
   min-height:100vh;
+  /* "aura": köşelerde yumuşak renk lekeleri */
+  background:
+    radial-gradient(circle at 8% 12%, var(--aura1) 0, transparent 38%),
+    radial-gradient(circle at 92% 18%, var(--aura2) 0, transparent 42%),
+    radial-gradient(circle at 55% 105%, var(--aura3) 0, transparent 50%),
+    linear-gradient(var(--izgara) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(90deg, var(--izgara) 1px, transparent 1px) 0 0 / 32px 32px,
+    var(--zemin);
+  background-attachment:fixed;
 }
 h1,h2,h3{font-family:var(--yazi-baslik);font-weight:600;margin:0;line-height:1.15}
 a{color:inherit}
-button{font-family:inherit}
+button{font-family:inherit;color:inherit}
 
-/* ---- 4. Üst bar (logo + XP + seri + rozet) ---- */
+/* ---- 4. Üst bar ---- */
 .ust-bar{
   display:flex;align-items:center;justify-content:space-between;gap:16px;
-  padding:16px 32px;border-bottom:2px solid var(--cizgi);
-  position:sticky;top:0;background:var(--gece);z-index:10;
+  padding:14px 32px;position:sticky;top:0;z-index:10;
+  background:rgba(255,255,255,.65);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--cizgi);
 }
 .logo{font-family:var(--yazi-baslik);font-size:28px;font-weight:700;text-decoration:none}
-.logo span{color:var(--turuncu)}
+.logo span{background:var(--gecis-vurgu);-webkit-background-clip:text;background-clip:text;color:transparent}
 .rozetler{display:flex;gap:10px;flex-wrap:wrap}
+.ust-sol{display:flex;align-items:center;gap:16px}
+.geri-don{
+  display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 18px;border-radius:999px;
+  background:var(--kart);border:1px solid var(--cizgi);font-weight:700;text-decoration:none;
+  transition:transform .15s,border-color .15s;
+}
+.geri-don:hover{transform:translateX(-3px);border-color:var(--vurgu)}
 
 /* ---- 5. Ortak parçalar ---- */
-.cip{                               /* küçük yuvarlak etiket */
+.cip{
   display:inline-flex;align-items:center;gap:6px;
   font-weight:700;font-size:16px;padding:8px 16px;border-radius:999px;
-  background:var(--cizgi);color:var(--krem);
+  background:var(--kart);color:var(--yazi);border:1px solid var(--cizgi);
 }
-.cip.vurgu{background:var(--turuncu);color:var(--gece)}
-.cip.basari{background:var(--turkuaz);color:var(--gece)}
+.cip svg{width:20px;height:20px}
+.cip.odul{color:var(--yazi)}
+.cip.odul svg{fill:var(--odul)}
+.cip.vurgu{background:var(--gecis-vurgu);color:var(--vurgu-yazi);border-color:var(--vurgu)}
+.cip.basari{background:var(--gecis-basari);color:var(--basari-yazi);border-color:var(--basari)}
 
-.dugme{                             /* büyük düğme: dokunmatik için en az 48px */
+.dugme{
   min-height:48px;padding:12px 28px;border:none;border-radius:999px;
   font-size:18px;font-weight:700;cursor:pointer;
-  background:var(--turuncu);color:var(--gece);
+  background:var(--gecis-vurgu);color:var(--vurgu-yazi);box-shadow:0 8px 20px rgba(124,92,250,.3);
+  transition:transform .15s, box-shadow .15s;
 }
-.dugme.ikincil{background:var(--cizgi);color:var(--krem)}
+.dugme:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(124,92,250,.38)}
+.dugme.ikincil{background:var(--kart);color:var(--yazi);border:1px solid var(--cizgi)}
 .dugme:active{transform:scale(.97)}
 
-.kart{background:var(--panel);border-radius:var(--kose);padding:24px}
-
+.kart{
+  background:rgba(255,255,255,.72);backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,.9);border-radius:var(--kose);padding:24px;box-shadow:var(--golge);
+}
 .kapsayici{max-width:1200px;margin:0 auto;padding:32px}
-.soluk{color:var(--soluk)}
+.soluk{color:var(--yazi-soluk)}
 
-/* ---- 6. Bildirim (ekranın altında beliren kısa mesaj) ---- */
+/* ---- 6. Bildirim ---- */
 .bildirim{
   position:fixed;left:50%;bottom:32px;transform:translate(-50%,40px);
-  background:var(--krem);color:var(--gece);font-weight:700;
+  background:var(--yazi);color:var(--zemin);font-weight:700;
   padding:14px 24px;border-radius:999px;opacity:0;pointer-events:none;
   transition:opacity .25s,transform .25s;z-index:50;
 }
 .bildirim.gorunur{opacity:1;transform:translate(-50%,0)}
+
+/* ---- 7. Arka plandaki yüzen matematik sembolleri (sadece süs) ---- */
+.dekor{position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
+.dekor span{position:absolute;font-family:var(--yazi-baslik);font-weight:700;opacity:.35;animation:yuz 9s ease-in-out infinite alternate}
+.dekor span:nth-child(3n){color:var(--vurgu)}
+.dekor span:nth-child(3n+1){color:var(--basari)}
+.dekor span:nth-child(3n+2){color:var(--vurgu2)}
+@keyframes yuz{to{transform:translateY(-18px) rotate(8deg)}}
+@media (prefers-reduced-motion: reduce){.dekor span,.halka{animation:none}}

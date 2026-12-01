@@ -9,27 +9,43 @@
   <link rel="stylesheet" href="css/harita.css">
 </head>
 <body>
+  <!-- Süs: arka planda yavaşça yüzen semboller -->
+  <div class="dekor" aria-hidden="true">
+    <span style="left:4%;top:22%;font-size:56px">+</span>
+    <span style="left:88%;top:14%;font-size:44px;animation-delay:-3s">×</span>
+    <span style="left:94%;top:62%;font-size:64px;animation-delay:-5s">=</span>
+    <span style="left:2%;top:70%;font-size:40px;animation-delay:-2s">f(x)</span>
+    <span style="left:46%;top:88%;font-size:48px;animation-delay:-6s">÷</span>
+    <span style="left:70%;top:8%;font-size:36px;animation-delay:-1s">−</span>
+  </div>
 
   <!-- Üst bar: XP, seri ve rozet sayısı js/ilerleme.js tarafından doldurulur -->
   <header class="ust-bar">
     <a class="logo" href="index.html">Makine <span>Şehri</span></a>
     <div class="rozetler">
-      <span class="cip vurgu" id="xp">0 XP</span>
+      <span class="cip odul" id="xp">0</span>
       <span class="cip" id="seri">Seri: 0 gün</span>
       <span class="cip" id="rozet">Rozet: 0 / 4</span>
-      <span class="cip basari">Misafir</span>
+      <span class="cip">Misafir</span>
     </div>
   </header>
 
   <main class="kapsayici">
     <div class="giris">
-      <h1>Şehri makinelerle kur</h1>
-      <p class="soluk">Her durak yeni bir makine. Bitirdiğin durak yanar, sıradaki durak ve bir oyun açılır.</p>
+      <div class="giris-metin">
+        <h1>Şehri <em>makinelerle</em> kur</h1>
+        <p class="soluk">Her durak yeni bir makine. Bitirdiğin durak yanar, sıradaki durak ve bir oyun açılır.</p>
+      </div>
+      <!-- İlerleme çubuğu: kaç durak bittiğini gösterir -->
+      <div class="kart ilerleme-kutu">
+        <div class="ilerleme-ust"><span>Şehir ilerlemesi</span><span id="ilerleme-yazi">0 / 7</span></div>
+        <div class="ilerleme-ray"><div class="ilerleme-dolu" id="ilerleme-dolu" style="width:0%"></div></div>
+      </div>
     </div>
 
     <!-- Harita: içi aşağıdaki haritayiCiz() fonksiyonuyla doldurulur -->
-    <svg class="harita" id="harita" viewBox="0 0 1664 620" role="img" aria-label="Yedi duraklı şehir haritası"></svg>
-    <p class="aciklama-satiri soluk">Turkuaz: bitti · Turuncu: şu an açık · Gri ve kesik çizgili: kilitli</p>
+    <svg class="harita" id="harita" viewBox="0 110 1664 510" role="img" aria-label="Yedi duraklı şehir haritası"></svg>
+    <p class="aciklama-satiri soluk">Turkuaz-yeşil: bitti · Mor, halkalı: şu an açık · Kesik çizgili: kilitli</p>
 
     <h2 class="oyunlar-baslik">Oyunlar</h2>
     <div class="oyun-izgara" id="oyunlar"></div>
@@ -70,6 +86,14 @@
       harita.innerHTML = "";
       const k = Ilerleme.durum();
 
+      // 0) Renk geçişleri (gradient) tanımları: bitmiş durak, açık durak ve yol için
+      harita.innerHTML =
+        '<defs>' +
+        '<linearGradient id="g-bitti" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--basari)"/><stop offset="1" style="stop-color:var(--basari2)"/></linearGradient>' +
+        '<linearGradient id="g-acik" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--vurgu)"/><stop offset="1" style="stop-color:var(--vurgu2)"/></linearGradient>' +
+        '<linearGradient id="g-yol" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:var(--basari2)"/><stop offset="1" style="stop-color:var(--basari)"/></linearGradient>' +
+        '</defs>';
+
       // 1) Yolun tamamı (gri, kesik) ve bitmiş kısmı (turkuaz)
       harita.appendChild(svgOge("path", { d: yolMetni(DURAKLAR.length - 1), class: "yol-arka" }));
       const sonBiten = Math.max.apply(null, [-1].concat(k.bitenler));
@@ -84,7 +108,10 @@
         const grup = svgOge("g", { class: "durak " + hal, tabindex: 0, role: "button",
           "aria-label": "Durak " + durak.no + ": " + durak.ad + " (" + { bitti: "bitti", acik: "açık", kilitli: "kilitli" }[hal] + ")" });
 
-        if (hal === "acik") grup.appendChild(svgOge("circle", { cx: durak.x, cy: durak.y, r: 48, class: "halka" }));
+        if (hal === "acik") {
+          grup.appendChild(svgOge("circle", { cx: durak.x, cy: durak.y, r: 48, class: "halka" }));
+          grup.appendChild(svgOge("circle", { cx: durak.x, cy: durak.y, r: 48, class: "halka ikinci" }));
+        }
         grup.appendChild(svgOge("circle", { cx: durak.x, cy: durak.y, r: 48, class: "govde" }));
 
         const numara = svgOge("text", { x: durak.x, y: durak.y + 14, class: "numara" });
@@ -93,12 +120,23 @@
 
         // Üstteki duraklarda isim dairenin üstünde, alttakilerde altında yazar
         const ustte = durak.y < 400;
-        const isim = svgOge("text", { x: durak.x, y: ustte ? durak.y - 100 : durak.y + 95, class: "isim" });
+        const isim = svgOge("text", { x: durak.x, y: ustte ? durak.y - 118 : durak.y + 100, class: "isim" });
         isim.textContent = durak.ad;
-        const oyunAdi = svgOge("text", { x: durak.x, y: ustte ? durak.y - 68 : durak.y + 128, class: "oyun-adi" });
+        const oyunAdi = svgOge("text", { x: durak.x, y: ustte ? durak.y - 88 : durak.y + 132, class: "oyun-adi" });
         oyunAdi.textContent = OYUNLAR[durak.oyun].ad;
         grup.appendChild(isim);
         grup.appendChild(oyunAdi);
+
+        // Açık durağın üstünde/altında "Buradasın" etiketi
+        if (hal === "acik") {
+          const etiketY = ustte ? durak.y + 70 : durak.y - 110;
+          const etiket = svgOge("g", { class: "burada" });
+          etiket.appendChild(svgOge("rect", { x: durak.x - 70, y: etiketY, width: 140, height: 40, rx: 20 }));
+          const t = svgOge("text", { x: durak.x, y: etiketY + 27 });
+          t.textContent = "Buradasın";
+          etiket.appendChild(t);
+          grup.appendChild(etiket);
+        }
 
         function tiklandi() {
           if (hal === "kilitli") bildirimGoster("Önce Durak " + (durak.no - 1) + "'i bitir.");
@@ -119,7 +157,8 @@
         const kart = document.createElement("button");
         kart.className = "kart oyun-karti " + (acik ? "acik" : "kilitli");
         kart.innerHTML =
-          '<span class="durum">' + (acik ? "Açık" : "Kilitli · Durak " + durak.no + " bitince açılır") + "</span>" +
+          '<span class="oyun-simge">' + oyun.simge + "</span>" +
+          '<span class="durum">' + (acik ? "Açık · Oyna" : "Kilitli · Durak " + durak.no + " bitince açılır") + "</span>" +
           "<h3>" + oyun.ad + "</h3>" +
           '<span class="soluk">' + oyun.aciklama + "</span>";
         kart.addEventListener("click", function () {
@@ -130,7 +169,13 @@
       });
     }
 
-    function hepsiniCiz() { haritayiCiz(); oyunlariCiz(); }
+    function ilerlemeyiCiz() {
+      const biten = Ilerleme.durum().bitenler.length;
+      document.getElementById("ilerleme-yazi").textContent = biten + " / " + DURAKLAR.length + " durak";
+      document.getElementById("ilerleme-dolu").style.width = (biten / DURAKLAR.length * 100) + "%";
+    }
+
+    function hepsiniCiz() { haritayiCiz(); oyunlariCiz(); ilerlemeyiCiz(); }
 
     // İlerleme değişince (durak bitince vs.) harita kendini yeniden çizer
     document.addEventListener("ilerleme-degisti", hepsiniCiz);
@@ -139,7 +184,7 @@
     // Test düğmeleri
     document.getElementById("test-bitir").addEventListener("click", function () {
       const siradaki = DURAKLAR.find(function (d) { return !Ilerleme.durakBittiMi(d.no); });
-      if (siradaki) { Ilerleme.durakBitir(siradaki.no); bildirimGoster("Durak " + siradaki.no + " bitti, +50 XP"); }
+      if (siradaki) { Ilerleme.durakBitir(siradaki.no); bildirimGoster("Durak " + siradaki.no + " bitti, +50 " + ODUL.ad); }
       else bildirimGoster("Bütün duraklar bitti.");
     });
     document.getElementById("test-sifirla").addEventListener("click", function () {

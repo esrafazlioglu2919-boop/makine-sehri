@@ -1,35 +1,733 @@
 <!DOCTYPE html>
-<!-- GEÇİCİ SAYFA: "Durak 0 · Makine nedir" henüz yapılmadı. Yapılınca bu dosyanın tamamı değişecek. -->
+<!-- DURAK 0 · MAKİNE NEDİR
+     Kazanım: Giriş (MAT.9.2.1 öncesi hazırlık: bağımlı-bağımsız değişken, fonksiyonun kural olarak anlamı)
+     Adımlar: 1 Keşfet · 2 Dene · 3 Kelime kilidi · 4 Kendi cümlen · 5 Kanıt · 6 Sorular -->
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Durak 0 · Makine nedir · Makine Şehri</title>
   <link rel="stylesheet" href="../css/tema.css">
+  <link rel="stylesheet" href="../css/bolum.css">
 </head>
 <body>
   <header class="ust-bar">
     <a class="logo" href="../index.html">Makine <span>Şehri</span></a>
-    <div class="rozetler"><span class="cip vurgu" id="xp">0 XP</span><span class="cip" id="seri">Seri: 0 gün</span><span class="cip" id="rozet">Rozet: 0 / 4</span></div>
-  </header>
-  <main class="kapsayici">
-    <div class="kart" style="display:flex;flex-direction:column;gap:16px;max-width:640px">
-      <span class="cip" style="align-self:flex-start">Yapım aşamasında</span>
-      <h1>Durak 0 · Makine nedir</h1>
-      <p class="soluk">Bu sayfa henüz yapılmadı.</p>
-      <div style="display:flex;gap:12px;flex-wrap:wrap">
-        <a class="dugme ikincil" href="../index.html" style="text-decoration:none;display:inline-flex;align-items:center">Haritaya dön</a>
-        <button class="dugme" id="test-bitir">Test: bu durağı bitir</button>
-      </div>
+    <div class="rozetler">
+      <span class="cip odul" id="xp">0</span>
+      <span class="cip" id="seri">Seri: 0 gün</span>
+      <span class="cip" id="rozet">Rozet: 0 / 4</span>
     </div>
+  </header>
+
+  <main class="kapsayici">
+    <div class="bolum-ust">
+      <div>
+        <p class="soluk" id="adim-yazi">Adım 1 / 6</p>
+        <h1>Durak 0 · Makine nedir</h1>
+      </div>
+      <div class="adim-noktalari" id="adim-noktalari"></div>
+    </div>
+
+    <!-- ============ GİRİŞ: HİKÂYE ANİMASYONU (numarasız) ============ -->
+    <section class="adim ek" data-baslik="Başlamadan önce izle">
+      <div class="kart hikaye">
+        <svg class="hikaye-sahne" viewBox="0 0 800 340" role="img" aria-label="Otomat, taksimetre ve gizli makine animasyonu">
+          <defs>
+            <linearGradient id="hk-mor" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--vurgu)"/><stop offset="1" style="stop-color:var(--vurgu2)"/></linearGradient>
+            <linearGradient id="hk-yesil" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--basari)"/><stop offset="1" style="stop-color:var(--basari2)"/></linearGradient>
+          </defs>
+
+          <!-- Sahne 1: Otomat -->
+          <g id="hk-otomat" opacity="0">
+            <rect x="300" y="30" width="200" height="280" rx="22" fill="url(#hk-mor)"/>
+            <rect x="322" y="52" width="120" height="150" rx="12" fill="#FFFFFF" opacity=".92"/>
+            <rect x="336" y="66" width="26" height="40" rx="6" fill="#FF8FC7"/><rect x="369" y="66" width="26" height="40" rx="6" fill="#F5A524"/><rect x="402" y="66" width="26" height="40" rx="6" fill="#3DD68C"/>
+            <rect x="336" y="120" width="26" height="40" rx="6" fill="#4F8CFF"/><rect x="369" y="120" width="26" height="40" rx="6" fill="#FF8FC7"/><rect x="402" y="120" width="26" height="40" rx="6" fill="#F5A524"/>
+            <rect x="455" y="80" width="28" height="8" rx="4" fill="#1B2559"/>
+            <circle cx="469" cy="120" r="9" fill="#FFFFFF"/><circle cx="469" cy="146" r="9" fill="#FFFFFF"/>
+            <rect x="322" y="232" width="156" height="56" rx="12" fill="#1B2559" opacity=".85"/>
+            <circle id="hk-para" cx="200" cy="84" r="16" fill="#F5A524" stroke="#FFFFFF" stroke-width="4"/>
+            <rect id="hk-kutu" x="372" y="246" width="56" height="30" rx="8" fill="#FF8FC7" opacity="0"/>
+          </g>
+
+          <!-- Sahne 2: Taksi -->
+          <g id="hk-taksi" opacity="0">
+            <rect x="40" y="290" width="720" height="10" rx="5" fill="var(--cizgi)"/>
+            <g id="hk-araba">
+              <rect x="40" y="226" width="150" height="50" rx="16" fill="#F5A524"/>
+              <rect x="72" y="196" width="88" height="40" rx="12" fill="#F5A524"/>
+              <rect x="84" y="204" width="30" height="24" rx="5" fill="#FFFFFF"/><rect x="120" y="204" width="30" height="24" rx="5" fill="#FFFFFF"/>
+              <rect x="100" y="184" width="32" height="14" rx="4" fill="#1B2559"/>
+              <circle cx="78" cy="280" r="16" fill="#1B2559"/><circle cx="154" cy="280" r="16" fill="#1B2559"/>
+            </g>
+            <rect x="520" y="40" width="240" height="120" rx="18" fill="url(#hk-mor)"/>
+            <text x="545" y="88" class="hk-sayac">Yol: <tspan id="hk-km">0</tspan> km</text>
+            <text x="545" y="132" class="hk-sayac">Ücret: <tspan id="hk-ucret">10</tspan> ₺</text>
+          </g>
+
+          <!-- Sahne 3: Ortak nokta -->
+          <g id="hk-ortak" opacity="0">
+            <g id="hk-k1"><rect x="40" y="110" width="180" height="120" rx="22" fill="#FFFFFF" stroke="var(--cizgi)" stroke-width="3"/><text x="130" y="165" class="hk-baslik">Bir şey</text><text x="130" y="200" class="hk-baslik">girer</text></g>
+            <g id="hk-o1"><path d="M232 170 h60" stroke="var(--yazi)" stroke-width="6" stroke-linecap="round"/><path d="M282 156 l16 14 l-16 14" fill="none" stroke="var(--yazi)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>
+            <g id="hk-k2"><rect x="310" y="96" width="180" height="148" rx="26" fill="url(#hk-mor)"/><text x="400" y="162" class="hk-baslik beyaz">Kurala göre</text><text x="400" y="198" class="hk-baslik beyaz">işlenir</text></g>
+            <g id="hk-o2"><path d="M502 170 h60" stroke="var(--yazi)" stroke-width="6" stroke-linecap="round"/><path d="M552 156 l16 14 l-16 14" fill="none" stroke="var(--yazi)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>
+            <g id="hk-k3"><rect x="580" y="110" width="180" height="120" rx="22" fill="url(#hk-yesil)"/><text x="670" y="165" class="hk-baslik beyaz">Bir şey</text><text x="670" y="200" class="hk-baslik beyaz">çıkar</text></g>
+          </g>
+
+          <!-- Sahne 4: Gizli makine -->
+          <g id="hk-gizli" opacity="0">
+            <rect x="300" y="40" width="200" height="220" rx="30" fill="url(#hk-mor)"/>
+            <rect x="328" y="66" width="144" height="100" rx="16" fill="#FFFFFF" opacity=".92"/>
+            <text x="400" y="146" class="hk-soru">?</text>
+            <circle cx="400" cy="214" r="22" fill="#FFFFFF" opacity=".9"/><circle cx="400" cy="214" r="8" fill="var(--vurgu)"/>
+          </g>
+        </svg>
+
+        <p class="hikaye-altyazi" id="altyazi" aria-live="polite"></p>
+        <div class="satir" style="justify-content:space-between">
+          <div class="satir">
+            <button class="dugme ikincil" id="hk-tekrar">Tekrar izle</button>
+            <button class="dugme ikincil" id="hk-atla">Atla</button>
+          </div>
+          <button class="dugme ileri" disabled>Başla</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ADIM 1: MAKİNE NASIL ÇALIŞIR? ============ -->
+    <section class="adim" data-baslik="Makine nasıl çalışır?">
+      <div class="kart">
+        <h2>Makine nasıl çalışır?</h2>
+        <p class="yonerge">Her makinenin içinde bir <b>kural</b> vardır. Makine, içine giren <b>her</b> sayıya aynı kuralı uygular. Bu makinenin kuralı açık: <b>5 ekle</b>. Birkaç sayı at, makinenin ne yaptığını izle.</p>
+        <div class="sahne">
+          <div>
+            <div id="makine-1"></div>
+            <p class="iz" id="iz-1">Bir sayı seç.</p>
+          </div>
+          <table class="tablo" id="tablo-1">
+            <tr><th>Giren</th><th>Çıkan</th></tr>
+            <tr class="bos"><td colspan="2">Henüz sayı atılmadı</td></tr>
+          </table>
+        </div>
+        <div class="sayi-dugmeleri" id="dugmeler-1"></div>
+        <div id="soru-1" hidden>
+          <div class="tahmin">
+            <span>Sıra sende: Bu makineye <b>12</b> atarsan ne çıkar?</span>
+            <input type="number" id="tahmin-1-kutu" aria-label="Cevabın">
+            <button class="dugme" id="tahmin-1-kontrol">Kontrol et</button>
+          </div>
+          <p class="geri-bildirim" id="tahmin-1-geri" role="status"></p>
+        </div>
+        <button class="dugme ileri" disabled>Devam</button>
+      </div>
+    </section>
+
+    <!-- ============ ADIM 2: GİZLİ KURALI BUL ============ -->
+    <section class="adim" data-baslik="Gizli kuralı bul">
+      <div class="kart">
+        <h2>Gizli kuralı bul</h2>
+        <p class="yonerge">Bu makinenin kuralı gizli. İçinde <b>iki işlem</b> var: Önce sayıyı bir şeyle çarpıyor, sonra üstüne bir şey ekliyor. Rastgele tahmin etmek yerine bir dedektif gibi ipuçlarını topla.</p>
+        <div class="sahne">
+          <div id="makine-2"></div>
+          <table class="tablo" id="tablo-2"></table>
+        </div>
+        <div class="sayi-dugmeleri" id="dugmeler-2"></div>
+
+        <div class="ipuclari">
+          <div class="ipucu-karti" id="ip-a">
+            <span class="ip-durum">1</span>
+            <div><b>Ardışık sayılar at</b> (örneğin 1, 2, 3). Girdi 1 artınca çıktı kaç artıyor? Tablonun son sütununa bak.
+              <p class="ip-sonuc" id="ip-a-sonuc" hidden></p></div>
+          </div>
+          <div class="ipucu-karti" id="ip-b">
+            <span class="ip-durum">2</span>
+            <div><b>0 at.</b> Sıfırın kaç katını alırsan al sonuç 0'dır. O hâlde 0 atınca çıkan sayı, makinenin sona eklediği sayıdır.
+              <p class="ip-sonuc" id="ip-b-sonuc" hidden></p></div>
+          </div>
+        </div>
+
+        <div class="kur-paneli">
+          <h3>Kuralı kur</h3>
+          <div class="surgu">
+            <label for="kat">Sayıyı kaç ile çarpsın? <span id="kat-deger">1</span></label>
+            <input type="range" id="kat" min="1" max="5" value="1">
+          </div>
+          <div class="surgu">
+            <label for="ekle">Sonra kaç eklesin? <span id="ekle-deger">0</span></label>
+            <input type="range" id="ekle" min="0" max="9" value="0">
+          </div>
+          <div class="satir" style="justify-content:space-between">
+            <p class="kural-yazisi" style="margin:0">Senin kuralın: <em id="kural-2">f(x) = 1x + 0</em></p>
+            <button class="dugme" id="kural-dene">Kuralı dene</button>
+          </div>
+        </div>
+        <p class="geri-bildirim" id="geri-2" role="status"></p>
+        <button class="dugme ileri" disabled>Devam</button>
+      </div>
+    </section>
+
+    <!-- ============ ADIM 3: KELİME KİLİDİ ============ -->
+    <section class="adim" data-baslik="Kelime kilidi">
+      <div class="kart kilit-karti">
+        <span class="kilit-rozet">Kelime kilidi açıldı</span>
+        <h2 class="kilit-kelime">Fonksiyon</h2>
+        <p class="yonerge">Az önce kuralını bulduğun makine bir <b>fonksiyon</b>. Attığın her sayıya <b>tek bir</b> sonuç veren kurala matematikte fonksiyon denir. Makinelerimize bir isim de veririz, genelde <b>f</b>.</p>
+        <p class="bilgi"><b>Neden f?</b> Fonksiyon kelimesi İngilizcede <b>function</b>, Latincede <b>functio</b> (iş, görev) demek. Matematikçiler bu kelimenin baş harfi olan f'yi makinenin adı olarak kullanır. İkinci bir makine olursa ona da g, h gibi isimler verilir.</p>
+
+        <!-- f(3) = 7 gösteriminin parça parça açılması -->
+        <div class="gosterim" aria-label="f parantez 3 eşittir çıktı">
+          <div class="gp" id="g-f"><span class="gp-ust">f</span><span class="gp-alt">makinenin adı</span></div>
+          <div class="gp" id="g-x"><span class="gp-ust">(<em id="g-girdi">3</em>)</span><span class="gp-alt">girdi</span></div>
+          <div class="gp" id="g-esit"><span class="gp-ust">=</span><span class="gp-alt">&nbsp;</span></div>
+          <div class="gp" id="g-y"><span class="gp-ust" id="g-cikti">7</span><span class="gp-alt">çıktı</span></div>
+        </div>
+        <p class="okunus" id="g-okunus">Okunuşu: “f, 3 için 7 verir.”</p>
+
+        <div class="kural-karti" id="g-kural">
+          <span>Senin makinenin kuralı:</span>
+          <b class="formul" id="kural-formul">f(x) = 2x + 1</b>
+          <span class="soluk"><b>x</b> bir yer tutucu: Makineye hangi sayıyı atarsan x'in yerine o gelir. <b id="kk-kat-ornek">2x</b> ise “x'in <span id="kk-kat-ornek2">2</span> katı” demek.</span>
+          <span class="soluk">Bulduğun iki ipucu: <b id="kk-katsayi">2</b> x'in <b>katsayısı</b> (girdi 1 artınca çıktının artışı), <b id="kk-sabit">1</b> ise <b>sabit terim</b> (0 girince çıkan sayı).</span>
+        </div>
+
+        <div class="sozluk">
+          <div><b>Girdi: makineye giren</b>Makineye attığın sayı. Onu sen seçersin, başka hiçbir şeye bağlı değildir. Bu yüzden matematikte buna <b>bağımsız değişken</b> denir ve <b>x</b> ile gösterilir.</div>
+          <div><b>Çıktı: makineden çıkan</b>Makineden çıkan sayı. Ne çıkacağı attığın sayıya bağlıdır: 3 atarsan <b id="ornek-3">9</b>, 4 atarsan <b id="ornek-4">11</b>. Bu yüzden matematikte buna <b>bağımlı değişken</b> denir ve <b>f(x)</b> ile gösterilir.</div>
+          <div><b>Kural: makinenin yaptığı iş</b>Makinenin attığın sayıya ne yaptığı. Bu makinede: <b id="kural-adi">2 katı + 1</b>. Matematikte bunu <b id="kural-kisa">f(x) = 2x + 1</b> diye yazarız.</div>
+        </div>
+
+        <h3>Hayatın içindeki fonksiyonlar</h3>
+        <div class="hayat">
+          <div><b>Taksimetre</b><span class="formul">ücret(k) = 5k + 10</span><span class="soluk">k: gidilen km. Açılış 10 ₺, km başı 5 ₺.</span></div>
+          <div><b>Sıcaklık çevirici</b><span class="formul">F(C) = 1,8C + 32</span><span class="soluk">Hava 20 °C ise F(20) = 68 °F.</span></div>
+          <div><b>Manav</b><span class="formul">fiyat(kg) = 30 · kg</span><span class="soluk">Domatesin kilosu 30 ₺ ise.</span></div>
+        </div>
+        <p class="bilgi">Biliyor muydun? f(x) gösterimini ilk kullanan matematikçi <b>Leonhard Euler</b>'dir (1734).</p>
+        <button class="dugme ileri" disabled>Devam</button>
+      </div>
+    </section>
+
+    <!-- ============ ADIM 4: FONKSİYON MU? ============ -->
+    <section class="adim" data-baslik="Fonksiyon mu?">
+      <div class="kart">
+        <h2>Fonksiyon mu, değil mi?</h2>
+        <p class="yonerge">Her kartta bir eşleme var. Soldakinin her birine <b>tek bir</b> karşılık düşüyorsa fonksiyondur. Kartı doğru tarafa gönder.</p>
+        <div class="ayir-ust"><span class="cip" id="ayir-sayac">Kart 1 / 6</span><span class="cip odul" id="ayir-puan">Doğru: 0</span></div>
+        <div class="ayir-sahne">
+          <div class="ayir-kart" id="ayir-kart"></div>
+        </div>
+        <div class="satir" style="justify-content:center" id="ayir-secim">
+          <button class="dugme ayir-dugme hayir" id="ayir-hayir">✗ Fonksiyon değil</button>
+          <button class="dugme ayir-dugme evet" id="ayir-evet">✓ Fonksiyon</button>
+        </div>
+        <div class="satir" style="justify-content:center" id="ayir-sonraki-kutu" hidden>
+          <button class="dugme" id="ayir-sonraki">Sonraki kart →</button>
+        </div>
+        <p class="geri-bildirim" id="ayir-geri" role="status"></p>
+        <button class="dugme ileri" disabled>Devam</button>
+      </div>
+    </section>
+
+    <!-- ============ ADIM 5: KANIT ============ -->
+    <section class="adim" data-baslik="Kanıt">
+      <div class="kart">
+        <h2>Kuralını test et</h2>
+        <p class="yonerge">Bir kuralın gerçekten doğru olduğunu göstermenin yolu, onu <b>hiç denemediğin</b> bir sayıyla sınamaktır. Kurala göre hesapla, sonra gizli makineyle karşılaştır.</p>
+
+        <div class="kural-karti">
+          <span>Bulduğun kural:</span>
+          <b class="formul" id="k5-kural">f(x) = 2x + 1</b>
+          <span class="soluk" id="k5-aciklama">Yani: sayıyı 2 ile çarp, sonra 1 ekle.</span>
+        </div>
+
+        <div class="sahne">
+          <div id="makine-5"></div>
+          <div style="display:flex;flex-direction:column;gap:18px">
+            <!-- 1) Sayı seç -->
+            <div>
+              <p style="margin:0 0 8px;font-weight:700">1. Hiç denemediğin bir sayı seç:</p>
+              <div class="sayi-dugmeleri" id="k5-sayilar"></div>
+            </div>
+            <!-- 2) İki adımda hesapla -->
+            <div id="k5-hesap" hidden>
+              <p style="margin:0 0 8px;font-weight:700">2. Kurala göre hesapla:</p>
+              <div class="hesap-satir"><span class="formul" id="k5-adim1-yazi">2 · 7 =</span><input type="number" id="k5-adim1" aria-label="Çarpmanın sonucu"></div>
+              <div class="hesap-satir"><span class="formul" id="k5-adim2-yazi">… + 1 =</span><input type="number" id="k5-adim2" aria-label="Sonuç"></div>
+            </div>
+            <button class="dugme" id="calistir-5" hidden>3. Makineyle karşılaştır</button>
+            <div class="karsilastir" id="karsilastir" hidden>
+              <div><span class="soluk">Senin hesabın</span><b id="k-senin">–</b></div>
+              <div><span class="soluk">Gizli makine</span><b id="k-makine">–</b></div>
+            </div>
+          </div>
+        </div>
+        <p class="geri-bildirim" id="geri-5" role="status"></p>
+        <button class="dugme ileri" disabled>Devam</button>
+      </div>
+    </section>
+
+    <!-- ============ ADIM 6: SORULAR ============ -->
+    <section class="adim" data-baslik="Sorular">
+      <div class="kart" id="sorular-6"></div>
+    </section>
+
+    <!-- ============ BİTİŞ ============ -->
+    <section class="adim ek son" data-baslik="Durak tamamlandı">
+      <div class="kart bitis">
+        <div class="madalya" aria-hidden="true"><span id="madalya-ikon"></span></div>
+        <h2>Durak 0 tamamlandı!</h2>
+        <p class="yonerge" id="bitis-yazi"></p>
+        <div class="satir" style="justify-content:center">
+          <a class="dugme ikincil" href="../oyunlar/makine-ustasi.html" style="text-decoration:none;display:inline-flex;align-items:center">Makine Ustası'nı oyna</a>
+          <a class="dugme" href="../index.html" style="text-decoration:none;display:inline-flex;align-items:center">Haritaya dön</a>
+        </div>
+      </div>
+    </section>
   </main>
+
+  <script src="../lib/gsap.min.js"></script>
   <script src="../js/veri.js"></script>
   <script src="../js/ilerleme.js"></script>
+  <script src="../js/makine.js"></script>
+  <script src="../js/bolum.js"></script>
   <script>
-    document.getElementById("test-bitir").addEventListener("click", function () {
-      Ilerleme.durakBitir(0);
-      location.href = "../index.html";
+    /* Gizli makinenin kuralı: her ziyaretçide bu 4 kuraldan biri rastgele seçilir.
+       Böylece herkes aynı "2 katı + 1"i ezberlemez. */
+    const KURALLAR = [{ a: 2, b: 1 }, { a: 3, b: 1 }, { a: 2, b: 3 }, { a: 3, b: 2 }];
+    const K = KURALLAR[Math.floor(Math.random() * KURALLAR.length)];
+    const KURAL_ADI = K.a + " katı + " + K.b;
+    function gizliKural(x) { return K.a * x + K.b; }
+    document.getElementById("kural-adi").textContent = KURAL_ADI;
+
+    /* ---------- GİRİŞ: HİKÂYE ANİMASYONU ----------
+       GSAP zaman çizelgesi (timeline): sahneler sırayla görünür, altyazı değişir.
+       Animasyon bitince "Başla" düğmesi açılır. */
+    const altyazi = document.getElementById("altyazi");
+    function yaz(metin) { altyazi.textContent = metin; }
+    const sayac = { km: 0 };   // taksimetre için sayaç
+
+    function hikayeyiKur() {
+      const tl = gsap.timeline({ paused: true, onComplete: Bolum.tamam });
+      tl
+        // Sahne 1: Otomat
+        .call(yaz, ["Otomata para atarsın…"])
+        .set("#hk-para", { x: 0, y: 0, opacity: 1 }).set("#hk-kutu", { opacity: 0, x: 0 })
+        .to("#hk-otomat", { opacity: 1, duration: 0.6 })
+        .to("#hk-para", { x: 269, y: 0, duration: 1.2, ease: "power2.inOut" })
+        .to("#hk-para", { opacity: 0, scale: 0.4, transformOrigin: "center", duration: 0.3 })
+        .call(yaz, ["…otomat içinde bir iş yapar ve sana bir içecek verir."])
+        .to("#hk-kutu", { opacity: 1, duration: 0.4 }, "+=0.5")
+        .to("#hk-kutu", { x: 260, duration: 1, ease: "back.in(1.2)" }, "+=0.6")
+        .to("#hk-otomat", { opacity: 0, duration: 0.5 }, "+=0.6")
+
+        // Sahne 2: Taksi
+        .call(yaz, ["Taksiye binersin. Yol uzadıkça taksimetre ücreti hesaplar."])
+        .set("#hk-araba", { x: 0 }).call(function () { sayac.km = 0; sayacYaz(); })
+        .to("#hk-taksi", { opacity: 1, duration: 0.6 })
+        .to("#hk-araba", { x: 300, duration: 3.5, ease: "none" })
+        .to(sayac, { km: 3, duration: 3.5, ease: "none", onUpdate: sayacYaz }, "<")
+        .call(yaz, ["3 km yol → 25 ₺. Yol girer, ücret çıkar."], null, "+=0.2")
+        .to("#hk-taksi", { opacity: 0, duration: 0.5 }, "+=2")
+
+        // Sahne 3: Ortak nokta
+        .call(yaz, ["Hepsi aynı şeyi yapıyor:"])
+        .set(["#hk-k1", "#hk-o1", "#hk-k2", "#hk-o2", "#hk-k3"], { opacity: 0, y: 20 })
+        .set("#hk-ortak", { opacity: 1 })
+        .to("#hk-k1", { opacity: 1, y: 0, duration: 0.5 })
+        .to("#hk-o1", { opacity: 1, y: 0, duration: 0.4 })
+        .to("#hk-k2", { opacity: 1, y: 0, duration: 0.5 })
+        .to("#hk-o2", { opacity: 1, y: 0, duration: 0.4 })
+        .to("#hk-k3", { opacity: 1, y: 0, duration: 0.5 })
+        .call(yaz, ["Bir şey girer, bir kurala göre işlenir, bir şey çıkar. Matematikte bu makinelerin özel bir adı var."])
+        .to("#hk-ortak", { opacity: 0, duration: 0.5 }, "+=3.5")
+
+        // Sahne 4: Gizli makine
+        .call(yaz, ["İşte senin makinen. İçinde gizli bir kural var. Onu bulabilir misin?"])
+        .fromTo("#hk-gizli", { opacity: 0, scale: 0.8, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.7, ease: "back.out(1.6)" });
+      return tl;
+    }
+
+    // Taksimetre: km arttıkça ücret = 5 · km + 10
+    function sayacYaz() {
+      const km = Math.round(sayac.km * 10) / 10;
+      document.getElementById("hk-km").textContent = km.toLocaleString("tr-TR");
+      document.getElementById("hk-ucret").textContent = Math.round(5 * km + 10);
+    }
+
+    let hikaye = null;
+    if (typeof gsap !== "undefined") {
+      hikaye = hikayeyiKur();
+      hikaye.play();
+    } else {
+      // GSAP yüklenemezse son sahneyi göster ve devam etmeye izin ver
+      document.getElementById("hk-gizli").setAttribute("opacity", 1);
+      yaz("İşte senin makinen. İçinde gizli bir kural var. Onu bulabilir misin?");
+      Bolum.tamam();
+    }
+    document.getElementById("hk-tekrar").addEventListener("click", function () { if (hikaye) hikaye.restart(); });
+    document.getElementById("hk-atla").addEventListener("click", function () { if (hikaye) hikaye.progress(1); });
+
+    /* ---------- ADIM 1: MAKİNE NASIL ÇALIŞIR? ----------
+       Kuralı açık bir makine (5 ekle). Her atışta işlemin izi yazılır: 7 → +5 → 12.
+       En az 2 sayı atılınca kısa bir soru gelir. Doğru cevapla "Devam" açılır. */
+    const makine1 = new Makine(document.getElementById("makine-1"), { kural: function (x) { return x + 5; }, etiket: "+ 5" });
+    let atilan1 = 0;
+
+    // Tabloya yeni satır ekler (ilk eklemede "Henüz sayı atılmadı" satırını siler)
+    function tabloyaEkle(tabloId, giren, cikan) {
+      const t = document.getElementById(tabloId);
+      const bos = t.querySelector(".bos");
+      if (bos) bos.remove();
+      const satir = t.insertRow(-1);
+      satir.className = "yeni";
+      satir.insertCell(0).textContent = giren;
+      satir.insertCell(1).textContent = cikan;
+    }
+
+    [1, 3, 7, 10].forEach(function (n) {
+      const b = document.createElement("button");
+      b.className = "sayi";
+      b.textContent = n;
+      b.setAttribute("aria-label", n + " sayısını makineye at");
+      b.addEventListener("click", function () {
+        document.getElementById("iz-1").textContent = n + " giriyor…";
+        makine1.calistir(n).then(function (sonuc) {
+          if (sonuc === null) return;
+          document.getElementById("iz-1").innerHTML = "<b>" + n + "</b> → <em>+5</em> → <b>" + sonuc + "</b>";
+          tabloyaEkle("tablo-1", n, sonuc);
+          b.classList.add("denendi");
+          atilan1++;
+          if (atilan1 >= 2) document.getElementById("soru-1").hidden = false;
+        });
+      });
+      document.getElementById("dugmeler-1").appendChild(b);
     });
+
+    document.getElementById("tahmin-1-kontrol").addEventListener("click", function () {
+      const deger = Number(document.getElementById("tahmin-1-kutu").value);
+      const geri = document.getElementById("tahmin-1-geri");
+      if (deger === 17) {
+        geri.className = "geri-bildirim dogru";
+        geri.textContent = "Doğru: 12 + 5 = 17. Kuralı bilen, makineyi çalıştırmadan sonucu söyleyebilir. Şimdi kuralı GİZLİ bir makineyle karşılaşacaksın.";
+        Ilerleme.xpEkle(10);
+        Bolum.tamam();
+      } else {
+        geri.className = "geri-bildirim yanlis";
+        geri.textContent = "Olmadı. Makine her sayıya aynı şeyi yapıyor: 5 ekliyor. 12'ye 5 eklersen?";
+      }
+    });
+
+    /* ---------- ADIM 2: GİZLİ KURALI BUL ----------
+       Makine gizli (kural: K.a ile çarp, K.b ekle). Tablo girdiye göre sıralanır ve
+       "artış" sütunu ardışık girdilerde çıktının ne kadar arttığını gösterir.
+       İki ipucu (ardışık sayılar, 0) toplandıkça açıklama açılır.
+       Kullanıcı kuralı sürgülerle kurar, "Kuralı dene" ile 0–6 arası bütün sayılarda sınar. */
+    const makine2 = new Makine(document.getElementById("makine-2"), { kural: gizliKural, etiket: "?" });
+    const gozlem = {};   // atılan girdi → çıktı
+
+    function tablo2Ciz() {
+      const girdiler = Object.keys(gozlem).map(Number).sort(function (a, b) { return a - b; });
+      let html = "<tr><th>Girdi</th><th>Çıktı</th><th>Artış</th></tr>";
+      if (girdiler.length === 0) html += '<tr class="bos"><td colspan="3">Bir sayı at</td></tr>';
+      girdiler.forEach(function (g, i) {
+        let artis = "";
+        if (i > 0 && g - girdiler[i - 1] === 1) artis = "+" + (gozlem[g] - gozlem[girdiler[i - 1]]);
+        html += "<tr><td>" + g + "</td><td>" + gozlem[g] + '</td><td class="esit">' + artis + "</td></tr>";
+      });
+      document.getElementById("tablo-2").innerHTML = html;
+    }
+
+    function ipuclariniGuncelle() {
+      // İpucu 1: arka arkaya en az 3 ardışık girdi (örneğin 1, 2, 3)
+      const g = Object.keys(gozlem).map(Number).sort(function (a, b) { return a - b; });
+      let ardisik = 1, enUzun = 1;
+      for (let i = 1; i < g.length; i++) { ardisik = (g[i] - g[i - 1] === 1) ? ardisik + 1 : 1; enUzun = Math.max(enUzun, ardisik); }
+      if (enUzun >= 3) ipucuAc("ip-a", "ip-a-sonuc",
+        "Girdi 1 artınca çıktı hep " + K.a + " artıyor. Demek ki makine sayıyı " + K.a + " ile çarpıyor. Bu sayıya <b>x'in katsayısı</b> denir.");
+      // İpucu 2: 0 atıldı mı
+      if (gozlem[0] !== undefined) ipucuAc("ip-b", "ip-b-sonuc",
+        "0 atınca " + K.b + " çıktı. 0'ın kaç katı olursa olsun 0'dır, demek ki makine sonuna " + K.b + " ekliyor. Bu sayıya <b>sabit terim</b> denir.");
+    }
+    function ipucuAc(kartId, sonucId, metin) {
+      const kart = document.getElementById(kartId);
+      if (kart.classList.contains("bulundu")) return;
+      kart.classList.add("bulundu");
+      kart.querySelector(".ip-durum").textContent = "✓";
+      const s = document.getElementById(sonucId);
+      s.innerHTML = metin;
+      s.hidden = false;
+      if (typeof gsap !== "undefined") gsap.from(s, { opacity: 0, y: 10, duration: 0.4 });
+    }
+
+    [0, 1, 2, 3, 4, 5, 6].forEach(function (n) {
+      const b = document.createElement("button");
+      b.className = "sayi";
+      b.textContent = n;
+      b.setAttribute("aria-label", n + " sayısını gizli makineye at");
+      b.addEventListener("click", function () {
+        makine2.calistir(n).then(function (sonuc) {
+          if (sonuc === null) return;
+          gozlem[n] = sonuc;
+          b.classList.add("denendi");
+          tablo2Ciz();
+          ipuclariniGuncelle();
+        });
+      });
+      document.getElementById("dugmeler-2").appendChild(b);
+    });
+    tablo2Ciz();
+
+    const kat = document.getElementById("kat");
+    const ekle = document.getElementById("ekle");
+    function surguYaz() {
+      document.getElementById("kat-deger").textContent = kat.value;
+      document.getElementById("ekle-deger").textContent = ekle.value;
+      document.getElementById("kural-2").textContent = "f(x) = " + kat.value + "x + " + ekle.value;
+    }
+    kat.addEventListener("input", surguYaz);
+    ekle.addEventListener("input", surguYaz);
+
+    let adim2Bitti = false;
+    document.getElementById("kural-dene").addEventListener("click", function () {
+      const k = Number(kat.value), e = Number(ekle.value);
+      const geri = document.getElementById("geri-2");
+      // 0'dan 6'ya kadar bütün girdilerde karşılaştır, ilk farkı bul
+      let fark = null;
+      for (let x = 0; x <= 6; x++) if (k * x + e !== gizliKural(x)) { fark = x; break; }
+      if (fark === null) {
+        geri.className = "geri-bildirim dogru";
+        geri.textContent = "Buldun! Senin kuralın 0'dan 6'ya kadar her sayıda gizli makineyle aynı sonucu veriyor. Kural: f(x) = " + K.a + "x + " + K.b + ".";
+        makine2.etiketYaz(K.a + "x + " + K.b);
+        if (!adim2Bitti) { adim2Bitti = true; Ilerleme.xpEkle(15); Bolum.tamam(); }
+      } else {
+        geri.className = "geri-bildirim yanlis";
+        geri.textContent = "Henüz değil. Örneğin " + fark + " girince senin kuralın " + (k * fark + e) + " veriyor, gizli makine " + gizliKural(fark) + " veriyor. İpuçlarına bak.";
+      }
+    });
+
+    /* ---------- ADIM 3: KELİME KİLİDİ ---------- */
+    // Kuralı f(x) biçiminde yaz ve örnek değeri doldur
+    document.getElementById("kural-formul").textContent = "f(x) = " + K.a + "x + " + K.b;
+    document.getElementById("kural-kisa").textContent = "f(x) = " + K.a + "x + " + K.b;
+    document.getElementById("kk-kat-ornek").textContent = K.a + "x";
+    document.getElementById("kk-kat-ornek2").textContent = K.a;
+    document.getElementById("kk-katsayi").textContent = K.a;
+    document.getElementById("kk-sabit").textContent = K.b;
+    document.getElementById("ornek-3").textContent = gizliKural(3);
+    document.getElementById("ornek-4").textContent = gizliKural(4);
+    document.getElementById("g-cikti").textContent = gizliKural(3);
+    document.getElementById("g-okunus").textContent = "Okunuşu: “f, 3 için " + gizliKural(3) + " verir.” Kısaca: f(3) = " + gizliKural(3);
+
+    // Adım görünür olunca gösterim parça parça açılır, sonra "Devam" açılır
+    const adim3 = document.querySelectorAll(".adim")[3];
+    const adim3Gozcu = new MutationObserver(function () {
+      if (!adim3.classList.contains("gorunur")) return;
+      adim3Gozcu.disconnect();
+      if (typeof gsap !== "undefined") {
+        gsap.timeline({ onComplete: Bolum.tamam })
+          .from(["#g-f", "#g-x", "#g-esit", "#g-y"], { opacity: 0, y: 24, duration: 0.45, stagger: 0.35, ease: "back.out(1.7)" }, 0.5)
+          .from("#g-okunus", { opacity: 0, duration: 0.4 })
+          .from("#g-kural", { opacity: 0, y: 16, duration: 0.5 }, "+=0.3")
+          .from(".sozluk > div, .hayat > div", { opacity: 0, y: 16, duration: 0.35, stagger: 0.12 }, "+=0.2");
+      } else {
+        Bolum.tamam();
+      }
+    });
+    adim3Gozcu.observe(adim3, { attributes: true });
+
+    /* ---------- ADIM 4: FONKSİYON MU, DEĞİL Mİ? ----------
+       Kartlar sırayla gelir. Kullanıcı "Fonksiyon" ya da "Fonksiyon değil" der.
+       Her cevaptan sonra kısa açıklama görünür. 6 kart bitince "Devam" açılır. */
+    const KARTLAR = [
+      { sol: "Her öğrenci", sag: "okul numarası", fonk: true,
+        neden: "Her öğrencinin tek bir okul numarası vardır." },
+      { sol: "Her insan", sag: "telefon numarası", fonk: false,
+        neden: "Bazı insanların birden fazla telefon numarası vardır. Bir girdiye iki çıktı düşebilir." },
+      { sol: "Her sayı", sag: "o sayının karesi", fonk: true,
+        neden: "Her sayının karesi tektir: 3 → 9, −3 → 9. Farklı girdilerin aynı çıktıyı vermesi sorun değildir." },
+      { sol: "Her anne", sag: "çocuğu", fonk: false,
+        neden: "Bir annenin birden fazla çocuğu olabilir. Girdi tek, çıktı birden çok olabilir." },
+      { sol: "Her gün", sag: "o gün Manisa'da ölçülen en yüksek sıcaklık", fonk: true,
+        neden: "Her günün tek bir en yüksek sıcaklığı vardır. İki günün aynı sıcaklıkta olması fonksiyonu bozmaz." },
+      { sol: "Her şehir", sag: "içinden geçen nehir", fonk: false,
+        neden: "Bazı şehirlerden birden çok nehir geçer, bazılarından hiç geçmez. Her girdiye tam bir çıktı düşmüyor." }
+    ];
+    let kartSira = 0, kartDogru = 0, kartBekliyor = false;
+
+    function kartGoster() {
+      const k = KARTLAR[kartSira];
+      const el = document.getElementById("ayir-kart");
+      el.className = "ayir-kart";
+      el.innerHTML = '<span class="ayir-sol">' + k.sol + '</span><span class="ayir-ok">→</span><span class="ayir-sag">' + k.sag + "</span>";
+      document.getElementById("ayir-sayac").textContent = "Kart " + (kartSira + 1) + " / " + KARTLAR.length;
+      if (typeof gsap !== "undefined") gsap.fromTo(el, { opacity: 0, y: 30, rotation: -3 }, { opacity: 1, y: 0, rotation: 0, duration: 0.4, ease: "back.out(1.6)" });
+      kartBekliyor = false;
+    }
+
+    function kartCevapla(dedi) {
+      if (kartBekliyor || kartSira >= KARTLAR.length) return;
+      kartBekliyor = true;
+      const k = KARTLAR[kartSira];
+      const dogru = dedi === k.fonk;
+      if (dogru) { kartDogru++; Ilerleme.xpEkle(5); }
+      document.getElementById("ayir-puan").innerHTML = ODUL.ikon + "Doğru: " + kartDogru;
+      const geri = document.getElementById("ayir-geri");
+      geri.className = "geri-bildirim " + (dogru ? "dogru" : "yanlis");
+      geri.textContent = (dogru ? "Doğru! " : "Aslında " + (k.fonk ? "fonksiyon. " : "fonksiyon değil. ")) + k.neden;
+      const el = document.getElementById("ayir-kart");
+      el.classList.add(k.fonk ? "evet" : "hayir");
+      // Cevaptan sonra seçim düğmeleri gizlenir, "Sonraki kart" görünür. Kullanıcı açıklamayı okuyup kendisi geçer.
+      document.getElementById("ayir-secim").hidden = true;
+      document.getElementById("ayir-sonraki-kutu").hidden = false;
+      document.getElementById("ayir-sonraki").textContent = kartSira + 1 < KARTLAR.length ? "Sonraki kart →" : "Sonucu gör";
+    }
+
+    function sonrakiKart() {
+      const el = document.getElementById("ayir-kart");
+      const k = KARTLAR[kartSira];
+      document.getElementById("ayir-sonraki-kutu").hidden = true;
+      document.getElementById("ayir-geri").textContent = "";
+      const sonra = function () {
+        kartSira++;
+        if (kartSira < KARTLAR.length) {
+          document.getElementById("ayir-secim").hidden = false;
+          kartGoster();
+        } else {
+          el.innerHTML = '<span class="ayir-sol">' + kartDogru + " / " + KARTLAR.length + " doğru</span>";
+          el.className = "ayir-kart";
+          Bolum.tamam();
+        }
+      };
+      // Kart, doğru cevabın tarafına kayarak çıkar
+      if (typeof gsap !== "undefined") {
+        gsap.to(el, { x: k.fonk ? 220 : -220, rotation: k.fonk ? 8 : -8, opacity: 0, duration: 0.4, ease: "power2.in",
+          onComplete: function () { gsap.set(el, { x: 0, rotation: 0 }); sonra(); } });
+      } else sonra();
+    }
+    document.getElementById("ayir-sonraki").addEventListener("click", sonrakiKart);
+    document.getElementById("ayir-evet").addEventListener("click", function () { kartCevapla(true); });
+    document.getElementById("ayir-hayir").addEventListener("click", function () { kartCevapla(false); });
+    kartGoster();
+
+    /* ---------- ADIM 5: KANIT ----------
+       Kural ekranda yazılı durur (kullanıcı aklında tutmak zorunda değil).
+       1) Denenmemiş bir sayı seçilir  2) Hesap iki adımda yapılır (çarp, ekle)
+       3) Makine çalışır, iki sonuç yan yana gösterilir. Sadece ikisi aynıysa "Devam" açılır. */
+    const makine5 = new Makine(document.getElementById("makine-5"), { kural: gizliKural, etiket: "?" });
+    let k5Sayi = null;
+    document.getElementById("k5-kural").textContent = "f(x) = " + K.a + "x + " + K.b;
+    document.getElementById("k5-aciklama").textContent = "Yani: sayıyı " + K.a + " ile çarp, sonra " + K.b + " ekle.";
+
+    // Keşfet adımında kullanılmayan sayılar
+    [7, 8, 9, 11, 12].forEach(function (n) {
+      const btn = document.createElement("button");
+      btn.className = "sayi";
+      btn.textContent = n;
+      btn.addEventListener("click", function () {
+        k5Sayi = n;
+        document.querySelectorAll("#k5-sayilar .sayi").forEach(function (x) { x.classList.toggle("denendi", x === btn); });
+        document.getElementById("k5-adim1-yazi").textContent = K.a + " · " + n + " =";
+        document.getElementById("k5-adim2-yazi").textContent = "… + " + K.b + " =";
+        document.getElementById("k5-adim1").value = "";
+        document.getElementById("k5-adim2").value = "";
+        document.getElementById("k5-hesap").hidden = false;
+        document.getElementById("calistir-5").hidden = false;
+        document.getElementById("karsilastir").hidden = true;
+        document.getElementById("geri-5").textContent = "";
+        document.getElementById("k5-adim1").focus();
+      });
+      document.getElementById("k5-sayilar").appendChild(btn);
+    });
+
+    // Birinci kutu doldurulunca ikinci satırda çarpmanın sonucu görünsün
+    document.getElementById("k5-adim1").addEventListener("input", function () {
+      const v = this.value;
+      document.getElementById("k5-adim2-yazi").textContent = (v === "" ? "…" : v) + " + " + K.b + " =";
+    });
+
+    document.getElementById("calistir-5").addEventListener("click", function () {
+      const geri = document.getElementById("geri-5");
+      const a1 = document.getElementById("k5-adim1").value;
+      const tahmin = document.getElementById("k5-adim2").value;
+      if (a1 === "" || tahmin === "") {
+        geri.className = "geri-bildirim yanlis";
+        geri.textContent = "Önce iki kutuyu da doldur.";
+        return;
+      }
+      if (Number(a1) !== K.a * k5Sayi) {
+        geri.className = "geri-bildirim yanlis";
+        geri.textContent = "Çarpmaya bir daha bak: " + K.a + " · " + k5Sayi + " kaç eder?";
+        return;
+      }
+      makine5.calistir(k5Sayi).then(function (sonuc) {
+        if (sonuc === null) return;
+        const kutu = document.getElementById("karsilastir");
+        kutu.hidden = false;
+        document.getElementById("k-senin").textContent = tahmin;
+        document.getElementById("k-makine").textContent = sonuc;
+        const tuttu = Number(tahmin) === sonuc;
+        kutu.className = "karsilastir " + (tuttu ? "tuttu" : "tutmadi");
+        if (tuttu) {
+          makine5.etiketYaz(K.a + "x + " + K.b);
+          geri.className = "geri-bildirim dogru";
+          geri.textContent = "İkisi de " + sonuc + ". Kural, hiç denemediğin bir sayıda da tuttu: f(" + k5Sayi + ") = " + sonuc + ". Matematikte buna doğrulama denir.";
+          Ilerleme.xpEkle(10);
+          Bolum.tamam();
+        } else {
+          geri.className = "geri-bildirim yanlis";
+          geri.textContent = "Sonuçlar farklı. " + (K.a * k5Sayi) + " + " + K.b + " kaç eder? İkinci kutuyu düzeltip tekrar karşılaştır.";
+        }
+      });
+    });
+
+    /* ---------- ADIM 6: SORULAR ---------- */
+    const SORULAR_0 = [
+      { soru: "f(x) = 3x − 2 ise f(4) kaçtır?",
+        secenekler: ["10", "12", "14", "2"], dogru: 0,
+        aciklama: "f(4) = 3·4 − 2 = 12 − 2 = 10.", ipucu: "x gördüğün yere 4 yaz." },
+      { soru: "Bir fonksiyonun tablosu: x = 1 için 5, x = 2 için 8, x = 3 için 11. Bu fonksiyon hangisi olabilir?",
+        secenekler: ["f(x) = x + 4", "f(x) = 2x + 3", "f(x) = 3x + 2", "f(x) = 4x + 1"], dogru: 2,
+        aciklama: "3·1+2 = 5, 3·2+2 = 8, 3·3+2 = 11. Üç değerde de tutuyor.", ipucu: "x 1 artınca f(x) kaç artıyor? Bu sayı x'in katsayısıdır." },
+      { soru: "f(x) = 2x + 5 ve f(a) = 17 ise a kaçtır?",
+        secenekler: ["6", "11", "39", "8,5"], dogru: 0,
+        aciklama: "2a + 5 = 17 → 2a = 12 → a = 6. Makineyi geriye çalıştırdın.", ipucu: "Hangi sayının 2 katına 5 eklersen 17 olur?" },
+      { soru: "Bir taksinin ücreti u(k) = 6k + 15 fonksiyonuyla hesaplanıyor (k: km, u: ₺). 51 ₺ ödeyen yolcu kaç km gitmiştir?",
+        secenekler: ["5 km", "6 km", "7 km", "8,5 km"], dogru: 1,
+        aciklama: "6k + 15 = 51 → 6k = 36 → k = 6 km.", ipucu: "Önce açılış ücretini çıkar." },
+      { soru: "Aşağıdaki eşlemelerden hangisi bir fonksiyon belirtmez?",
+        secenekler: ["1 → 4, 2 → 5, 3 → 6", "1 → 4, 1 → 6, 2 → 5", "1 → 4, 2 → 4, 3 → 4", "0 → 0, 1 → 1, 2 → 4"], dogru: 1,
+        aciklama: "B'de 1 girdisi hem 4'e hem 6'ya gidiyor. Bir girdinin iki çıktısı olamaz. C'deki gibi her girdinin aynı çıktıyı vermesi ise sorun değil.",
+        ipucu: "Aynı girdinin iki farklı çıktısı olan seçeneği ara." },
+      { soru: "Sıcaklık çevirici F(C) = 1,8C + 32 fonksiyonudur. Su 100 °C'de kaynar. Bu kaç °F eder?",
+        secenekler: ["132 °F", "180 °F", "212 °F", "232 °F"], dogru: 2,
+        aciklama: "F(100) = 1,8·100 + 32 = 180 + 32 = 212 °F.", ipucu: "100'ü 1,8 ile çarp, sonra 32 ekle." }
+    ];
+
+    Bolum.sorular(document.getElementById("sorular-6"), SORULAR_0, function (dogruSayisi) {
+      Ilerleme.durakBitir(0);
+      document.getElementById("madalya-ikon").innerHTML = ODUL.ikon;
+      document.getElementById("bitis-yazi").textContent =
+        SORULAR_0.length + " sorunun " + dogruSayisi + " tanesini ilk denemede bildin. Bu durakta toplam " + Ilerleme.durum().xp + " " + ODUL.ad + "e ulaştın. Makine Ustası oyunu ve Durak 1 açıldı.";
+      Bolum.ac(7);
+      konfeti();
+    });
+
+    // Bitişte ekrandan renkli kâğıtlar döker (sadece süs)
+    function konfeti() {
+      const renkler = ["#7C5CFA", "#4F8CFF", "#22B3A6", "#3DD68C", "#F5A524", "#FF8FC7"];
+      for (let i = 0; i < 60; i++) {
+        const p = document.createElement("span");
+        p.className = "konfeti";
+        p.style.left = Math.random() * 100 + "vw";
+        p.style.background = renkler[i % renkler.length];
+        p.style.animationDelay = Math.random() * 0.8 + "s";
+        document.body.appendChild(p);
+        setTimeout(function () { p.remove(); }, 3600);
+      }
+    }
+
+    Bolum.baslat();
   </script>
 </body>
 </html>
