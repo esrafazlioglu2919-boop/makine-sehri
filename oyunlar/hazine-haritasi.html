@@ -1,28 +1,290 @@
 <!DOCTYPE html>
-<!-- GEÇİCİ SAYFA: "Hazine Haritası" henüz yapılmadı. Yapılınca bu dosyanın tamamı değişecek. -->
+<!-- OYUN: HAZİNE HARİTASI (Durak 1 bitince açılır)
+     Amaç: İpucundaki konumu bulup doğru yeri kazmak. Her turda 3 kazma hakkı var.
+     Yanlış kazıda yön ipucu verilir ("daha sağda ve aşağıda").
+     Kolay: 4 tur, sadece pozitif konumlar · Orta: 7 tur, dört bölge (eksi sayılar)
+     Zor: 10 tur, konum bir fonksiyonla verilir (f(x) doğrusunun üzerinde, y eksenini kestiği yer, iki doğrunun kesişimi)
+     Yıldız: 1. kazıda 3, 2.'de 2, 3.'de 1. Orta, Kolay bitince; Zor, Orta bitince açılır. -->
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Hazine Haritası · Makine Şehri</title>
   <link rel="stylesheet" href="../css/tema.css">
+  <link rel="stylesheet" href="../css/bolum.css">
+  <link rel="stylesheet" href="../css/oyun.css">
+  <style>
+    /* Bu oyuna özel görünüm (renkler tema.css değişkenlerinden) */
+    .harita-kutu{max-width:640px;width:100%;margin:0 auto}
+    .harita-kutu .gk-zemin{fill:var(--kum)}
+    .harita-kutu .gk-izgara line{stroke:#F0E2C0}
+    .ipucu-parsomen{display:flex;flex-direction:column;gap:10px;padding:20px 22px;border-radius:20px;background:var(--kum);border:2px solid #F0E2C0}
+    .ipucu-parsomen .baslik{font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--yazi-soluk)}
+    .ipucu-parsomen .metin{font-family:var(--yazi-baslik);font-weight:600;font-size:26px;line-height:1.35}
+    .kazma{display:flex;gap:8px;align-items:center;font-weight:700}
+    .kazma span.hak{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--gecis-vurgu);color:#FFFFFF;font-size:15px}
+    .kazma span.hak.bitti{background:var(--kilit)}
+    .kazi circle{fill:none;stroke:#C2410C;stroke-width:3}
+    .kazi path{stroke:#C2410C;stroke-width:4;stroke-linecap:round}
+    .sandik rect.govde{fill:var(--odul);stroke:#B36B00;stroke-width:3}
+    .sandik rect.kapak{fill:#FFC94D;stroke:#B36B00;stroke-width:3}
+    .sandik rect.kilit{fill:#B36B00}
+    .sandik .isik{fill:none;stroke:var(--odul);stroke-width:3;stroke-linecap:round}
+    .turlar-noktalari{display:flex;gap:8px;align-items:center;font-weight:700;flex-wrap:wrap}
+    .turlar-noktalari span{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;border:2px solid var(--cizgi);background:#FFFFFF;font-size:15px}
+    .turlar-noktalari span.simdi{border-color:var(--vurgu);background:var(--gecis-vurgu);color:#FFFFFF}
+    .turlar-noktalari span.yapildi{border-color:var(--basari)}
+  </style>
 </head>
 <body>
   <header class="ust-bar">
     <a class="logo" href="../index.html">Makine <span>Şehri</span></a>
-    <div class="rozetler"><span class="cip odul" id="xp">0</span><span class="cip" id="seri">Seri: 0 gün</span><span class="cip" id="rozet">Rozet: 0 / 4</span></div>
+    <div class="rozetler">
+      <span class="cip odul" id="xp">0</span>
+      <span class="cip" id="seri">Seri: 0 gün</span>
+      <span class="cip" id="rozet">Rozet: 0 / 4</span>
+    </div>
   </header>
+
   <main class="kapsayici">
-    <div class="kart" style="display:flex;flex-direction:column;gap:16px;max-width:640px">
-      <span class="cip" style="align-self:flex-start">Yapım aşamasında</span>
-      <h1>Hazine Haritası</h1>
-      <p class="soluk">Bu sayfa henüz yapılmadı.</p>
-      <div style="display:flex;gap:12px;flex-wrap:wrap">
-        <a class="dugme ikincil" href="../index.html" style="text-decoration:none;display:inline-flex;align-items:center">Haritaya dön</a>
+    <div class="oyun-ust">
+      <div>
+        <h1>Hazine Haritası</h1>
+        <p class="soluk">İpucunu oku, hazinenin gömülü olduğu yeri bul ve kaz. Her turda 3 kazma hakkın var.</p>
+      </div>
+      <div class="seviyeler" id="seviyeler"></div>
+    </div>
+
+    <div class="kart" id="oyun-alani" style="display:flex;flex-direction:column;gap:20px">
+      <div class="bar" style="flex-wrap:wrap">
+        <div class="turlar-noktalari" id="turlar"></div>
+        <div class="kazma" id="kazma"></div>
+      </div>
+      <div class="sahne">
+        <div class="harita-kutu" id="harita"></div>
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div class="ipucu-parsomen">
+            <span class="baslik">Hazinenin yeri</span>
+            <span class="metin" id="ipucu"></span>
+          </div>
+          <p class="geri-bildirim" id="geri" role="status"></p>
+          <button class="dugme" id="sonraki" hidden>Sonraki tur</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="kart sonuc" id="sonuc" hidden style="display:flex;flex-direction:column;gap:16px">
+      <div class="buyuk-yildiz" id="sonuc-yildiz"></div>
+      <h2 id="sonuc-baslik"></h2>
+      <p class="yonerge" id="sonuc-yazi"></p>
+      <div class="satir" style="justify-content:center">
+        <button class="dugme ikincil" id="bastan">Seviyeyi baştan oyna</button>
+        <button class="dugme" id="sonraki-seviye">Sonraki seviye</button>
       </div>
     </div>
   </main>
+
+  <script src="../lib/gsap.min.js"></script>
   <script src="../js/veri.js"></script>
   <script src="../js/ilerleme.js"></script>
+  <script src="../js/grafik.js"></script>
+  <script>
+    const OYUN = "hazine-haritasi";
+    const HAK = 3;
+    const SEVIYELER = [
+      { anahtar: "kolay", ad: "Kolay", aciklama: "Pozitif konumlar", tur: 4,  alan: { xMin: 0, xMax: 6, yMin: 0, yMax: 6, birim: 62 } },
+      { anahtar: "orta",  ad: "Orta",  aciklama: "Eksi sayılar da var", tur: 7, alan: { xMin: -6, xMax: 6, yMin: -6, yMax: 6, birim: 36 } },
+      { anahtar: "zor",   ad: "Zor",   aciklama: "Konum fonksiyonla", tur: 10, alan: { xMin: -6, xMax: 6, yMin: -6, yMax: 6, birim: 36 } }
+    ];
+
+    function rastgele(min, max) { return min + Math.floor(Math.random() * (max - min + 1)); }
+    function sec(d) { return d[Math.floor(Math.random() * d.length)]; }
+    // Kuralı okunur yazar: (2, -1) → "2x − 1", (1, 3) → "x + 3", (-1, 2) → "−x + 2"
+    function kuralYaz(a, b) {
+      const kat = a === 1 ? "" : (a === -1 ? "−" : (a < 0 ? "−" + (-a) : a));
+      return kat + "x" + (b === 0 ? "" : (b > 0 ? " + " + b : " − " + (-b)));
+    }
+    function sayi(n) { return n < 0 ? "−" + (-n) : String(n); }
+
+    /* Bir tur üretir: hazinenin yeri (x, y) ve ipucu metni */
+    function turUret(sv) {
+      const A = SEVIYELER[sv].alan;
+      for (let d = 0; d < 300; d++) {
+        if (sv === 0) {
+          const x = rastgele(1, 6), y = rastgele(1, 6);
+          return { x: x, y: y, ipucu: "(" + x + ", " + y + ")" };
+        }
+        if (sv === 1) {
+          const x = rastgele(-5, 5), y = rastgele(-5, 5);
+          if (x === 0 || y === 0 || (x > 0 && y > 0 && Math.random() < 0.7)) continue;   // çoğunlukla eksi sayılı bölgeler
+          return { x: x, y: y, ipucu: "(" + sayi(x) + ", " + sayi(y) + ")" };
+        }
+        // Zor: konum bir fonksiyonla verilir
+        const tip = sec(["uzerinde", "uzerinde", "eksen", "kesisim"]);
+        const a = sec([-2, -1, 1, 2, 3]), b = rastgele(-4, 4);
+        if (tip === "uzerinde") {
+          const x = rastgele(-3, 4), y = a * x + b;
+          if (y < A.yMin + 1 || y > A.yMax - 1) continue;
+          return { x: x, y: y, ipucu: "f(x) = " + kuralYaz(a, b) + " doğrusunun üzerinde, x = " + sayi(x) + " olan noktada." };
+        }
+        if (tip === "eksen") {
+          if (b === 0) continue;
+          return { x: 0, y: b, ipucu: "f(x) = " + kuralYaz(a, b) + " doğrusunun y eksenini kestiği noktada." };
+        }
+        // İki doğrunun kesişimi: önce kesişim noktasını seç, sonra iki farklı eğimli doğru kur
+        const x = rastgele(-3, 4), y = rastgele(-4, 5);
+        const a1 = sec([1, 2, 3]), a2 = sec([-1, -2, 1, 2]);
+        if (a1 === a2) continue;
+        const b1 = y - a1 * x, b2 = y - a2 * x;
+        if (Math.abs(b1) > 9 || Math.abs(b2) > 9) continue;
+        return { x: x, y: y, ipucu: "f(x) = " + kuralYaz(a1, b1) + " ve g(x) = " + kuralYaz(a2, b2) + " doğrularının kesiştiği noktada." };
+      }
+    }
+
+    let svNo = 0, turNo = 0, turYildiz = [], tur, kalanHak, turBitti, harita;
+
+    function seviyeAcik(i) { return i === 0 || Ilerleme.oyunEnIyi(OYUN, SEVIYELER[i - 1].anahtar) > 0; }
+    function yildizYazisi(n) { return "★".repeat(n) + '<span class="bos">' + "★".repeat(3 - n) + "</span>"; }
+
+    function seviyeleriCiz() {
+      const kap = document.getElementById("seviyeler");
+      kap.innerHTML = "";
+      SEVIYELER.forEach(function (s, i) {
+        const acik = seviyeAcik(i);
+        const b = document.createElement("button");
+        b.className = "seviye" + (i === svNo ? " secili" : "");
+        b.disabled = !acik;
+        b.innerHTML = s.ad + " <small>" + (acik ? s.aciklama + " · " + s.tur + " tur" : SEVIYELER[i - 1].ad + " bitince açılır") + "</small>" +
+          '<span class="yildizlar">' + yildizYazisi(Ilerleme.oyunEnIyi(OYUN, s.anahtar)) + "</span>";
+        b.addEventListener("click", function () { seviyeBaslat(i); });
+        kap.appendChild(b);
+      });
+    }
+    function turlariCiz() {
+      let h = "<span>Tur:</span>";
+      for (let i = 0; i < SEVIYELER[svNo].tur; i++) h += '<span class="' + (i === turNo ? "simdi" : "") + (turYildiz[i] !== undefined ? " yapildi" : "") + '">' + (i + 1) + "</span>";
+      document.getElementById("turlar").innerHTML = h;
+    }
+    function kazmaCiz() {
+      let h = "<span>Kazma:</span>";
+      for (let i = 0; i < HAK; i++) h += '<span class="hak' + (i >= kalanHak ? " bitti" : "") + '">' + (i + 1) + "</span>";
+      document.getElementById("kazma").innerHTML = h;
+    }
+
+    function seviyeBaslat(i) { svNo = i; turNo = 0; turYildiz = []; turBaslat(); }
+
+    function turBaslat() {
+      tur = turUret(svNo);
+      kalanHak = HAK;
+      turBitti = false;
+      harita = new Grafik(document.getElementById("harita"), SEVIYELER[svNo].alan);
+      harita.tikla(kaz);
+      document.getElementById("ipucu").textContent = tur.ipucu;
+      document.getElementById("geri").textContent = "";
+      document.getElementById("sonraki").hidden = true;
+      document.getElementById("oyun-alani").hidden = false;
+      document.getElementById("sonuc").hidden = true;
+      seviyeleriCiz(); turlariCiz(); kazmaCiz();
+    }
+
+    // Kazılan yerde kırmızı çarpı
+    function kaziIzi(x, y) {
+      const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      g.setAttribute("class", "kazi");
+      g.setAttribute("transform", "translate(" + harita.px(x) + " " + harita.py(y) + ")");
+      g.innerHTML = '<circle r="14"/><path d="M-7 -7 L7 7 M7 -7 L-7 7"/>';
+      harita.katman.noktalar.appendChild(g);
+      if (typeof gsap !== "undefined") gsap.from(g, { scale: 0, transformOrigin: "center", duration: 0.3, ease: "back.out(3)" });
+    }
+    // Hazine sandığı
+    function sandik(x, y) {
+      const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      g.setAttribute("class", "sandik");
+      g.setAttribute("transform", "translate(" + harita.px(x) + " " + harita.py(y) + ")");
+      g.innerHTML = '<path class="isik" d="M0 -40 v-10 M-26 -30 l-8 -8 M26 -30 l8 -8"/>' +
+        '<rect class="govde" x="-22" y="-10" width="44" height="26" rx="5"/><rect class="kapak" x="-24" y="-24" width="48" height="16" rx="6"/>' +
+        '<rect class="kilit" x="-5" y="-12" width="10" height="12" rx="2"/>';
+      harita.katman.ust.appendChild(g);
+      if (typeof gsap !== "undefined") {
+        gsap.from(g, { y: 30, opacity: 0, duration: 0.6, ease: "back.out(2)" });
+        gsap.from(g.querySelector(".isik"), { opacity: 0, duration: 0.4, delay: 0.5, repeat: 3, yoyo: true });
+      }
+    }
+
+    function kaz(x, y) {
+      if (turBitti) return;
+      const geri = document.getElementById("geri");
+      if (x === tur.x && y === tur.y) {
+        turBitti = true;
+        const yildiz = kalanHak;   // 1. kazıda 3, 2.'de 2, 3.'de 1
+        sandik(x, y);
+        turYildiz[turNo] = yildiz;
+        Ilerleme.xpEkle(yildiz * 5);
+        geri.className = "geri-bildirim dogru";
+        geri.innerHTML = "Hazineyi buldun: (" + sayi(x) + ", " + sayi(y) + ")! " + '<span class="yildizlar">' + yildizYazisi(yildiz) + "</span> +" + (yildiz * 5) + " " + ODUL.ad;
+        turSonu();
+        return;
+      }
+      kalanHak--;
+      kaziIzi(x, y);
+      kazmaCiz();
+      // Yön ipucu
+      const yatay = tur.x > x ? "daha sağda" : (tur.x < x ? "daha solda" : "bu sütunda");
+      const dikey = tur.y > y ? "daha yukarıda" : (tur.y < y ? "daha aşağıda" : "bu satırda");
+      if (kalanHak > 0) {
+        geri.className = "geri-bildirim yanlis";
+        geri.textContent = "Kazdığın yer (" + sayi(x) + ", " + sayi(y) + "). Burada yok. Hazine " + yatay + " ve " + dikey + ". " + kalanHak + " kazma hakkın kaldı.";
+      } else {
+        turBitti = true;
+        turYildiz[turNo] = 0;
+        sandik(tur.x, tur.y);
+        geri.className = "geri-bildirim yanlis";
+        geri.textContent = "Kazma hakların bitti. Hazine (" + sayi(tur.x) + ", " + sayi(tur.y) + ") noktasındaydı.";
+        turSonu();
+      }
+    }
+
+    function turSonu() {
+      turlariCiz();
+      const btn = document.getElementById("sonraki");
+      btn.hidden = false;
+      btn.textContent = turNo + 1 < SEVIYELER[svNo].tur ? "Sonraki tur" : "Seviyeyi bitir";
+    }
+
+    document.getElementById("sonraki").addEventListener("click", function () {
+      const sv = SEVIYELER[svNo];
+      if (turNo + 1 < sv.tur) { turNo++; turBaslat(); return; }
+      // Seviye sonu
+      let toplam = 0;
+      for (let i = 0; i < sv.tur; i++) toplam += turYildiz[i] || 0;
+      const ort = Math.max(1, Math.round(toplam / sv.tur));
+      Ilerleme.oyunSonucu(OYUN, sv.anahtar, ort, 20);
+      seviyeleriCiz();
+      const sonraki = svNo + 1 < SEVIYELER.length ? SEVIYELER[svNo + 1] : null;
+      document.getElementById("oyun-alani").hidden = true;
+      document.getElementById("sonuc").hidden = false;
+      document.getElementById("sonuc-yildiz").innerHTML = yildizYazisi(ort);
+      document.getElementById("sonuc-baslik").textContent = sv.ad + " seviyesi bitti!";
+      document.getElementById("sonuc-yazi").textContent = sv.tur + " turda " + toplam + " yıldız topladın, +20 " + ODUL.ad + " bonus." +
+        (sonraki ? " " + sonraki.ad + " seviyesi açıldı." : " Bütün seviyeleri bitirdin, gerçek bir hazine avcısısın!");
+      const ss = document.getElementById("sonraki-seviye");
+      // Sonraki seviye varsa ona geç düğmesi; yoksa sıradaki oyun/durak büyük düğme olur
+      ss.hidden = !sonraki;
+      if (sonraki) { ss.textContent = sonraki.ad + " seviyesine geç"; ss.onclick = function () { seviyeBaslat(svNo + 1); }; }
+      siradakiYolGoster(ss.parentNode, OYUN, !sonraki);
+      if (typeof gsap !== "undefined") gsap.from("#sonuc-yildiz", { scale: 0.3, duration: 0.6, ease: "back.out(2)" });
+    });
+    document.getElementById("bastan").addEventListener("click", function () { seviyeBaslat(svNo); });
+
+    if (!Ilerleme.oyunAcikMi(OYUN)) {
+      document.querySelector("main").innerHTML =
+        '<div class="kart sonuc" style="display:flex;flex-direction:column;gap:16px"><h2>Bu oyun kilitli</h2>' +
+        '<p class="yonerge">Hazine Haritası, Durak 1 bitince açılır.</p>' +
+        '<a class="dugme" href="../bolumler/bolum-1.html" style="text-decoration:none;display:inline-flex;align-items:center">Durak 1’e git</a></div>';
+    } else {
+      let bas = SEVIYELER.findIndex(function (s, i) { return seviyeAcik(i) && Ilerleme.oyunEnIyi(OYUN, s.anahtar) === 0; });
+      seviyeBaslat(bas === -1 ? 0 : bas);
+    }
+  </script>
 </body>
 </html>

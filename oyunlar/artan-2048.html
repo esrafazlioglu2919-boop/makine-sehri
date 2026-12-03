@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<!-- OYUN: ARTAN 2048 (Durak 2'nin 3. oyunu, konu: artan fonksiyon)
+     Klasik 2048: Aynı sayılı taşlar çarpışınca birleşip iki katına çıkar.
+     Alt sıra bir makine: girdi = kutunun sırası (1, 2, 3, 4), çıktı = taşın sayısı.
+     Alt sıra soldan sağa büyüyorsa (4 kutu dolu ve her biri bir öncekinden büyük) makine ARTANDIR: yeşil yanar.
+     Bu, 2048'in gerçek ustalarının da kullandığı taktik: büyük taşı köşede tut, sırayı artan diz.
+     Kolay: 32 taşına ulaş · Orta: 64 · Zor: 128
+     Yıldız: hedefe ulaşınca, alt sıranın artan olduğu hamle sayısına göre. -->
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Artan 2048 · Makine Şehri</title>
+  <link rel="stylesheet" href="../css/tema.css">
+  <link rel="stylesheet" href="../css/bolum.css">
+  <link rel="stylesheet" href="../css/oyun.css">
+  <style>
+    .oyun2048{display:grid;grid-template-columns:auto minmax(260px,1fr);gap:28px;align-items:start}
+    @media (max-width:880px){.oyun2048{grid-template-columns:1fr}}
+    .tahta-kap{display:flex;flex-direction:column;gap:10px;align-items:center}
+    .tahta{position:relative;width:min(440px,86vw);aspect-ratio:1;padding:10px;border-radius:22px;background:#DCD6F7;touch-action:none;user-select:none}
+    .hucreler,.taslar{position:absolute;inset:10px;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:10px}
+    .hucreler div{border-radius:14px;background:rgba(255,255,255,.55)}
+    .hucreler div.alt-sira{background:rgba(255,255,255,.85);box-shadow:inset 0 0 0 3px rgba(34,179,166,.35)}
+    .tahta.artan .hucreler div.alt-sira{box-shadow:inset 0 0 0 4px var(--basari);background:#E6F8F5}
+    .tas{border-radius:14px;display:grid;place-items:center;font-family:var(--yazi-baslik);font-weight:700;font-size:clamp(22px,5vw,40px);color:#FFFFFF}
+    .tas.yeni{animation:belir .2s ease}
+    .tas.birlesti{animation:pat .22s ease}
+    @keyframes belir{from{transform:scale(0)}to{transform:scale(1)}}
+    @keyframes pat{50%{transform:scale(1.18)}}
+    .t2{background:#C9F2EC;color:#16857A}.t4{background:#9EE5DA;color:#0E5E56}.t8{background:#5FD0C1}.t16{background:#22B3A6}
+    .t32{background:#4F8CFF}.t64{background:#6C6CFF}.t128{background:#7C5CFA}.t256{background:#A14BE0}.t512{background:#E0457E}.t1024{background:#F5A524}
+    .sira-etiket{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:min(440px,86vw);padding:0 10px;text-align:center;font-size:13px;font-weight:700;color:#16857A}
+    .ok-tuslari{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(2,56px);gap:8px}
+    .ok-tuslari button{border-radius:14px;border:2px solid var(--cizgi);background:#FFFFFF;font-size:24px;cursor:pointer;color:var(--yazi)}
+    .ok-tuslari button:hover{border-color:var(--vurgu)}
+    .makine-panel{padding:18px;border-radius:20px;background:#FFFFFF;border:3px solid var(--cizgi);display:flex;flex-direction:column;gap:12px;transition:border-color .2s,background .2s}
+    .makine-panel.artan{border-color:var(--basari);background:#F1FCF9}
+    .makine-panel .baslik{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--yazi-soluk)}
+    .cubuklar{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-items:end;height:140px;padding:0 4px;border-bottom:3px solid var(--yazi)}
+    .cubuk{border-radius:10px 10px 0 0;background:var(--gecis-vurgu);display:flex;align-items:flex-start;justify-content:center;color:#FFFFFF;font-weight:700;font-size:15px;padding-top:4px;transition:height .25s;min-height:4px}
+    .cubuk.bos{background:repeating-linear-gradient(45deg,#E4E7F3,#E4E7F3 6px,#F4F6FF 6px,#F4F6FF 12px);color:var(--kilit)}
+    .makine-panel.artan .cubuk:not(.bos){background:var(--gecis-basari)}
+    .cubuk-etiket{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;text-align:center;font-size:13px;font-weight:700;color:var(--yazi-soluk)}
+    .durum-yazi{font-family:var(--yazi-baslik);font-weight:700;font-size:22px}
+    .makine-panel.artan .durum-yazi{color:#16857A}
+    .sayaclar{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+    .sayac{padding:10px;border-radius:14px;background:#FFFFFF;border:2px solid var(--cizgi);text-align:center}
+    .sayac b{display:block;font-family:var(--yazi-baslik);font-size:26px}
+    .sayac span{font-size:12px;font-weight:700;color:var(--yazi-soluk)}
+    .sayac.artan b{color:var(--basari)}
+    .nasil{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+  </style>
+</head>
+<body>
+  <header class="ust-bar">
+    <a class="logo" href="../index.html">Makine <span>Şehri</span></a>
+    <div class="rozetler">
+      <span class="cip odul" id="xp">0</span>
+      <span class="cip" id="seri">Seri: 0 gün</span>
+      <span class="cip" id="rozet">Rozet: 0 / 4</span>
+    </div>
+  </header>
+
+  <main class="kapsayici">
+    <div class="oyun-ust">
+      <div>
+        <h1>Artan 2048</h1>
+        <p class="soluk">Taşları kaydır, aynı sayılar birleşip iki katına çıksın. Alt sırayı artan tut!</p>
+      </div>
+      <div class="seviyeler" id="seviyeler"></div>
+    </div>
+
+    <div class="kart" id="nasil-kart" hidden style="display:flex;flex-direction:column;gap:16px;margin-bottom:20px">
+      <h2>Bu 2048'in fonksiyonla ne ilgisi var?</h2>
+      <div class="nasil">
+        <div class="rs turkuaz"><b>Alt sıra bir makine</b><span>Girdi: kutunun sırası (1., 2., 3., 4. kutu). Çıktı: o kutudaki taşın sayısı. Yani f(1), f(2), f(3), f(4).</span></div>
+        <div class="rs mor"><b>Artan olsun</b><span>Durak 2'de gördün: x büyüdükçe f(x) de büyüyorsa fonksiyon artandır. Alt sıra soldan sağa büyüdüğünde, örneğin 2 · 4 · 8 · 16, yeşil yanar.</span></div>
+        <div class="rs pembe"><b>Bu aynı zamanda taktik</b><span>2048 ustaları büyük taşı bir köşede tutar ve sırayı artan dizer. Artan sıra, birleşmeleri kolaylaştırır.</span></div>
+      </div>
+      <p class="soluk" style="margin:0">Oklarla, klavyedeki ok tuşlarıyla ya da tahtayı parmağınla kaydırarak oyna. Alt sıra her hamlede artan kaldıkça yıldızın artar.</p>
+      <button class="dugme" id="nasil-basla" style="align-self:flex-end">Başla</button>
+    </div>
+
+    <div class="kart" id="oyun-alani" style="display:flex;flex-direction:column;gap:18px">
+      <div class="oyun2048">
+        <div class="tahta-kap">
+          <div class="tahta" id="tahta"><div class="hucreler" id="hucreler"></div><div class="taslar" id="taslar"></div></div>
+          <div class="sira-etiket"><span>1. kutu</span><span>2. kutu</span><span>3. kutu</span><span>4. kutu</span></div>
+          <div class="ok-tuslari">
+            <span></span><button id="ok-yukari" aria-label="Yukarı">↑</button><span></span>
+            <button id="ok-sol" aria-label="Sola">←</button><button id="ok-asagi" aria-label="Aşağı">↓</button><button id="ok-sag" aria-label="Sağa">→</button>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="gorev-serit" style="padding:14px 18px;border-radius:18px;background:rgba(124,92,250,.07);border:2px solid rgba(124,92,250,.18)">
+            <b id="hedef-yazi"></b>
+          </div>
+          <div class="makine-panel" id="panel">
+            <span class="baslik">Alt sıra makinesi · f(kutu sırası) = taş</span>
+            <div class="cubuklar" id="cubuklar"></div>
+            <div class="cubuk-etiket"><span>f(1)</span><span>f(2)</span><span>f(3)</span><span>f(4)</span></div>
+            <span class="durum-yazi" id="durum"></span>
+            <span class="soluk" id="durum-neden" style="font-size:15px"></span>
+          </div>
+          <div class="sayaclar">
+            <div class="sayac"><b id="hamle">0</b><span>hamle</span></div>
+            <div class="sayac artan"><b id="artan-say">0</b><span>artan hamle</span></div>
+            <div class="sayac"><b id="en-buyuk">2</b><span>en büyük taş</span></div>
+          </div>
+          <p class="geri-bildirim" id="geri" role="status" style="margin:0"></p>
+          <button class="dugme ikincil" id="yeniden">Baştan başla</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="kart sonuc" id="sonuc" hidden style="display:flex;flex-direction:column;gap:16px">
+      <div class="buyuk-yildiz" id="sonuc-yildiz"></div>
+      <h2 id="sonuc-baslik"></h2>
+      <p class="yonerge" id="sonuc-yazi"></p>
+      <div class="satir" style="justify-content:center">
+        <button class="dugme ikincil" id="bastan">Tekrar oyna</button>
+        <button class="dugme" id="sonraki-seviye">Sonraki seviye</button>
+      </div>
+    </div>
+  </main>
+
+  <script src="../lib/gsap.min.js"></script>
+  <script src="../js/veri.js"></script>
+  <script src="../js/ilerleme.js"></script>
+  <script>
+    const OYUN = "artan-2048";
+    // hedef: ulaşılacak taş · yildiz: [2 yıldız için, 3 yıldız için] gereken artan hamle sayısı
+    const SEVIYELER = [
+      { anahtar: "kolay", ad: "Kolay", hedef: 32,  yildiz: [1, 3] },
+      { anahtar: "orta",  ad: "Orta",  hedef: 64,  yildiz: [3, 8] },
+      { anahtar: "zor",   ad: "Zor",   hedef: 128, yildiz: [6, 15] }
+    ];
+    function yildizYazisi(n) { return "★".repeat(n) + '<span class="bos">' + "★".repeat(3 - n) + "</span>"; }
+    function seviyeAcik(i) { return i === 0 || Ilerleme.oyunEnIyi(OYUN, SEVIYELER[i - 1].anahtar) > 0; }
+
+    let svNo = 0, tahta = [], hamle = 0, artanHamle = 0, bitti = false, sonBirlesen = [], sonYeni = null;
+    function sv() { return SEVIYELER[svNo]; }
+    function geri(metin, dogru) { const e = document.getElementById("geri"); e.className = "geri-bildirim " + (dogru ? "dogru" : (dogru === false ? "yanlis" : "")); e.innerHTML = metin; }
+
+    function seviyeleriCiz() {
+      const kap = document.getElementById("seviyeler");
+      kap.innerHTML = "";
+      SEVIYELER.forEach(function (s, i) {
+        const acik = seviyeAcik(i);
+        const b = document.createElement("button");
+        b.className = "seviye" + (i === svNo ? " secili" : "");
+        b.disabled = !acik;
+        b.innerHTML = s.ad + " <small>" + (acik ? s.hedef + " taşına ulaş" : SEVIYELER[i - 1].ad + " bitince açılır") + "</small>" +
+          '<span class="yildizlar">' + yildizYazisi(Ilerleme.oyunEnIyi(OYUN, s.anahtar)) + "</span>";
+        b.addEventListener("click", function () { seviyeBaslat(i); });
+        kap.appendChild(b);
+      });
+    }
+
+    function bosHucreler() { const d = []; for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) if (!tahta[r][c]) d.push([r, c]); return d; }
+    function tasEkle() {
+      const b = bosHucreler(); if (!b.length) return;
+      const h = b[Math.floor(Math.random() * b.length)];
+      tahta[h[0]][h[1]] = Math.random() < 0.9 ? 2 : 4;
+      sonYeni = h;
+    }
+    function seviyeBaslat(i) {
+      svNo = i; hamle = 0; artanHamle = 0; bitti = false; sonBirlesen = [];
+      tahta = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]];
+      tasEkle(); tasEkle();
+      document.getElementById("oyun-alani").hidden = false;
+      document.getElementById("sonuc").hidden = true;
+      document.getElementById("hedef-yazi").innerHTML = "Hedef: <b>" + sv().hedef + "</b> taşını yap. Alt sırayı artan tuttuğun her hamle yıldız getirir (" + sv().yildiz[1] + " artan hamle = 3 yıldız).";
+      geri("", null);
+      seviyeleriCiz(); ciz();
+    }
+
+    /* ---------- HAREKET ----------
+       Bir satırı sola kaydırıp birleştirir. Diğer yönler tahtayı çevirerek bu fonksiyonu kullanır. */
+    function satirKaydir(satir) {
+      const dolu = satir.filter(function (x) { return x; }), yeni = [], birlesen = [];
+      for (let i = 0; i < dolu.length; i++) {
+        if (dolu[i] === dolu[i + 1]) { yeni.push(dolu[i] * 2); birlesen.push(yeni.length - 1); i++; }
+        else yeni.push(dolu[i]);
+      }
+      while (yeni.length < 4) yeni.push(0);
+      return { satir: yeni, birlesen: birlesen };
+    }
+    function hareket(yon) {
+      if (bitti || document.getElementById("oyun-alani").hidden) return;
+      const eski = JSON.stringify(tahta);
+      const yeniT = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]];
+      sonBirlesen = [];
+      for (let k = 0; k < 4; k++) {
+        // k. satırı/sütunu, sola kayacak biçimde oku
+        let dizi = [];
+        for (let j = 0; j < 4; j++) {
+          if (yon === "sol") dizi.push(tahta[k][j]);
+          if (yon === "sag") dizi.push(tahta[k][3 - j]);
+          if (yon === "yukari") dizi.push(tahta[j][k]);
+          if (yon === "asagi") dizi.push(tahta[3 - j][k]);
+        }
+        const s = satirKaydir(dizi);
+        for (let j = 0; j < 4; j++) {
+          let r, c;
+          if (yon === "sol") { r = k; c = j; } if (yon === "sag") { r = k; c = 3 - j; }
+          if (yon === "yukari") { r = j; c = k; } if (yon === "asagi") { r = 3 - j; c = k; }
+          yeniT[r][c] = s.satir[j];
+          if (s.birlesen.indexOf(j) > -1) sonBirlesen.push(r + "," + c);
+        }
+      }
+      if (JSON.stringify(yeniT) === eski) { geri("Bu yöne hiçbir taş kaymıyor. Başka yön dene.", null); return; }
+      tahta = yeniT;
+      tasEkle();
+      hamle++;
+      const a = artanMi();
+      if (a.artan) { artanHamle++; Ilerleme.xpEkle(1); }
+      if (sonBirlesen.length) {
+        const enb = Math.max.apply(null, sonBirlesen.map(function (k) { const p = k.split(","); return tahta[+p[0]][+p[1]]; }));
+        geri("Birleşme! " + (enb / 2) + " + " + (enb / 2) + " = " + enb + ". Taş iki katına çıktı.", null);
+      } else geri("", null);
+      ciz();
+      const enBuyuk = Math.max.apply(null, tahta.flat());
+      if (enBuyuk >= sv().hedef) { kazandi(); return; }
+      if (!hamleVarMi()) kaybetti();
+    }
+    function hamleVarMi() {
+      if (bosHucreler().length) return true;
+      for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+        if (c < 3 && tahta[r][c] === tahta[r][c + 1]) return true;
+        if (r < 3 && tahta[r][c] === tahta[r + 1][c]) return true;
+      }
+      return false;
+    }
+
+    // Alt sıra makinesi artan mı? 4 kutu dolu ve her biri soldakinden büyük olmalı
+    function artanMi() {
+      const s = tahta[3];
+      for (let i = 0; i < 4; i++) if (!s[i]) return { artan: false, neden: (i + 1) + ". kutu boş: f(" + (i + 1) + ") için çıktı yok. Artan demek için bütün girdilerin çıktısı olmalı." };
+      for (let i = 1; i < 4; i++) if (s[i] <= s[i - 1])
+        return { artan: false, neden: "f(" + i + ") = " + s[i - 1] + " ama f(" + (i + 1) + ") = " + s[i] + ". Girdi büyüdü ama çıktı " + (s[i] === s[i - 1] ? "aynı kaldı" : "küçüldü") + "." };
+      return { artan: true, neden: s.join(" < ") + ": Girdi büyüdükçe çıktı da büyüyor." };
+    }
+
+    function ciz() {
+      const hk = document.getElementById("hucreler"), tk = document.getElementById("taslar");
+      hk.innerHTML = ""; tk.innerHTML = "";
+      for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+        const h = document.createElement("div");
+        if (r === 3) h.className = "alt-sira";
+        hk.appendChild(h);
+        const t = document.createElement("div");
+        const v = tahta[r][c];
+        if (v) {
+          t.className = "tas t" + Math.min(v, 1024) +
+            (sonYeni && sonYeni[0] === r && sonYeni[1] === c ? " yeni" : "") +
+            (sonBirlesen.indexOf(r + "," + c) > -1 ? " birlesti" : "");
+          t.textContent = v;
+        }
+        t.style.gridRow = r + 1; t.style.gridColumn = c + 1;
+        tk.appendChild(t);
+      }
+      // Alt sıra makinesi paneli
+      const a = artanMi(), s = tahta[3];
+      const enB = Math.max(4, Math.max.apply(null, s));
+      document.getElementById("cubuklar").innerHTML = s.map(function (v) {
+        if (!v) return '<div class="cubuk bos" style="height:12px"></div>';
+        return '<div class="cubuk" style="height:' + Math.max(16, Math.log2(v) / Math.log2(enB) * 100) + '%">' + v + "</div>";
+      }).join("");
+      document.getElementById("panel").classList.toggle("artan", a.artan);
+      document.getElementById("tahta").classList.toggle("artan", a.artan);
+      document.getElementById("durum").textContent = a.artan ? "Artan ✓" : "Artan değil";
+      document.getElementById("durum-neden").textContent = a.neden;
+      document.getElementById("hamle").textContent = hamle;
+      document.getElementById("artan-say").textContent = artanHamle;
+      document.getElementById("en-buyuk").textContent = Math.max.apply(null, tahta.flat());
+    }
+
+    function kazandi() {
+      bitti = true;
+      const s = sv();
+      const y = artanHamle >= s.yildiz[1] ? 3 : (artanHamle >= s.yildiz[0] ? 2 : 1);
+      Ilerleme.oyunSonucu(OYUN, s.anahtar, y, 20);
+      setTimeout(function () {
+        seviyeleriCiz();
+        const sonraki = svNo + 1 < SEVIYELER.length ? SEVIYELER[svNo + 1] : null;
+        document.getElementById("oyun-alani").hidden = true;
+        document.getElementById("sonuc").hidden = false;
+        document.getElementById("sonuc-yildiz").innerHTML = yildizYazisi(y);
+        document.getElementById("sonuc-baslik").textContent = s.hedef + " taşını yaptın!";
+        document.getElementById("sonuc-yazi").textContent = hamle + " hamlenin " + artanHamle + " tanesinde alt sıra makinesi artandı. +20 " + ODUL.ad + " bonus." +
+          (y < 3 ? " 3 yıldız için alt sırayı " + s.yildiz[1] + " hamle artan tut." : "") +
+          (sonraki ? " " + sonraki.ad + " seviyesi açıldı." : " Artan fonksiyonun ustası oldun!");
+        const ss = document.getElementById("sonraki-seviye");
+        ss.hidden = !sonraki;
+        if (sonraki) { ss.textContent = sonraki.ad + " seviyesine geç"; ss.onclick = function () { seviyeBaslat(svNo + 1); }; }
+        siradakiYolGoster(ss.parentNode, OYUN, !sonraki);
+        if (typeof gsap !== "undefined") gsap.from("#sonuc-yildiz", { scale: 0.3, duration: 0.6, ease: "back.out(2)" });
+      }, 500);
+    }
+    function kaybetti() {
+      bitti = true;
+      geri("Tahta doldu, hamle kalmadı. Büyük taşı bir köşede tut ve alt sırayı artan diz. <b>Baştan başla</b> düğmesiyle tekrar dene.", false);
+    }
+
+    // Klavye, ekrandaki oklar ve parmakla kaydırma
+    document.addEventListener("keydown", function (e) {
+      const y = { ArrowLeft: "sol", ArrowRight: "sag", ArrowUp: "yukari", ArrowDown: "asagi" }[e.key];
+      if (y) { e.preventDefault(); hareket(y); }
+    });
+    [["ok-sol", "sol"], ["ok-sag", "sag"], ["ok-yukari", "yukari"], ["ok-asagi", "asagi"]].forEach(function (p) {
+      document.getElementById(p[0]).addEventListener("click", function () { hareket(p[1]); });
+    });
+    let dokunBas = null;
+    const tahtaEl = document.getElementById("tahta");
+    tahtaEl.addEventListener("pointerdown", function (e) { dokunBas = [e.clientX, e.clientY]; });
+    tahtaEl.addEventListener("pointerup", function (e) {
+      if (!dokunBas) return;
+      const dx = e.clientX - dokunBas[0], dy = e.clientY - dokunBas[1];
+      dokunBas = null;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 30) return;
+      hareket(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "sag" : "sol") : (dy > 0 ? "asagi" : "yukari"));
+    });
+    document.getElementById("yeniden").addEventListener("click", function () { seviyeBaslat(svNo); });
+    document.getElementById("bastan").addEventListener("click", function () { seviyeBaslat(svNo); });
+
+    if (!Ilerleme.oyunAcikMi(OYUN)) {
+      document.querySelector("main").innerHTML =
+        '<div class="kart sonuc" style="display:flex;flex-direction:column;gap:16px"><h2>Bu oyun kilitli</h2>' +
+        '<p class="yonerge">Artan 2048, Durak 2 bitince açılır.</p>' +
+        '<a class="dugme" href="../bolumler/bolum-2.html" style="text-decoration:none;display:inline-flex;align-items:center">Durak 2’ye git</a></div>';
+    } else {
+      const ilkKez = Ilerleme.oyunEnIyi(OYUN, "kolay") === 0;
+      const bas = SEVIYELER.findIndex(function (s, i) { return seviyeAcik(i) && Ilerleme.oyunEnIyi(OYUN, s.anahtar) === 0; });
+      seviyeBaslat(bas === -1 ? 0 : bas);
+      if (ilkKez) { document.getElementById("nasil-kart").hidden = false; document.getElementById("oyun-alani").hidden = true; }
+      document.getElementById("nasil-basla").addEventListener("click", function () {
+        document.getElementById("nasil-kart").hidden = true;
+        document.getElementById("oyun-alani").hidden = false;
+      });
+    }
+  </script>
+</body>
+</html>

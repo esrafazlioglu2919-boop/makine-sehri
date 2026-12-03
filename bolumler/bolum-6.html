@@ -1,35 +1,564 @@
 <!DOCTYPE html>
-<!-- GEÇİCİ SAYFA: "Durak 6 · İki makine yarışı" henüz yapılmadı. Yapılınca bu dosyanın tamamı değişecek. -->
+<!-- DURAK 6 · İKİ MAKİNE YARIŞI
+     Kazanım: MAT.9.2.3 — doğrusal ve mutlak değer fonksiyonlarıyla kurulan denklem ve eşitsizlikleri
+              grafikle ve cebirle çözme; iki niceliği karşılaştırma; çözüm kümesini aralıkla yazma.
+     Örnekler (önceki duraklarda kullanılmadı): bisiklet kiralama (iki tarife), fabrikada paket tartısı (kalite kontrol).
+     Akış: Hikâye · 1 Ne zaman eşit? (denklem) · 2 Hangisi ucuz? (eşitsizlik) · 3 İki çözümlü denklem (|x − r| = c)
+           4 Kalite kontrol (|x − r| ≤ c) · 5 Kelime kilidi · 6 Kanıt · 7 Sorular -->
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Durak 6 · İki makine yarışı · Makine Şehri</title>
   <link rel="stylesheet" href="../css/tema.css">
+  <link rel="stylesheet" href="../css/bolum.css">
 </head>
 <body>
   <header class="ust-bar">
     <a class="logo" href="../index.html">Makine <span>Şehri</span></a>
-    <div class="rozetler"><span class="cip odul" id="xp">0</span><span class="cip" id="seri">Seri: 0 gün</span><span class="cip" id="rozet">Rozet: 0 / 4</span></div>
-  </header>
-  <main class="kapsayici">
-    <div class="kart" style="display:flex;flex-direction:column;gap:16px;max-width:640px">
-      <span class="cip" style="align-self:flex-start">Yapım aşamasında</span>
-      <h1>Durak 6 · İki makine yarışı</h1>
-      <p class="soluk">Bu sayfa henüz yapılmadı.</p>
-      <div style="display:flex;gap:12px;flex-wrap:wrap">
-        <a class="dugme ikincil" href="../index.html" style="text-decoration:none;display:inline-flex;align-items:center">Haritaya dön</a>
-        <button class="dugme" id="test-bitir">Test: bu durağı bitir</button>
-      </div>
+    <div class="rozetler">
+      <span class="cip odul" id="xp">0</span>
+      <span class="cip" id="seri">Seri: 0 gün</span>
+      <span class="cip" id="rozet">Rozet: 0 / 4</span>
     </div>
+  </header>
+
+  <main class="kapsayici">
+    <div class="bolum-ust">
+      <div>
+        <p class="soluk" id="adim-yazi"></p>
+        <h1>Durak 6 · İki makine yarışı</h1>
+      </div>
+      <div class="adim-noktalari" id="adim-noktalari"></div>
+    </div>
+
+    <!-- ============ GİRİŞ: HİKÂYE (numarasız) ============ -->
+    <section class="adim ek" data-baslik="Başlamadan önce izle">
+      <div class="kart hikaye">
+        <div class="hk-sahne">
+          <svg class="hikaye-sahne" id="hk-svg" style="overflow:hidden" viewBox="0 0 640 360" role="img" aria-label="İki bisiklet kiralama dükkânı">
+            <rect x="0" y="300" width="640" height="60" fill="#DDE2F2"/>
+            <!-- Dükkân A -->
+            <g>
+              <rect x="40" y="120" width="240" height="180" rx="14" fill="#FFFFFF" stroke="#22B3A6" stroke-width="4"/>
+              <rect x="40" y="96" width="240" height="44" rx="12" fill="#22B3A6"/>
+              <text x="160" y="126" text-anchor="middle" class="hk-tabela">HIZLI PEDAL</text>
+              <text x="160" y="176" text-anchor="middle" class="hk-fiyat">Saati 15 ₺</text>
+              <text x="160" y="204" text-anchor="middle" class="hk-fiyat-alt">Giriş ücreti yok</text>
+              <rect x="80" y="226" width="160" height="54" rx="10" fill="#1B2559"/>
+              <text x="160" y="262" text-anchor="middle" class="hk-sayac-yazi" id="hk-a">0 ₺</text>
+            </g>
+            <!-- Dükkân B -->
+            <g>
+              <rect x="360" y="120" width="240" height="180" rx="14" fill="#FFFFFF" stroke="#7C5CFA" stroke-width="4"/>
+              <rect x="360" y="96" width="240" height="44" rx="12" fill="#7C5CFA"/>
+              <text x="480" y="126" text-anchor="middle" class="hk-tabela">RAHAT TEKER</text>
+              <text x="480" y="176" text-anchor="middle" class="hk-fiyat">Saati 5 ₺</text>
+              <text x="480" y="204" text-anchor="middle" class="hk-fiyat-alt">+ 30 ₺ giriş ücreti</text>
+              <rect x="400" y="226" width="160" height="54" rx="10" fill="#1B2559"/>
+              <text x="480" y="262" text-anchor="middle" class="hk-sayac-yazi" id="hk-b">30 ₺</text>
+            </g>
+            <text x="320" y="60" text-anchor="middle" class="hk-saat" id="hk-saat">0 saat</text>
+          </svg>
+          <div class="grafik-kutu" id="hk-grafik" style="display:none;max-width:520px;width:100%"></div>
+        </div>
+        <p class="hikaye-altyazi" id="altyazi" aria-live="polite"></p>
+        <div class="satir" style="justify-content:space-between">
+          <div class="satir">
+            <button class="dugme ikincil" id="hk-tekrar">Tekrar izle</button>
+            <button class="dugme ikincil" id="hk-atla">Atla</button>
+          </div>
+          <button class="dugme ileri" disabled>Başla</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ADIM 1: NE ZAMAN EŞİT? ============ -->
+    <section class="adim" data-baslik="Ne zaman eşit?">
+      <div class="kart">
+        <h2>İki makine ne zaman aynı sonucu verir?</h2>
+        <p class="yonerge">Hızlı Pedal: <b class="a-renk2">A(x) = 15x</b>. Rahat Teker: <b class="b-renk2">B(x) = 5x + 30</b>. x: kaç saat kiralandığı. İki ücretin eşit olduğu anı bulmak bir <b>denklem</b> çözmektir: A(x) = B(x).</p>
+        <div class="sahne">
+          <div class="grafik-kutu" id="g1"></div>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div class="surgu"><label for="d1-x">Kiralama süresi: <span id="d1-x-yazi">1</span> saat</label><input type="range" id="d1-x" min="0" max="6" step="0.5" value="1"></div>
+            <div class="iki-sayac">
+              <div class="sayac-a"><span>Hızlı Pedal</span><b id="d1-a"></b></div>
+              <div class="sayac-b"><span>Rahat Teker</span><b id="d1-b"></b></div>
+            </div>
+            <div class="gorev-karti" id="d1-gorev"><b>Görev:</b> İki ücretin eşit olduğu süreyi sürgüyle bul.</div>
+          </div>
+        </div>
+        <p class="geri-bildirim" id="d1-geri" role="status"></p>
+        <div id="d1-cebir" hidden style="display:flex;flex-direction:column;gap:10px">
+          <h3>Şimdi cebirle çöz: Kartları sıraya diz</h3>
+          <ol class="ispat-merdiveni" id="d1-merdiven"></ol>
+          <div class="ispat-kartlari" id="d1-kartlar"></div>
+        </div>
+        <button class="dugme ileri" disabled>Devam</button>
+      </div>
+    </section>
+
+    <!-- ============ ADIM 2: HANGİSİ UCUZ? ============ -->
+    <section class="adim" data-baslik="Hangisi ucuz?">
+      <div class="kart">
+        <h2>Ne zaman Rahat Teker daha ucuz?</h2>
+        <p class="yonerge">“Hangisi daha ucuz?” sorusu bir <b>eşitsizliktir</b>: B(x) &lt; A(x). Grafikte cevap, mor doğrunun turkuaz doğrunun <b>altında</b> kaldığı yerlerdir. Çözümü sayı doğrusunda göster: Önce yönü, sonra 3'ün dahil olup olmadığını seç.</p>
+        <div class="sahne">
+          <div class="grafik-kutu" id="g2"></div>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <svg class="sayi-dogrusu buyuk" id="d2-dogru" viewBox="0 0 340 80" aria-label="Çözüm sayı doğrusu"></svg>
+            <div class="satir">
+              <button class="dugme ikincil" id="d2-sol">← 3'ün solu</button>
+              <button class="dugme ikincil" id="d2-sag">3'ün sağı →</button>
+            </div>
+            <div class="satir">
+              <button class="dugme ikincil" id="d2-dolu">3 dahil (●)</button>
+              <button class="dugme ikincil" id="d2-bos">3 dahil değil (○)</button>
+            </div>
+            <div class="formul-kutu" id="d2-yazi">Çözüm: ?</div>
+            <button class="dugme" id="d2-kontrol">Kontrol et</button>
+          </div>
+        </div>
+        <p class="geri-bildirim" id="d2-geri" role="status"></p>
+        <div class="aciklama-karti" id="d2-aciklama" hidden>
+          <h3>Cebirle aynı sonuç</h3>
+          <p>5x + 30 &lt; 15x → 30 &lt; 10x → <b>3 &lt; x</b>. Yani 3 saatten uzun kiralayan için Rahat Teker daha ucuz. 3 saatte ikisi eşit (dahil değil), 3'ten kısa sürede Hızlı Pedal ucuz.</p>
+          <p style="margin:0">Çözüm kümesi aralıkla: <b>(3, ∞)</b>. ∞ “sonsuz” demek: sağa doğru sınır yok.</p>
+        </div>
+        <button class="dugme ileri" disabled>Devam</button>
+      </div>
+    </section>
+
+    <!-- ============ ADIM 3: İKİ ÇÖZÜMLÜ DENKLEM ============ -->
+    <section class="adim" data-baslik="İki çözüm">
+      <div class="kart">
+        <h2>|x − 2| = 3: Kaç çözüm var?</h2>
+        <p class="yonerge">Durak 5'te gördün: Yatay bir çizgi V'ye iki noktada değebilir. |x − 2| = 3 denkleminin çözümleri, V ile y = 3 çizgisinin kesiştiği yerlerin x'leridir. İki kesişim noktasına da tıkla.</p>
+        <div class="sahne">
+          <div class="grafik-kutu" id="g3"></div>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div class="gorev-listesi" id="d3-liste"></div>
+            <div class="aciklama-karti" id="d3-aciklama" hidden style="margin:0">
+              <h3>Cebirle: iki durum</h3>
+              <p>İçerisi ya 3'tür ya −3'tür (ikisinin de uzaklığı 3):</p>
+              <p><b>x − 2 = 3</b> → x = 5 &nbsp;·&nbsp; <b>x − 2 = −3</b> → x = −1</p>
+              <p style="margin:0">Çözüm kümesi: <b>{−1, 5}</b></p>
+            </div>
+          </div>
+        </div>
+        <p class="geri-bildirim" id="d3-geri" role="status"></p>
+        <button class="dugme ileri" disabled>Devam</button>
+      </div>
+    </section>
+
+    <!-- ============ ADIM 4: KALİTE KONTROL ============ -->
+    <section class="adim" data-baslik="Kalite kontrol">
+      <div class="kart">
+        <h2>Fabrikada kalite kontrol: |x − 500| ≤ 10</h2>
+        <p class="yonerge">Bir fabrika 500 gramlık un paketleri dolduruyor. Makineler kusursuz değil: Paket 500 g'dan <b>en fazla 10 g</b> sapabilir. Sapma |x − 500|, kural |x − 500| ≤ 10. Tartıyı sürgüyle değiştir, hangi paketlerin geçtiğine bak.</p>
+        <div class="sahne">
+          <div class="grafik-kutu" id="g4"></div>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div class="tarti" id="d4-tarti"><span>TARTI</span><b id="d4-gram">485 g</b><em id="d4-damga">RET</em></div>
+            <div class="surgu"><label for="d4-x">Paketin ağırlığı: <span id="d4-x-yazi">485</span> g</label><input type="range" id="d4-x" min="480" max="520" step="1" value="485"></div>
+            <div class="isaret-rozet" id="d4-hesap"></div>
+          </div>
+        </div>
+        <div class="soru-blok">
+          <p class="soru-metni">Hangi paketler kontrolden geçer?</p>
+          <div class="secenekler yan" id="d4-secenekler"></div>
+        </div>
+        <p class="geri-bildirim" id="d4-geri" role="status"></p>
+        <div class="aciklama-karti" id="d4-aciklama" hidden>
+          <h3>“Küçük eşit” arası, “büyük” dışarısı</h3>
+          <p>|x − r| ≤ c: r'ye en fazla c uzaklıktakiler → <b>r − c ≤ x ≤ r + c</b> (arası). Burada 490 ≤ x ≤ 510, yani [490, 510].</p>
+          <p style="margin:0">|x − r| &gt; c: r'den c'den fazla uzaktakiler → <b>x &lt; r − c ya da x &gt; r + c</b> (dışarısı). Reddedilen paketler: x &lt; 490 ya da x &gt; 510.</p>
+        </div>
+        <button class="dugme ileri" disabled>Devam</button>
+      </div>
+    </section>
+
+    <!-- ============ ADIM 5: KELİME KİLİDİ ============ -->
+    <section class="adim" data-baslik="Kelime kilidi">
+      <div class="kart kilit-karti">
+        <span class="kilit-rozet">Kelime kilidi açıldı</span>
+        <h2 class="kilit-kelime">Denklem ve eşitsizlik</h2>
+        <div class="renkli-sozluk iki-sutun">
+          <div class="rs turkuaz"><b>Denklem</b><span><i>Kelime anlamı:</i> “Denk”, yani eşit ağırlıkta. İki kefesi dengede bir terazi.</span><span><i>Matematikte:</i> İçinde “=” olan ve bilinmeyen içeren eşitlik: 15x = 5x + 30.</span></div>
+          <div class="rs pembe"><b>Eşitsizlik</b><span><i>Günlük hayatta:</i> “Bu paket diğerinden ucuz”, “en fazla 10 g”.</span><span><i>Matematikte:</i> &lt;, &gt;, ≤, ≥ ile kurulan karşılaştırma. Çözümü çoğu zaman bir aralıktır.</span></div>
+          <div class="rs mor"><b>Çözüm kümesi</b><span><i>Günlük hayatta:</i> Sınavı geçenlerin listesi: şartı sağlayan herkes.</span><span><i>Matematikte:</i> Denklemi ya da eşitsizliği doğru yapan bütün sayılar: {−1, 5} ya da [490, 510].</span></div>
+          <div class="rs mavi"><b>Kesişim</b><span><i>Günlük hayatta:</i> İki yolun buluştuğu kavşak.</span><span><i>Matematikte:</i> İki grafiğin ortak noktası. Orada iki makine aynı çıktıyı verir: f(x) = g(x).</span></div>
+        </div>
+        <button class="dugme ileri" disabled>Devam</button>
+      </div>
+    </section>
+
+    <!-- ============ ADIM 6: KANIT ============ -->
+    <section class="adim" data-baslik="Kanıt">
+      <div class="kart">
+        <h2>|x − 2| = 3'ün başka çözümü olabilir mi?</h2>
+        <p class="yonerge">Grafikte iki nokta bulduk. Ama belki gözden kaçan bir üçüncüsü vardır? Önce bulduklarımızı yerine koyup <b>doğrulayalım</b>, sonra başka çözüm olmadığını <b>kanıtlayalım</b>.</p>
+        <div class="sahne">
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <h3>1. Yerine koy</h3>
+            <div class="satir" id="d6-dene"></div>
+            <div class="isaret-rozet" id="d6-sonuc">Bir sayı seç</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <h3>2. Başka çözüm yok: Kartları sırala</h3>
+            <ol class="ispat-merdiveni" id="d6-merdiven"></ol>
+            <div class="ispat-kartlari" id="d6-kartlar"></div>
+          </div>
+        </div>
+        <p class="geri-bildirim" id="d6-geri" role="status"></p>
+        <button class="dugme ileri" disabled>Devam</button>
+      </div>
+    </section>
+
+    <!-- ============ ADIM 7: SORULAR ============ -->
+    <section class="adim" data-baslik="Sorular">
+      <div class="kart" id="sorular"></div>
+    </section>
+
+    <!-- ============ BİTİŞ ============ -->
+    <section class="adim ek son" data-baslik="Durak tamamlandı">
+      <div class="kart bitis">
+        <div class="madalya" aria-hidden="true"><span id="madalya-ikon"></span></div>
+        <h2>Durak 6 tamamlandı! Şehir kuruldu!</h2>
+        <p class="yonerge" id="bitis-yazi"></p>
+        <div class="satir" style="justify-content:center">
+          <a class="dugme ikincil" href="../oyunlar/tarife-duellosu.html" style="text-decoration:none;display:inline-flex;align-items:center">Oyuna başla: Tarife Düellosu</a>
+          <a class="dugme" href="../index.html" style="text-decoration:none;display:inline-flex;align-items:center">Haritaya dön</a>
+        </div>
+      </div>
+    </section>
   </main>
+
+  <script src="../lib/gsap.min.js"></script>
   <script src="../js/veri.js"></script>
   <script src="../js/ilerleme.js"></script>
+  <script src="../js/grafik.js"></script>
+  <script src="../js/bolum.js"></script>
   <script>
-    document.getElementById("test-bitir").addEventListener("click", function () {
-      Ilerleme.durakBitir(6);
-      location.href = "../index.html";
+    function sayi(n) { return (n < 0 ? "−" : "") + String(Math.abs(n)).replace(".", ","); }
+    function gorununce(sira, is) {
+      const adim = document.querySelectorAll(".adim")[sira];
+      const gozcu = new MutationObserver(function () { if (!adim.classList.contains("gorunur")) return; gozcu.disconnect(); is(); });
+      gozcu.observe(adim, { attributes: true });
+    }
+    function geriYaz(id, metin, dogru) {
+      const g = document.getElementById(id);
+      g.className = "geri-bildirim " + (dogru ? "dogru" : (dogru === false ? "yanlis" : ""));
+      g.innerHTML = metin;
+    }
+    function secenekKur(kapId, geriId, secenekler, dogruysa) {
+      const kap = document.getElementById(kapId);
+      let bitti = false;
+      secenekler.forEach(function (s, i) {
+        const b = document.createElement("button");
+        b.className = "secenek";
+        b.innerHTML = '<span class="harf">' + "ABCD"[i] + "</span>" + s[0];
+        b.addEventListener("click", function () {
+          if (bitti) return;
+          if (s[1]) { bitti = true; b.classList.add("dogru"); dogruysa(); }
+          else { b.classList.add("yanlis"); b.disabled = true; if (s[2]) geriYaz(geriId, s[2], false); }
+        });
+        kap.appendChild(b);
+      });
+    }
+    // Sıralama kartları (kanıt merdiveni): kapId'ler, adımlar, bitince çalışacak iş
+    function merdivenKur(merdivenId, kartlarId, geriId, adimlar, bitince) {
+      let sira = 0;
+      const merdiven = document.getElementById(merdivenId);
+      adimlar.forEach(function (m, i) { const li = document.createElement("li"); li.className = "bos-basamak"; li.textContent = (i + 1) + ". adım…"; merdiven.appendChild(li); });
+      adimlar.map(function (m, i) { return i; }).sort(function () { return Math.random() - 0.5; }).forEach(function (i) {
+        const b = document.createElement("button");
+        b.className = "ispat-karti"; b.textContent = adimlar[i];
+        b.addEventListener("click", function () {
+          if (i === sira) {
+            const li = merdiven.children[i];
+            li.className = "dolu-basamak"; li.textContent = adimlar[i];
+            b.remove(); sira++;
+            if (typeof gsap !== "undefined") gsap.from(li, { opacity: 0, x: -20, duration: 0.35 });
+            if (sira === adimlar.length) bitince(); else geriYaz(geriId, "Doğru adım!", true);
+          } else {
+            geriYaz(geriId, sira === 0 ? "İlk adım: Ne arıyoruz? Onu yazarak başla." : "Bu adım daha sonra gelir. Bir önceki satırdan ne çıkıyor?", false);
+            if (typeof gsap !== "undefined") gsap.fromTo(b, { x: -6 }, { x: 0, duration: 0.4, ease: "elastic.out(1, 0.3)" });
+          }
+        });
+        document.getElementById(kartlarId).appendChild(b);
+      });
+    }
+    const A = function (x) { return 15 * x; }, B = function (x) { return 5 * x + 30; };
+    const UCRET_ALAN = { xMin: 0, xMax: 6, yMin: 0, yMax: 100, birim: 64, birimY: 4.2, etiketAdimY: 10 };
+
+    /* ---------- GİRİŞ: HİKÂYE ----------
+       İki bisiklet dükkânı. Saat ilerledikçe iki sayaç artar: önce Hızlı Pedal ucuz, 3. saatte eşit, sonra Rahat Teker ucuz.
+       Sonra iki doğru çizilir ve kesişim gösterilir. Her yazı ≥ 5 sn. */
+    const altyazi = document.getElementById("altyazi");
+    function yaz(m) { altyazi.textContent = m; }
+    function sayaclar(x) {
+      document.getElementById("hk-saat").textContent = x + " saat";
+      document.getElementById("hk-a").textContent = A(x) + " ₺";
+      document.getElementById("hk-b").textContent = B(x) + " ₺";
+      const ab = A(x) < B(x) ? "ucuz-a" : (A(x) > B(x) ? "ucuz-b" : "esit");
+      document.getElementById("hk-a").setAttribute("class", "hk-sayac-yazi" + (ab === "ucuz-a" ? " ucuz" : (ab === "esit" ? " esit" : "")));
+      document.getElementById("hk-b").setAttribute("class", "hk-sayac-yazi" + (ab === "ucuz-b" ? " ucuz" : (ab === "esit" ? " esit" : "")));
+    }
+    const hkG = new Grafik(document.getElementById("hk-grafik"), Object.assign({}, UCRET_ALAN, { izle: false }));
+    function hkGrafik(anim) {
+      hkG.temizle();
+      hkG.dogru(A, { anim: anim, sinif: "turkuaz-dogru" });
+      hkG.dogru(B, { anim: anim, sinif: "mor-dogru" });
+      hkG.yazi(0.2, 94, "ücret (₺)", "mor-yazi");
+      hkG.yazi(5.2, 6, "saat", "turkuaz-yazi");
+      hkG.yazi(4.4, 84, "Hızlı Pedal", "turkuaz-yazi");
+      hkG.yazi(4.6, 47, "Rahat Teker", "mor-yazi");
+    }
+    function hikayeKur() {
+      const tl = gsap.timeline({ paused: true, onComplete: Bolum.tamam });
+      tl.call(function () {
+          document.getElementById("hk-svg").style.display = "";
+          document.getElementById("hk-grafik").style.display = "none";
+          sayaclar(0);
+        })
+        .call(yaz, ["Sahilde iki bisiklet dükkânı yan yana. Hızlı Pedal saati 15 ₺ istiyor. Rahat Teker saati 5 ₺ ama girişte 30 ₺ alıyor."])
+        .to({}, { duration: 6.5 })
+        .call(yaz, ["Hangisi daha ucuz? Saat saat bakalım. 1 saatte Hızlı Pedal 15 ₺, Rahat Teker 35 ₺: Hızlı Pedal kazanıyor."])
+        .call(function () { sayaclar(1); }, null, "+=1")
+        .to({}, { duration: 5 })
+        .call(function () { sayaclar(2); })
+        .call(yaz, ["2 saatte 30 ₺'ye 40 ₺. Fark kapanıyor…"])
+        .to({}, { duration: 5 })
+        .call(function () { sayaclar(3); })
+        .call(yaz, ["3 saatte ikisi de 45 ₺! Tam eşit. İki makine aynı çıktıyı verdi."])
+        .to({}, { duration: 5.5 })
+        .call(function () { sayaclar(5); })
+        .call(yaz, ["5 saatte 75 ₺'ye 55 ₺. Artık Rahat Teker daha ucuz. Yarışın lideri değişti!"])
+        .to({}, { duration: 5.5 })
+        .call(function () {
+          document.getElementById("hk-svg").style.display = "none";
+          document.getElementById("hk-grafik").style.display = "";
+          hkGrafik(true);
+        })
+        .call(yaz, ["Grafikte iki doğru bir noktada kesişiyor: (3, 45). Kesişimin solunda turkuaz doğru altta, sağında mor doğru altta."])
+        .call(function () { hkG.nokta(3, 45, { sinif: "dogru", etiket: "(3, 45)", etiketKonum: "sol-ust", r: 10 }); }, null, "+=1.4")
+        .to({}, { duration: 6 })
+        .call(yaz, ["“Ne zaman eşit?” bir denklem, “Ne zaman daha ucuz?” bir eşitsizlik. Bu son durakta ikisini de çözmeyi öğreneceğiz."])
+        .to({}, { duration: 6.5 });
+      return tl;
+    }
+    let hikaye = null;
+    function hikayeSonHali() {
+      document.getElementById("hk-svg").style.display = "none";
+      document.getElementById("hk-grafik").style.display = "";
+      hkGrafik(false);
+      hkG.nokta(3, 45, { sinif: "dogru", etiket: "(3, 45)", etiketKonum: "sol-ust", r: 10, anim: false });
+      yaz("“Ne zaman eşit?” bir denklem, “Ne zaman daha ucuz?” bir eşitsizlik. Bu son durakta ikisini de çözmeyi öğreneceğiz.");
+    }
+    if (typeof gsap !== "undefined") { hikaye = hikayeKur(); hikaye.play(); Bolum.hikayeKontrol(hikaye); }
+    else { hikayeSonHali(); Bolum.tamam(); }
+    document.getElementById("hk-tekrar").addEventListener("click", function () { if (hikaye) hikaye.restart(); });
+    document.getElementById("hk-atla").addEventListener("click", function () { if (hikaye) { hikaye.progress(1); hikayeSonHali(); } });
+
+    /* ---------- ADIM 1: NE ZAMAN EŞİT? ----------
+       Sürgüyle x = 3 bulunur, sonra cebirsel çözüm kartları sıralanır. */
+    const g1 = new Grafik(document.getElementById("g1"), Object.assign({}, UCRET_ALAN, { izle: false }));
+    let d1Bulundu = false;
+    function d1Ciz() {
+      const x = Number(document.getElementById("d1-x").value);
+      document.getElementById("d1-x-yazi").textContent = sayi(x);
+      document.getElementById("d1-a").textContent = "15 · " + sayi(x) + " = " + sayi(A(x)) + " ₺";
+      document.getElementById("d1-b").textContent = "5 · " + sayi(x) + " + 30 = " + sayi(B(x)) + " ₺";
+      g1.temizle();
+      g1.dogru(A, { anim: false, sinif: "turkuaz-dogru" });
+      g1.dogru(B, { anim: false, sinif: "mor-dogru" });
+      g1.cizgi(x, 0, x, Math.max(A(x), B(x)), "x-yol");
+      g1.nokta(x, A(x), { anim: false, r: 9, sinif: "turkuaz-nokta" });
+      g1.nokta(x, B(x), { anim: false, r: 9 });
+      if (!d1Bulundu && x === 3) {
+        d1Bulundu = true;
+        g1.nokta(3, 45, { sinif: "dogru", etiket: "kesişim (3, 45)", etiketKonum: "sol-ust", r: 11 });
+        geriYaz("d1-geri", "Buldun! 3 saatte ikisi de 45 ₺. İki noktanın üst üste geldiği yer, doğruların kesişimi.", true);
+        document.getElementById("d1-cebir").hidden = false;
+      }
+    }
+    document.getElementById("d1-x").addEventListener("input", d1Ciz);
+    d1Ciz();
+    merdivenKur("d1-merdiven", "d1-kartlar", "d1-geri", [
+      "İki ücreti eşitle: 15x = 5x + 30.",
+      "İki taraftan 5x çıkar: 10x = 30.",
+      "İki tarafı 10'a böl: x = 3.",
+      "Kontrol: A(3) = 45, B(3) = 5 · 3 + 30 = 45. Eşit!"
+    ], function () {
+      geriYaz("d1-geri", "Cebir de aynı cevabı verdi: x = 3. Grafik gösterir, cebir kesin hesaplar.", true);
+      Ilerleme.xpEkle(15);
+      Bolum.tamam();
     });
+
+    /* ---------- ADIM 2: HANGİSİ UCUZ? ----------
+       Sayı doğrusunda yön (sol/sağ) ve uç (dolu/boş) seçilir. Doğru cevap: x > 3 (sağ, boş). */
+    const g2 = new Grafik(document.getElementById("g2"), Object.assign({}, UCRET_ALAN, { izle: false }));
+    g2.dogru(A, { anim: false, sinif: "turkuaz-dogru" });
+    g2.dogru(B, { anim: false, sinif: "mor-dogru" });
+    g2.cizgi(3, 0, 3, 45, "x-yol");
+    g2.cizgi(3, 0, 6, 0, "mor-bolge");
+    g2.yazi(3.5, 22, "B, A'dan ucuz", "mor-yazi");
+    g2.yazi(0.3, 60, "A, B'den ucuz", "turkuaz-yazi");
+    let d2Yon = null, d2Uc = null;
+    function d2Ciz() {
+      const svg = document.getElementById("d2-dogru");
+      let h = '<line x1="10" y1="40" x2="330" y2="40" stroke="#A9B0C8" stroke-width="3"/>';
+      for (let n = 0; n <= 6; n++) h += '<line x1="' + (20 + 50 * n) + '" x2="' + (20 + 50 * n) + '" y1="32" y2="48" stroke="#A9B0C8" stroke-width="2"/><text x="' + (20 + 50 * n) + '" y="72" text-anchor="middle">' + n + "</text>";
+      if (d2Yon) h += '<line x1="170" y1="40" x2="' + (d2Yon === "sag" ? 330 : 10) + '" y2="40" stroke="#7C5CFA" stroke-width="8" stroke-linecap="round"/>';
+      h += '<circle cx="170" cy="40" r="10" fill="' + (d2Uc === "dolu" ? "#7C5CFA" : "#FFFFFF") + '" stroke="#7C5CFA" stroke-width="4"/>';
+      svg.innerHTML = h;
+      const isaret = d2Yon && d2Uc ? (d2Yon === "sag" ? (d2Uc === "dolu" ? "x ≥ 3" : "x > 3") : (d2Uc === "dolu" ? "x ≤ 3" : "x < 3")) : "?";
+      document.getElementById("d2-yazi").textContent = "Çözüm: " + isaret;
+      [["d2-sol", d2Yon === "sol"], ["d2-sag", d2Yon === "sag"], ["d2-dolu", d2Uc === "dolu"], ["d2-bos", d2Uc === "bos"]].forEach(function (p) { document.getElementById(p[0]).classList.toggle("secili-dugme", p[1]); });
+    }
+    document.getElementById("d2-sol").addEventListener("click", function () { d2Yon = "sol"; d2Ciz(); });
+    document.getElementById("d2-sag").addEventListener("click", function () { d2Yon = "sag"; d2Ciz(); });
+    document.getElementById("d2-dolu").addEventListener("click", function () { d2Uc = "dolu"; d2Ciz(); });
+    document.getElementById("d2-bos").addEventListener("click", function () { d2Uc = "bos"; d2Ciz(); });
+    d2Ciz();
+    let d2Bitti = false;
+    document.getElementById("d2-kontrol").addEventListener("click", function () {
+      if (d2Bitti) return;
+      if (!d2Yon || !d2Uc) { geriYaz("d2-geri", "Önce yönü ve 3'ün dahil olup olmadığını seç.", false); return; }
+      if (d2Yon !== "sag") { geriYaz("d2-geri", "1 saati dene: A = 15 ₺, B = 35 ₺. Rahat Teker ucuz mu? Grafikte mor doğru nerede altta?", false); return; }
+      if (d2Uc !== "bos") { geriYaz("d2-geri", "Tam 3 saatte ikisi de 45 ₺: eşitler, Rahat Teker daha ucuz değil. 3 dahil olmamalı.", false); return; }
+      d2Bitti = true;
+      geriYaz("d2-geri", "Doğru: x > 3. 3 saatten uzun kiralayan için Rahat Teker daha ucuz.", true);
+      document.getElementById("d2-aciklama").hidden = false;
+      Ilerleme.xpEkle(10);
+      Bolum.tamam();
+    });
+
+    /* ---------- ADIM 3: |x − 2| = 3 ----------
+       V ve y = 3 çizgisi. İki kesişim noktasına tıklanır. */
+    const g3 = new Grafik(document.getElementById("g3"), { xMin: -4, xMax: 7, yMin: -1, yMax: 6, birim: 44, izle: true, renkliEksen: true });
+    const V = function (x) { return Math.abs(x - 2); };
+    g3.dogru(V, { anim: false });
+    g3.cizgi(-4, 3, 7, 3, "yatay-test");
+    g3.yazi(-3.8, 3.4, "y = 3", "pembe-yazi");
+    const d3Bulunan = { "-1": false, "5": false };
+    function d3Liste() {
+      document.getElementById("d3-liste").innerHTML = "<b>Bulunan çözümler</b>" + ["-1", "5"].map(function (k, i) {
+        return '<div class="gorev-satir' + (d3Bulunan[k] ? " tamam" : "") + '"><span class="kutucuk">' + (d3Bulunan[k] ? "✓" : "") + "</span>" + (d3Bulunan[k] ? "x = " + sayi(+k) + " → |" + sayi(+k) + " − 2| = 3" : (i + 1) + ". kesişim noktası") + "</div>";
+      }).join("");
+    }
+    d3Liste();
+    g3.tikla(function (x, y) {
+      const k = String(x);
+      if (y === 3 && d3Bulunan[k] === false) {
+        d3Bulunan[k] = true;
+        g3.nokta(x, 3, { sinif: "dogru", etiket: "(" + sayi(x) + ", 3)", etiketKonum: x < 2 ? "sol-ust" : "sag-ust", r: 10 });
+        g3.cizgi(x, 0, x, 3, "x-yol");
+        d3Liste();
+        if (d3Bulunan["-1"] && d3Bulunan["5"]) {
+          geriYaz("d3-geri", "İki çözüm de bulundu: x = −1 ve x = 5. İkisi de 2'ye 3 birim uzaklıkta.", true);
+          document.getElementById("d3-aciklama").hidden = false;
+          Ilerleme.xpEkle(10);
+          Bolum.tamam();
+        } else geriYaz("d3-geri", "Bir çözüm bulundu! Diğer kesişim noktası nerede?", true);
+      } else if (y === 3 && d3Bulunan[k]) geriYaz("d3-geri", "Bu çözümü zaten buldun.", null);
+      else geriYaz("d3-geri", "(" + sayi(x) + ", " + sayi(y) + ") kesişim değil. V ile pembe kesik çizginin buluştuğu yere tıkla.", false);
+    });
+
+    /* ---------- ADIM 4: KALİTE KONTROL ---------- */
+    const g4 = new Grafik(document.getElementById("g4"), { xMin: 480, xMax: 520, yMin: 0, yMax: 20, birim: 12, birimY: 20, etiketAdim: 10, etiketAdimY: 5, izle: false });
+    const sap = function (x) { return Math.abs(x - 500); };
+    g4.dogru(sap, { anim: false, adim: 1 });
+    g4.cizgi(480, 10, 520, 10, "yatay-test");
+    g4.cizgi(490, 0, 510, 0, "kabul-bolge");
+    g4.yazi(481, 11.2, "sapma = 10", "pembe-yazi");
+    g4.yazi(493, 2, "kabul", "turkuaz-yazi");
+    function d4Ciz() {
+      const x = Number(document.getElementById("d4-x").value), s = sap(x), kabul = s <= 10;
+      document.getElementById("d4-x-yazi").textContent = x;
+      document.getElementById("d4-gram").textContent = x + " g";
+      document.getElementById("d4-damga").textContent = kabul ? "KABUL" : "RET";
+      document.getElementById("d4-tarti").className = "tarti " + (kabul ? "kabul" : "ret");
+      const h = document.getElementById("d4-hesap");
+      h.className = "isaret-rozet " + (kabul ? "poz" : "neg");
+      h.textContent = "|" + x + " − 500| = " + s + (kabul ? " ≤ 10 → geçer" : " > 10 → geçmez");
+      g4.temizle("noktalar"); g4.temizle("ust");
+      g4.nokta(x, s, { anim: false, r: 9, sinif: kabul ? "dogru" : "yanlis" });
+    }
+    document.getElementById("d4-x").addEventListener("input", d4Ciz);
+    d4Ciz();
+    secenekKur("d4-secenekler", "d4-geri", [
+      ["Sadece 510 g", false, "505 g'ı dene: sapma 5, o da geçiyor."],
+      ["490 ≤ x ≤ 510", true],
+      ["x ≤ 490 ya da x ≥ 510", false, "Bunlar 500'den uzak olanlar. Kontrolden geçenler 500'e yakın olanlardır."],
+      ["490 < x < 510", false, "Tam 490 g'ın sapması 10. “En fazla 10” deniyor: 10 da kabul. Uçlar dahil."]
+    ], function () {
+      geriYaz("d4-geri", "Doğru! 500'e en fazla 10 g uzaklıktakiler: [490, 510].", true);
+      document.getElementById("d4-aciklama").hidden = false;
+      Ilerleme.xpEkle(10);
+      Bolum.tamam();
+    });
+
+    /* ---------- ADIM 5: KELİME KİLİDİ ---------- */
+    gorununce(5, function () { Bolum.tamam(); });
+
+    /* ---------- ADIM 6: KANIT ---------- */
+    [-2, -1, 2, 5, 6].forEach(function (x) {
+      const b = document.createElement("button");
+      b.className = "sayi"; b.textContent = sayi(x); b.style.width = "64px";
+      b.addEventListener("click", function () {
+        const s = Math.abs(x - 2), r = document.getElementById("d6-sonuc");
+        r.className = "isaret-rozet " + (s === 3 ? "poz" : "neg");
+        r.textContent = "|" + sayi(x) + " − 2| = " + s + (s === 3 ? " ✓ çözüm" : " ≠ 3, çözüm değil");
+      });
+      document.getElementById("d6-dene").appendChild(b);
+    });
+    merdivenKur("d6-merdiven", "d6-kartlar", "d6-geri", [
+      "|x − 2| = 3 ise, x − 2 sayısının 0'a uzaklığı 3'tür.",
+      "0'a uzaklığı 3 olan yalnızca iki sayı var: 3 ve −3.",
+      "Yani ya x − 2 = 3 (x = 5) ya da x − 2 = −3 (x = −1).",
+      "Başka bir durum olamaz: Çözüm kümesi tam olarak {−1, 5}."
+    ], function () {
+      geriYaz("d6-geri", "Kanıt tamam! Bütün durumları saydık, hiçbir çözüm dışarıda kalmadı.", true);
+      Ilerleme.xpEkle(15);
+      Bolum.tamam();
+    });
+
+    /* ---------- ADIM 7: SORULAR ---------- */
+    const SORULAR_6 = [
+      { soru: "f(x) = 2x + 4 ve g(x) = 4x − 2 hangi x değerinde eşittir?", secenekler: ["x = 1", "x = 2", "x = 3", "x = 6"], dogru: 2,
+        aciklama: "2x + 4 = 4x − 2 → 6 = 2x → x = 3. Kontrol: f(3) = g(3) = 10.", ipucu: "İki kuralı eşitle." },
+      { soru: "3x − 6 < 0 eşitsizliğinin çözümü nedir?", secenekler: ["x < 2", "x > 2", "x < −2", "x ≤ 2"], dogru: 0,
+        aciklama: "3x < 6 → x < 2. Uç dahil değil (< işareti).", ipucu: "Durak 4'teki işaret tablosu: sıfır x = 2." },
+      { soru: "|x − 4| = 2 denkleminin çözüm kümesi nedir?", secenekler: ["{2}", "{6}", "{2, 6}", "{−2, 2}"], dogru: 2,
+        aciklama: "x − 4 = 2 → x = 6 ya da x − 4 = −2 → x = 2.", ipucu: "İçerisi 2 ya da −2 olabilir." },
+      { soru: "|x| = −3 denkleminin kaç çözümü vardır?", secenekler: ["Hiç yok", "1", "2", "Sonsuz"], dogru: 0,
+        aciklama: "Mutlak değer hiç eksi olmaz (Durak 5'teki kanıt). −3'e eşit olamaz: çözüm yok.", ipucu: "Uzaklık eksi olabilir mi?" },
+      { soru: "Bir ilaç 20 °C'de saklanmalı, en fazla 2 derece sapma kabul. Uygun sıcaklıklar?", secenekler: ["18 ≤ x ≤ 22", "x ≤ 18 ya da x ≥ 22", "−2 ≤ x ≤ 2", "Sadece 20"], dogru: 0,
+        aciklama: "|x − 20| ≤ 2 → 18 ≤ x ≤ 22.", ipucu: "“En fazla” = küçük eşit = arası." },
+      { soru: "Bir sinema kulübü: üyelik 40 ₺ + bilet başı 10 ₺. Üyeliksiz bilet 20 ₺. Kaç biletten fazla alana üyelik daha avantajlı?", secenekler: ["2", "4", "5", "8"], dogru: 1,
+        aciklama: "10x + 40 < 20x → 40 < 10x → x > 4. 4'ten fazla bilet alana üyelik ucuz (4'te eşit).", ipucu: "Önce eşit oldukları yeri bul." }
+    ];
+    Bolum.sorular(document.getElementById("sorular"), SORULAR_6, function (dogruSayisi) {
+      Ilerleme.durakBitir(6);
+      document.getElementById("madalya-ikon").innerHTML = ODUL.ikon;
+      document.getElementById("bitis-yazi").textContent = SORULAR_6.length + " sorunun " + dogruSayisi + " tanesini ilk denemede bildin. Makine Şehri'nin bütün durakları bitti: 9. sınıf fonksiyonlar konusunun tamamını gezdin! Son oyun Tarife Düellosu seni bekliyor.";
+      Bolum.ac(document.querySelectorAll(".adim").length - 1);
+      konfeti();
+    });
+    function konfeti() {
+      const renkler = ["#7C5CFA", "#4F8CFF", "#22B3A6", "#3DD68C", "#F5A524", "#FF8FC7"];
+      for (let i = 0; i < 90; i++) {
+        const p = document.createElement("span");
+        p.className = "konfeti"; p.style.left = Math.random() * 100 + "vw";
+        p.style.background = renkler[i % renkler.length]; p.style.animationDelay = Math.random() * 1.2 + "s";
+        document.body.appendChild(p);
+        setTimeout(function () { p.remove(); }, 4200);
+      }
+    }
+    Bolum.baslat();
   </script>
 </body>
 </html>

@@ -70,3 +70,15 @@
 .oyun-karti.kilitli h3,.oyun-karti.kilitli .soluk{opacity:.6}
 
 .alt-arac{margin-top:40px;display:flex;gap:12px;flex-wrap:wrap}
+
+/* Yapım aşamasındaki durak */
+.durak.yakinda{opacity:.6}
+.durak.yakinda .oyun-adi{font-style:italic}
+/* Oyunlar: tek ızgara + tıklayınca açılan bilgi paneli */
+.oyun-gruplari{display:flex;flex-direction:column;gap:18px}
+.oyun-karti.secili{outline:3px solid var(--vurgu);outline-offset:3px}
+.oyun-bilgi{display:flex;flex-direction:column;gap:14px;padding:22px 24px;border-radius:22px;background:rgba(255,255,255,.85);border:2px solid rgba(124,92,250,.25);box-shadow:var(--golge)}
+.oyun-bilgi .bilgi-ust{display:flex;gap:14px;align-items:center}
+.oyun-bilgi h3{margin:0;font-size:24px}
+.hatirla{display:flex;flex-direction:column;gap:4px;padding:14px 18px;border-radius:16px;background:rgba(124,92,250,.07);border:2px dashed rgba(124,92,250,.3);font-size:16px;line-height:1.5}
+.hatirla b{color:var(--vurgu)}

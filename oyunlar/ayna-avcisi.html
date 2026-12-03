@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<!-- OYUN: AYNA AVCISI (Durak 2'nin 2. oyunu, konu: referans fonksiyon f(x) = x)
+     Koordinat düzleminde noktalar belirip kaybolur. Sadece ayna makinesine ait olanları (x = y) yakala.
+     Kolay: 30 sn, hedef 8, y = x doğrusu ve nokta yazıları görünür
+     Orta:  35 sn, hedef 10, doğru gizli, nokta yazıları görünür, tuzaklar yakın ((3, 2) gibi)
+     Zor:   40 sn, hedef 8, doğru ve yazılar gizli; görev değişir: sadece negatif / pozitif / bir aralıktaki ayna noktaları
+     Yanlış tıklama 1 hata. Yıldız: hedefe ulaşınca 0 hata 3, 1–2 hata 2, fazlası 1. -->
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ayna Avcısı · Makine Şehri</title>
+  <link rel="stylesheet" href="../css/tema.css">
+  <link rel="stylesheet" href="../css/bolum.css">
+  <link rel="stylesheet" href="../css/oyun.css">
+  <style>
+    .avci-sahne{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(260px,1fr);gap:28px;align-items:start}
+    @media (max-width:900px){.avci-sahne{grid-template-columns:1fr}}
+    .avci-grafik{max-width:600px;width:100%;margin:0 auto;position:relative}
+    .av-nokta{cursor:pointer}
+    .av-nokta circle.govde{fill:#FFFFFF;stroke:var(--vurgu);stroke-width:4}
+    .av-nokta circle.omur{fill:none;stroke:rgba(124,92,250,.35);stroke-width:4}
+    .av-nokta text{font-family:var(--yazi-baslik);font-weight:700;font-size:16px;fill:var(--yazi);paint-order:stroke;stroke:#FFFFFF;stroke-width:4px;pointer-events:none}
+    .av-nokta:hover circle.govde{fill:#F0ECFF}
+    .av-nokta.vurdu circle.govde{fill:var(--basari);stroke:var(--basari)}
+    .av-nokta.iska circle.govde{fill:#F06A9B;stroke:#C2417F}
+    .sayac-kutu{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+    .sayac{padding:12px;border-radius:16px;background:#FFFFFF;border:2px solid var(--cizgi);text-align:center}
+    .sayac b{display:block;font-family:var(--yazi-baslik);font-size:32px;line-height:1.1}
+    .sayac span{font-size:13px;color:var(--yazi-soluk);font-weight:700}
+    .sayac.skor b{color:var(--basari)}
+    .sayac.hata b{color:#C2417F}
+    .sure-ray{height:12px;border-radius:6px;background:rgba(124,92,250,.12);overflow:hidden}
+    .sure-dolu{height:100%;background:var(--gecis-vurgu);width:100%}
+    .gorev-kutu{padding:18px 20px;border-radius:20px;background:rgba(124,92,250,.07);border:2px solid rgba(124,92,250,.2);display:flex;flex-direction:column;gap:6px}
+    .gorev-kutu .baslik{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--yazi-soluk)}
+    .gorev-kutu .metin{font-family:var(--yazi-baslik);font-weight:700;font-size:24px;line-height:1.3}
+    .baslat-ortu{position:absolute;inset:0;display:grid;place-items:center;background:rgba(244,246,255,.82);border-radius:16px;z-index:2}
+    .baslat-ortu .kart{max-width:420px;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
+  </style>
+</head>
+<body>
+  <header class="ust-bar">
+    <a class="logo" href="../index.html">Makine <span>Şehri</span></a>
+    <div class="rozetler">
+      <span class="cip odul" id="xp">0</span>
+      <span class="cip" id="seri">Seri: 0 gün</span>
+      <span class="cip" id="rozet">Rozet: 0 / 4</span>
+    </div>
+  </header>
+
+  <main class="kapsayici">
+    <div class="oyun-ust">
+      <div>
+        <h1>Ayna Avcısı</h1>
+        <p class="soluk">Noktalar belirip kayboluyor. Sadece ayna makinesinin (f(x) = x) noktalarını yakala!</p>
+      </div>
+      <div class="seviyeler" id="seviyeler"></div>
+    </div>
+
+    <div class="kart" id="oyun-alani" style="display:flex;flex-direction:column;gap:18px">
+      <div class="sure-ray"><div class="sure-dolu" id="sure-dolu"></div></div>
+      <div class="avci-sahne">
+        <div class="avci-grafik" id="grafik-kap">
+          <div id="grafik"></div>
+          <div class="baslat-ortu" id="baslat-ortu">
+            <div class="kart">
+              <h2 id="baslat-baslik"></h2>
+              <p class="yonerge" id="baslat-yazi" style="margin:0"></p>
+              <button class="dugme" id="baslat">Başla</button>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div class="gorev-kutu">
+            <span class="baslik">Görev</span>
+            <span class="metin" id="gorev"></span>
+          </div>
+          <div class="sayac-kutu">
+            <div class="sayac skor"><b id="skor">0</b><span id="hedef-yazi">/ 8 yakala</span></div>
+            <div class="sayac hata"><b id="hata">0</b><span>hata</span></div>
+            <div class="sayac"><b id="sure">30</b><span>saniye</span></div>
+          </div>
+          <p class="geri-bildirim" id="geri" role="status" style="margin:0"></p>
+          <div class="bilgi" style="margin:0">Ayna makinesinde girdi ne ise çıktı o: <b>x = y</b>. (2, 2) makineye ait, (2, 3) değil.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="kart sonuc" id="sonuc" hidden style="display:flex;flex-direction:column;gap:16px">
+      <div class="buyuk-yildiz" id="sonuc-yildiz"></div>
+      <h2 id="sonuc-baslik"></h2>
+      <p class="yonerge" id="sonuc-yazi"></p>
+      <div class="satir" style="justify-content:center">
+        <button class="dugme ikincil" id="bastan">Tekrar oyna</button>
+        <button class="dugme" id="sonraki-seviye">Sonraki seviye</button>
+      </div>
+    </div>
+  </main>
+
+  <script src="../lib/gsap.min.js"></script>
+  <script src="../js/veri.js"></script>
+  <script src="../js/ilerleme.js"></script>
+  <script src="../js/grafik.js"></script>
+  <script>
+    const OYUN = "ayna-avcisi";
+    // sure: saniye · hedef: yakalanması gereken · omur: noktanın ekranda kalma süresi (ms) · aralik: yeni nokta sıklığı (ms)
+    const SEVIYELER = [
+      { anahtar: "kolay", ad: "Kolay", aciklama: "Doğru ve yazılar görünür", sure: 30, hedef: 8,  omur: 2800, aralik: 950, cizgi: true,  yazi: true,  gorevli: false },
+      { anahtar: "orta",  ad: "Orta",  aciklama: "Doğru gizli",              sure: 35, hedef: 10, omur: 2300, aralik: 780, cizgi: false, yazi: true,  gorevli: false },
+      { anahtar: "zor",   ad: "Zor",   aciklama: "Yazılar gizli, görev değişir", sure: 40, hedef: 8, omur: 2400, aralik: 760, cizgi: false, yazi: false, gorevli: true }
+    ];
+    // Zor seviyenin görevleri: ayna noktası olmak + şart
+    const GOREVLER = [
+      { metin: "Sadece f(x) <b>negatif</b> olan ayna noktaları", sart: function (x) { return x < 0; }, neden: "f(x) negatif değil" },
+      { metin: "Sadece f(x) <b>pozitif</b> olan ayna noktaları", sart: function (x) { return x > 0; }, neden: "f(x) pozitif değil" },
+      { metin: "Sadece <b>[−2, 3]</b> aralığındaki ayna noktaları", sart: function (x) { return x >= -2 && x <= 3; }, neden: "x, [−2, 3] aralığında değil" },
+      { metin: "Bütün ayna noktaları (x = y)", sart: function () { return true; }, neden: "" }
+    ];
+
+    function rastgele(min, max) { return min + Math.floor(Math.random() * (max - min + 1)); }
+    function sec(d) { return d[Math.floor(Math.random() * d.length)]; }
+    function sayi(n) { return n < 0 ? "−" + (-n) : String(n); }
+    function yildizYazisi(n) { return "★".repeat(n) + '<span class="bos">' + "★".repeat(3 - n) + "</span>"; }
+    function hataYildiz(h) { return h === 0 ? 3 : (h <= 2 ? 2 : 1); }
+
+    let svNo = 0, g = null, skor = 0, hata = 0, kacan = 0, kalan = 0, oynuyor = false;
+    let gorev = GOREVLER[3], gorevNo = 0, zamanlayicilar = [], noktalar = [];
+    function sv() { return SEVIYELER[svNo]; }
+    function seviyeAcik(i) { return i === 0 || Ilerleme.oyunEnIyi(OYUN, SEVIYELER[i - 1].anahtar) > 0; }
+    function geri(metin, dogru) { const e = document.getElementById("geri"); e.className = "geri-bildirim " + (dogru ? "dogru" : (dogru === false ? "yanlis" : "")); e.innerHTML = metin; }
+
+    function seviyeleriCiz() {
+      const kap = document.getElementById("seviyeler");
+      kap.innerHTML = "";
+      SEVIYELER.forEach(function (s, i) {
+        const acik = seviyeAcik(i);
+        const b = document.createElement("button");
+        b.className = "seviye" + (i === svNo ? " secili" : "");
+        b.disabled = !acik || oynuyor;
+        b.innerHTML = s.ad + " <small>" + (acik ? s.aciklama + " · " + s.sure + " sn" : SEVIYELER[i - 1].ad + " bitince açılır") + "</small>" +
+          '<span class="yildizlar">' + yildizYazisi(Ilerleme.oyunEnIyi(OYUN, s.anahtar)) + "</span>";
+        b.addEventListener("click", function () { seviyeBaslat(i); });
+        kap.appendChild(b);
+      });
+    }
+    function sayaclariYaz() {
+      document.getElementById("skor").textContent = skor;
+      document.getElementById("hata").textContent = hata;
+      document.getElementById("sure").textContent = Math.ceil(kalan);
+      document.getElementById("hedef-yazi").textContent = "/ " + sv().hedef + " yakala";
+    }
+    function gorevYaz() {
+      document.getElementById("gorev").innerHTML = sv().gorevli ? gorev.metin : "Ayna makinesinin noktalarını yakala: <b>x = y</b> olanlar";
+    }
+
+    // Seviye seçilince: tahta hazırlanır, "Başla" ekranı gelir (kendiliğinden başlamaz)
+    function seviyeBaslat(i) {
+      durdur();
+      svNo = i; skor = 0; hata = 0; kacan = 0; kalan = sv().sure; gorev = GOREVLER[3]; gorevNo = 0;
+      document.getElementById("oyun-alani").hidden = false;
+      document.getElementById("sonuc").hidden = true;
+      g = new Grafik(document.getElementById("grafik"), { xMin: -5, xMax: 5, yMin: -5, yMax: 5, birim: 50, izle: false, renkliEksen: true });
+      if (sv().cizgi) g.dogru(function (x) { return x; }, { anim: false, sinif: "soluk" });
+      document.getElementById("sure-dolu").style.width = "100%";
+      document.getElementById("baslat-ortu").hidden = false;
+      document.getElementById("baslat-baslik").textContent = sv().ad + " seviyesi";
+      document.getElementById("baslat-yazi").innerHTML = {
+        kolay: "Ayna makinesinin doğrusu soluk renkle çizili. Doğrunun üstündeki noktalara tıkla: " + sv().sure + " saniyede " + sv().hedef + " tane.",
+        orta: "Doğru artık yok! Noktanın yazısına bak: x ile y eşitse yakala. (3, 2) gibi tuzaklara dikkat.",
+        zor: "Yazılar da yok, ızgaradan oku. Görev her 10 saniyede değişir: negatif, pozitif ya da bir aralık. Hem x = y olmalı hem de görevin şartı."
+      }[sv().anahtar];
+      gorevYaz(); sayaclariYaz(); seviyeleriCiz();
+      geri("", null);
+    }
+
+    function durdur() {
+      oynuyor = false;
+      zamanlayicilar.forEach(clearInterval); zamanlayicilar = [];
+      noktalar.forEach(function (n) { clearTimeout(n.zaman); });
+      noktalar = [];
+    }
+
+    document.getElementById("baslat").addEventListener("click", function () {
+      document.getElementById("baslat-ortu").hidden = true;
+      oynuyor = true; seviyeleriCiz();
+      if (sv().gorevli) { gorevNo = 0; gorev = GOREVLER[0]; gorevYaz(); }
+      const bas = Date.now();
+      zamanlayicilar.push(setInterval(function () {
+        kalan = Math.max(0, sv().sure - (Date.now() - bas) / 1000);
+        document.getElementById("sure-dolu").style.width = (kalan / sv().sure * 100) + "%";
+        sayaclariYaz();
+        if (sv().gorevli) {
+          const n = Math.floor((sv().sure - kalan) / 10) % 3;
+          if (n !== gorevNo) {
+            gorevNo = n; gorev = GOREVLER[n]; gorevYaz();
+            geri("Görev değişti!", null);
+            if (typeof gsap !== "undefined") gsap.fromTo(".gorev-kutu", { scale: 1.06 }, { scale: 1, duration: 0.4 });
+          }
+        }
+        if (kalan <= 0) bitir();
+      }, 100));
+      noktaUret();
+      zamanlayicilar.push(setInterval(noktaUret, sv().aralik));
+    });
+
+    /* ---------- NOKTA ÜRETİCİ ----------
+       Yarı yarıya ayna noktası (k, k), yarı yarıya tuzak: (k, k ± 1), (k, −k), (k + 1, k).
+       Zor'da ayna noktalarının bir kısmı görevin şartını sağlamaz (o da tuzaktır). */
+    function dogruMu(x, y) { return x === y && gorev.sart(x); }
+    function noktaUret() {
+      if (!oynuyor) return;
+      let x, y, deneme = 0;
+      do {
+        const k = rastgele(-4, 4);
+        if (Math.random() < (sv().gorevli ? 0.62 : 0.5)) { x = k; y = k; }
+        else {
+          const t = sec(["ust", "alt", "ters", "yan"]);
+          if (t === "ust") { x = k; y = k + 1; } else if (t === "alt") { x = k; y = k - 1; }
+          else if (t === "ters") { x = k === 0 ? 2 : k; y = -x; } else { x = k + 1; y = k; }
+        }
+        deneme++;
+      } while ((Math.abs(x) > 4 || Math.abs(y) > 4 || noktalar.some(function (n) { return Math.abs(n.x - x) + Math.abs(n.y - y) < 2; })) && deneme < 30);
+      if (deneme >= 30) return;
+
+      const SVG = "http://www.w3.org/2000/svg";
+      const grup = document.createElementNS(SVG, "g");
+      grup.setAttribute("class", "av-nokta");
+      const cx = g.px(x), cy = g.py(y);
+      const omur = document.createElementNS(SVG, "circle");
+      omur.setAttribute("class", "omur"); omur.setAttribute("cx", cx); omur.setAttribute("cy", cy); omur.setAttribute("r", 22);
+      const govde = document.createElementNS(SVG, "circle");
+      govde.setAttribute("class", "govde"); govde.setAttribute("cx", cx); govde.setAttribute("cy", cy); govde.setAttribute("r", 15);
+      grup.appendChild(omur); grup.appendChild(govde);
+      if (sv().yazi) {
+        const t = document.createElementNS(SVG, "text");
+        t.setAttribute("x", cx + 20); t.setAttribute("y", cy - 16);
+        t.textContent = "(" + sayi(x) + ", " + sayi(y) + ")";
+        grup.appendChild(t);
+      }
+      g.katman.ust.appendChild(grup);
+      const n = { x: x, y: y, grup: grup, bitti: false };
+      noktalar.push(n);
+      if (typeof gsap !== "undefined") {
+        gsap.from(govde, { attr: { r: 0 }, duration: 0.25, ease: "back.out(2)" });
+        gsap.to(omur, { attr: { r: 15 }, opacity: 0.2, duration: sv().omur / 1000, ease: "none" });
+      }
+      grup.addEventListener("pointerdown", function (e) { e.preventDefault(); vur(n); });
+      n.zaman = setTimeout(function () { kaybol(n, true); }, sv().omur);
+    }
+
+    function kaybol(n, sureBitti) {
+      if (n.bitti) return;
+      n.bitti = true;
+      clearTimeout(n.zaman);
+      if (sureBitti && dogruMu(n.x, n.y)) kacan++;
+      noktalar = noktalar.filter(function (m) { return m !== n; });
+      if (typeof gsap !== "undefined") gsap.to(n.grup, { opacity: 0, duration: 0.3, onComplete: function () { n.grup.remove(); } });
+      else n.grup.remove();
+    }
+
+    function vur(n) {
+      if (!oynuyor || n.bitti) return;
+      if (dogruMu(n.x, n.y)) {
+        skor++;
+        n.grup.classList.add("vurdu");
+        geri("Yakaladın! f(" + sayi(n.x) + ") = " + sayi(n.y), true);
+      } else {
+        hata++;
+        n.grup.classList.add("iska");
+        if (n.x !== n.y) geri("(" + sayi(n.x) + ", " + sayi(n.y) + ") ayna makinesinin değil: " + sayi(n.x) + " girerse " + sayi(n.x) + " çıkar, " + sayi(n.y) + " değil.", false);
+        else geri("(" + sayi(n.x) + ", " + sayi(n.y) + ") ayna noktası ama görev uymuyor: " + gorev.neden + ".", false);
+      }
+      sayaclariYaz();
+      setTimeout(function () { kaybol(n, false); }, 200);
+    }
+
+    function bitir() {
+      durdur();
+      seviyeleriCiz();
+      noktalar.forEach(function (n) { n.grup.remove(); });
+      const s = sv(), basari = skor >= s.hedef;
+      document.getElementById("oyun-alani").hidden = true;
+      document.getElementById("sonuc").hidden = false;
+      const ss = document.getElementById("sonraki-seviye");
+      if (!basari) {
+        document.getElementById("sonuc-yildiz").innerHTML = yildizYazisi(0);
+        document.getElementById("sonuc-baslik").textContent = "Az kaldı!";
+        document.getElementById("sonuc-yazi").textContent = skor + " nokta yakaladın, hedef " + s.hedef + ". " + (kacan ? kacan + " ayna noktası kaçtı. " : "") + "Bir daha dene!";
+        ss.hidden = true;
+        siradakiYolGizle(ss.parentNode);
+        return;
+      }
+      const y = hataYildiz(hata);
+      Ilerleme.oyunSonucu(OYUN, s.anahtar, y, 10 + skor * 2);
+      seviyeleriCiz();
+      const sonraki = svNo + 1 < SEVIYELER.length ? SEVIYELER[svNo + 1] : null;
+      document.getElementById("sonuc-yildiz").innerHTML = yildizYazisi(y);
+      document.getElementById("sonuc-baslik").textContent = s.ad + " seviyesi bitti!";
+      document.getElementById("sonuc-yazi").textContent = skor + " ayna noktası yakaladın, " + hata + " hata. +" + (10 + skor * 2) + " " + ODUL.ad + "." +
+        (sonraki ? " " + sonraki.ad + " seviyesi açıldı." : " Ayna makinesinin grafiğini artık gözün kapalı tanırsın! Sırada artan fonksiyon var.");
+      ss.hidden = !sonraki;
+      if (sonraki) { ss.textContent = sonraki.ad + " seviyesine geç"; ss.onclick = function () { seviyeBaslat(svNo + 1); }; }
+      siradakiYolGoster(ss.parentNode, OYUN, !sonraki);
+      if (typeof gsap !== "undefined") gsap.from("#sonuc-yildiz", { scale: 0.3, duration: 0.6, ease: "back.out(2)" });
+    }
+    document.getElementById("bastan").addEventListener("click", function () { seviyeBaslat(svNo); });
+
+    if (!Ilerleme.oyunAcikMi(OYUN)) {
+      document.querySelector("main").innerHTML =
+        '<div class="kart sonuc" style="display:flex;flex-direction:column;gap:16px"><h2>Bu oyun kilitli</h2>' +
+        '<p class="yonerge">Ayna Avcısı, Durak 2 bitince açılır.</p>' +
+        '<a class="dugme" href="../bolumler/bolum-2.html" style="text-decoration:none;display:inline-flex;align-items:center">Durak 2’ye git</a></div>';
+    } else {
+      const bas = SEVIYELER.findIndex(function (s, i) { return seviyeAcik(i) && Ilerleme.oyunEnIyi(OYUN, s.anahtar) === 0; });
+      seviyeBaslat(bas === -1 ? 0 : bas);
+    }
+  </script>
+</body>
+</html>

@@ -1,28 +1,374 @@
 <!DOCTYPE html>
-<!-- GEÇİCİ SAYFA: "Hedefi Vur" henüz yapılmadı. Yapılınca bu dosyanın tamamı değişecek. -->
+<!-- OYUN: HEDEFİ VUR (Durak 3'ün oyunu, konu: ayar düğmeleri g(x) = a·f(x − r) + k)
+     Grafikte balonlar var. Düğmeleri ayarla, "Ateş!"e bas: makinenin doğrusu çizilir, üstündeki balonlar patlar.
+     Bütün balonlar tek atışta patlarsa tur biter. Doğru önceden GÖSTERİLMEZ, düşünerek nişan alınır.
+     Son atış soluk olarak kalır, karşılaştırıp düzeltebilirsin.
+     Kolay: 3 tur, her turda tek düğme (önce k, sonra r, sonra a), 2 balon
+     Orta:  4 tur, a ve k düğmeleri, 2 balon (bir tur sabit fonksiyon: a = 0)
+     Zor:   5 tur, üç düğme, 3 balon + bombalar (doğru bombaya değmemeli)
+     Yıldız: 1 atışta 3, 2 atışta 2, daha fazlasında 1.
+     İpucu düğmesi 3 basamaklı: 1) eğimi balonlardan hesaplatır, 2) x = 0'daki değeri (b) gösterir, 3) doğru ayarı söyler. Her ipucu 1 atış sayılır. -->
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Hedefi Vur · Makine Şehri</title>
   <link rel="stylesheet" href="../css/tema.css">
+  <link rel="stylesheet" href="../css/bolum.css">
+  <link rel="stylesheet" href="../css/oyun.css">
+  <style>
+    .vur-sahne{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,1fr);gap:28px;align-items:start}
+    @media (max-width:900px){.vur-sahne{grid-template-columns:1fr}}
+    .vur-grafik{max-width:600px;width:100%;margin:0 auto}
+    .balon .ip{stroke:#A9B0C8;stroke-width:2}
+    .balon ellipse{stroke:#FFFFFF;stroke-width:3}
+    .balon.b0 ellipse{fill:#F06A9B}.balon.b1 ellipse{fill:#4F8CFF}.balon.b2 ellipse{fill:#22B3A6}
+    .balon text{font-family:var(--yazi-baslik);font-weight:700;font-size:14px;fill:var(--yazi);paint-order:stroke;stroke:#FFFFFF;stroke-width:4px}
+    .bomba circle{fill:#1B2559}
+    .bomba path{stroke:#F5A524;stroke-width:3;fill:none}
+    .bomba text{font-family:var(--yazi-baslik);font-weight:700;font-size:14px;fill:#C2417F;paint-order:stroke;stroke:#FFFFFF;stroke-width:4px}
+    .gk-dogru.atis{stroke:var(--vurgu);stroke-width:5}
+    .gk-dogru.eski{stroke:var(--vurgu);opacity:.25;stroke-width:4;stroke-dasharray:6 6}
+    .patla{fill:none;stroke:#F5A524;stroke-width:4}
+    .dugme-paneli{display:flex;flex-direction:column;gap:12px}
+    .ayar-satir{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:12px 16px;border-radius:18px;background:#FFFFFF;border:2px solid var(--cizgi)}
+    .ayar-satir.kilitli{opacity:.45}
+    .ayar-satir .ad{font-weight:700}
+    .ayar-satir .ad small{display:block;font-weight:400;color:var(--yazi-soluk);font-size:13px}
+    .adimci{display:flex;align-items:center;gap:8px}
+    .adimci button{width:46px;height:46px;border-radius:14px;border:2px solid var(--cizgi);background:#FFFFFF;font-size:24px;font-weight:700;cursor:pointer;color:var(--yazi)}
+    .adimci button:hover:not(:disabled){border-color:var(--vurgu)}
+    .adimci button:disabled{cursor:not-allowed}
+    .adimci b{min-width:56px;text-align:center;font-family:var(--yazi-baslik);font-size:28px}
+    .ayar-satir.a b{color:var(--vurgu)}.ayar-satir.r b{color:#16857A}.ayar-satir.k b{color:#C2417F}
+    .atis-formul{font-family:var(--yazi-baslik);font-weight:700;font-size:22px;padding:14px 18px;border-radius:16px;background:rgba(124,92,250,.07);text-align:center}
+    .atesle{font-size:22px;height:60px}
+    .turlar-noktalari{display:flex;gap:8px;align-items:center;font-weight:700;flex-wrap:wrap}
+    .turlar-noktalari span{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;border:2px solid var(--cizgi);background:#FFFFFF;font-size:15px}
+    .turlar-noktalari span.simdi{border-color:var(--vurgu);background:var(--gecis-vurgu);color:#FFFFFF}
+    .turlar-noktalari span.yapildi{border-color:var(--basari)}
+    .nasil{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+  </style>
 </head>
 <body>
   <header class="ust-bar">
     <a class="logo" href="../index.html">Makine <span>Şehri</span></a>
-    <div class="rozetler"><span class="cip odul" id="xp">0</span><span class="cip" id="seri">Seri: 0 gün</span><span class="cip" id="rozet">Rozet: 0 / 4</span></div>
+    <div class="rozetler">
+      <span class="cip odul" id="xp">0</span>
+      <span class="cip" id="seri">Seri: 0 gün</span>
+      <span class="cip" id="rozet">Rozet: 0 / 4</span>
+    </div>
   </header>
+
   <main class="kapsayici">
-    <div class="kart" style="display:flex;flex-direction:column;gap:16px;max-width:640px">
-      <span class="cip" style="align-self:flex-start">Yapım aşamasında</span>
-      <h1>Hedefi Vur</h1>
-      <p class="soluk">Bu sayfa henüz yapılmadı.</p>
-      <div style="display:flex;gap:12px;flex-wrap:wrap">
-        <a class="dugme ikincil" href="../index.html" style="text-decoration:none;display:inline-flex;align-items:center">Haritaya dön</a>
+    <div class="oyun-ust">
+      <div>
+        <h1>Hedefi Vur</h1>
+        <p class="soluk">Ayar düğmeleriyle nişan al, “Ateş!” de. Makinenin doğrusu bütün balonları tek seferde patlatsın.</p>
+      </div>
+      <div class="seviyeler" id="seviyeler"></div>
+    </div>
+
+    <div class="kart" id="nasil-kart" hidden style="display:flex;flex-direction:column;gap:16px;margin-bottom:20px">
+      <h2>Nasıl oynanır?</h2>
+      <div class="nasil">
+        <div class="rs mor"><b>Düğmeleri ayarla</b><span>Durak 3'teki üç düğme: a (eğim), r (sağa-sola), k (yukarı-aşağı). Makine: g(x) = a · f(x − r) + k, f(x) = x.</span></div>
+        <div class="rs turkuaz"><b>Doğru gizli!</b><span>Ateş etmeden doğruyu göremezsin. Balonların yerine bakıp düşün: Hangi ayar onlardan geçer?</span></div>
+        <div class="rs pembe"><b>Bombaya dikkat</b><span>Zor seviyede bombalar var. Doğru bombaya değerse atış boşa gider.</span></div>
+      </div>
+      <button class="dugme" id="nasil-basla" style="align-self:flex-end">Başla</button>
+    </div>
+
+    <div class="kart" id="oyun-alani" style="display:flex;flex-direction:column;gap:18px">
+      <div class="bar" style="flex-wrap:wrap">
+        <div class="turlar-noktalari" id="turlar"></div>
+        <div style="font-weight:700">Atış: <span id="atis-say">0</span> <span class="yildizlar" id="anlik-yildiz"></span></div>
+      </div>
+      <div class="vur-sahne">
+        <div class="vur-grafik" id="grafik"></div>
+        <div class="dugme-paneli">
+          <div class="ayar-satir a" id="ayar-a"><span class="ad">a · eğim<small>Dikliği ve yönü ayarlar</small></span><span class="adimci"><button data-d="a" data-y="-1" aria-label="a azalt">−</button><b id="deger-a">1</b><button data-d="a" data-y="1" aria-label="a artır">+</button></span></div>
+          <div class="ayar-satir r" id="ayar-r"><span class="ad">r · sağa-sola<small>f(x − r): pozitifse sağa</small></span><span class="adimci"><button data-d="r" data-y="-1" aria-label="r azalt">−</button><b id="deger-r">0</b><button data-d="r" data-y="1" aria-label="r artır">+</button></span></div>
+          <div class="ayar-satir k" id="ayar-k"><span class="ad">k · yukarı-aşağı<small>Her çıktıya eklenir</small></span><span class="adimci"><button data-d="k" data-y="-1" aria-label="k azalt">−</button><b id="deger-k">0</b><button data-d="k" data-y="1" aria-label="k artır">+</button></span></div>
+          <div class="atis-formul" id="formul"></div>
+          <button class="dugme atesle" id="ates">Ateş!</button>
+          <button class="dugme ikincil" id="ipucu">İpucu (1 atış sayılır)</button>
+          <p class="geri-bildirim" id="geri" role="status" style="margin:0"></p>
+          <button class="dugme" id="sonraki" hidden>Sonraki tur</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="kart sonuc" id="sonuc" hidden style="display:flex;flex-direction:column;gap:16px">
+      <div class="buyuk-yildiz" id="sonuc-yildiz"></div>
+      <h2 id="sonuc-baslik"></h2>
+      <p class="yonerge" id="sonuc-yazi"></p>
+      <div class="satir" style="justify-content:center">
+        <button class="dugme ikincil" id="bastan">Tekrar oyna</button>
+        <button class="dugme" id="sonraki-seviye">Sonraki seviye</button>
       </div>
     </div>
   </main>
+
+  <script src="../lib/gsap.min.js"></script>
   <script src="../js/veri.js"></script>
   <script src="../js/ilerleme.js"></script>
+  <script src="../js/grafik.js"></script>
+  <script>
+    const OYUN = "hedefi-vur";
+    const A_DEGERLER = [-3, -2, -1.5, -1, -0.5, 0, 0.5, 1, 1.5, 2, 3];   // a düğmesinin basamakları
+    const SEVIYELER = [
+      { anahtar: "kolay", ad: "Kolay", aciklama: "Tek düğme",           tur: 3, balon: 2, bomba: 0 },
+      { anahtar: "orta",  ad: "Orta",  aciklama: "Eğim + yukarı-aşağı", tur: 4, balon: 2, bomba: 0 },
+      { anahtar: "zor",   ad: "Zor",   aciklama: "Üç düğme + bombalar", tur: 5, balon: 3, bomba: 2 }
+    ];
+    function sec(d) { return d[Math.floor(Math.random() * d.length)]; }
+    function karistir(d) { for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; } return d; }
+    function sayi(n) { return (n < 0 ? "−" : "") + String(Math.abs(n)).replace(".", ","); }
+    function yildizYazisi(n) { return "★".repeat(n) + '<span class="bos">' + "★".repeat(3 - n) + "</span>"; }
+    function atisYildiz(n) { return n <= 1 ? 3 : (n === 2 ? 2 : 1); }
+    function seviyeAcik(i) { return i === 0 || Ilerleme.oyunEnIyi(OYUN, SEVIYELER[i - 1].anahtar) > 0; }
+    function icYaz(r) { return r === 0 ? "x" : (r > 0 ? "x − " + r : "x + " + (-r)); }
+
+    /* ---------- TUR ÜRETİCİ ----------
+       Hedef doğru: y = a(x − r) + k. Hangi düğmelerin açık olduğu turdan tura değişir.
+       Balonlar hedef doğrunun üstündeki tam sayılı noktalar; bombalar doğrunun hemen üstü/altı. */
+    function turUret(sv, no) {
+      let h, acik;
+      if (sv.anahtar === "kolay") {
+        acik = ["k", "r", "a"][no];
+        h = { a: 1, r: 0, k: 0 };
+        if (acik === "k") h.k = sec([-4, -3, -2, 2, 3, 4]);
+        if (acik === "r") h.r = sec([-3, -2, 2, 3]);
+        if (acik === "a") h.a = sec([2, 3, -1, -2, 0.5]);
+        acik = [acik];
+      } else if (sv.anahtar === "orta") {
+        acik = ["a", "k"];
+        h = { a: no === 2 ? 0 : sec([2, -1, -2, 0.5, 3, -0.5]), r: 0, k: sec([-3, -2, -1, 1, 2, 3]) };
+      } else {
+        acik = ["a", "r", "k"];
+        do { h = { a: sec([2, -1, -2, 0.5, 3, -0.5]), r: sec([-2, -1, 1, 2]), k: sec([-3, -2, -1, 1, 2, 3]) }; }
+        while (Math.abs(h.k - h.a * h.r) > 5);
+      }
+      const f = function (x) { return h.a * (x - h.r) + h.k; };
+      // Balonlar: tam sayılı, alanın içinde, birbirinden uzak
+      let adaylar = [];
+      for (let x = -5; x <= 5; x++) { const y = f(x); if (Number.isInteger(y) && Math.abs(y) <= 5) adaylar.push([x, y]); }
+      adaylar = karistir(adaylar);
+      const balonlar = [];
+      adaylar.forEach(function (p) { if (balonlar.length < sv.balon && balonlar.every(function (q) { return Math.abs(q[0] - p[0]) >= 2; })) balonlar.push(p); });
+      if (balonlar.length < sv.balon) return turUret(sv, no);
+      const bombalar = [];
+      for (let d = 0; d < 40 && bombalar.length < sv.bomba; d++) {
+        const x = Math.floor(Math.random() * 9) - 4, y = Math.round(f(x)) + sec([-1, 1]);
+        if (Math.abs(y) <= 5 && f(x) !== y && balonlar.concat(bombalar).every(function (q) { return Math.abs(q[0] - x) + Math.abs(q[1] - y) >= 2; })) bombalar.push([x, y]);
+      }
+      return { hedef: h, acik: acik, balonlar: balonlar, bombalar: bombalar };
+    }
+
+    /* ---------- DURUM ---------- */
+    let ipucuNo = 0;
+    let svNo = 0, turNo = 0, turYildiz = [], tur = null, ayar = { a: 1, r: 0, k: 0 }, atis = 0, turBitti = false, atesEdiyor = false, g = null, sonAtis = null;
+    function sv() { return SEVIYELER[svNo]; }
+    function geri(metin, dogru) { const e = document.getElementById("geri"); e.className = "geri-bildirim " + (dogru ? "dogru" : (dogru === false ? "yanlis" : "")); e.innerHTML = metin; }
+
+    function seviyeleriCiz() {
+      const kap = document.getElementById("seviyeler");
+      kap.innerHTML = "";
+      SEVIYELER.forEach(function (s, i) {
+        const acik = seviyeAcik(i);
+        const b = document.createElement("button");
+        b.className = "seviye" + (i === svNo ? " secili" : "");
+        b.disabled = !acik;
+        b.innerHTML = s.ad + " <small>" + (acik ? s.aciklama + " · " + s.tur + " tur" : SEVIYELER[i - 1].ad + " bitince açılır") + "</small>" +
+          '<span class="yildizlar">' + yildizYazisi(Ilerleme.oyunEnIyi(OYUN, s.anahtar)) + "</span>";
+        b.addEventListener("click", function () { seviyeBaslat(i); });
+        kap.appendChild(b);
+      });
+    }
+    function turlariCiz() {
+      let h = "<span>Tur:</span>";
+      for (let i = 0; i < sv().tur; i++) h += '<span class="' + (i === turNo ? "simdi" : "") + (turYildiz[i] !== undefined ? " yapildi" : "") + '">' + (i + 1) + "</span>";
+      document.getElementById("turlar").innerHTML = h;
+      document.getElementById("atis-say").textContent = atis;
+      document.getElementById("anlik-yildiz").innerHTML = yildizYazisi(atisYildiz(Math.max(1, atis + (turBitti ? 0 : 1))));
+    }
+
+    function seviyeBaslat(i) { svNo = i; turNo = 0; turYildiz = []; turBaslat(); }
+    function turBaslat() {
+      tur = turUret(sv(), turNo);
+      ayar = { a: 1, r: 0, k: 0 }; atis = 0; turBitti = false; sonAtis = null; ipucuNo = 0;
+      document.getElementById("ipucu").disabled = false;
+      document.getElementById("oyun-alani").hidden = false;
+      document.getElementById("sonuc").hidden = true;
+      document.getElementById("sonraki").hidden = true;
+      document.getElementById("ates").disabled = false;
+      ["a", "r", "k"].forEach(function (d) { document.getElementById("ayar-" + d).classList.toggle("kilitli", tur.acik.indexOf(d) === -1); });
+      g = new Grafik(document.getElementById("grafik"), { xMin: -6, xMax: 6, yMin: -6, yMax: 6, birim: 42, izle: false, renkliEksen: true });
+      sahneCiz();
+      const ipucu = { k: "Sadece yukarı-aşağı düğmesi açık.", r: "Sadece sağa-sola düğmesi açık.", a: "Sadece eğim düğmesi açık." };
+      geri(sv().anahtar === "kolay" ? ipucu[tur.acik[0]] + " Balonların, soluk ayna doğrusuna göre nerede olduğuna bak." :
+        (turNo === 2 && sv().anahtar === "orta" ? "Bu turda balonlar aynı yükseklikte. Hangi eğim lazım?" : "Balonlar arasında x 1 artınca y ne kadar değişiyor? Önce eğimi bul."), null);
+      ayarYaz(); seviyeleriCiz(); turlariCiz();
+    }
+    function sahneCiz(patlayan) {
+      g.temizle("cizgiler"); g.temizle("noktalar");
+      g.dogru(function (x) { return x; }, { anim: false, sinif: "soluk" });
+      if (sonAtis) g.dogru(sonAtis, { anim: false, sinif: "eski" });
+      const SVG = "http://www.w3.org/2000/svg";
+      tur.balonlar.forEach(function (p, i) {
+        if (patlayan && patlayan.indexOf(i) > -1) return;
+        const b = document.createElementNS(SVG, "g");
+        b.setAttribute("class", "balon b" + (i % 3));
+        const x = g.px(p[0]), y = g.py(p[1]);
+        b.innerHTML = '<line class="ip" x1="' + x + '" y1="' + (y + 12) + '" x2="' + x + '" y2="' + (y + 30) + '"/><ellipse cx="' + x + '" cy="' + y + '" rx="13" ry="16"/>' +
+          '<text x="' + (x + 16) + '" y="' + (y - 14) + '">(' + sayi(p[0]) + ", " + sayi(p[1]) + ")</text>";
+        g.katman.noktalar.appendChild(b);
+      });
+      tur.bombalar.forEach(function (p) {
+        const b = document.createElementNS(SVG, "g");
+        b.setAttribute("class", "bomba");
+        const x = g.px(p[0]), y = g.py(p[1]);
+        b.innerHTML = '<circle cx="' + x + '" cy="' + y + '" r="12"/><path d="M' + (x + 6) + " " + (y - 10) + " q6 -8 12 -4\"/>" +
+          '<text x="' + (x + 16) + '" y="' + (y + 22) + '">(' + sayi(p[0]) + ", " + sayi(p[1]) + ")</text>";
+        g.katman.noktalar.appendChild(b);
+      });
+    }
+    function ayarYaz() {
+      document.getElementById("deger-a").textContent = sayi(ayar.a);
+      document.getElementById("deger-r").textContent = sayi(ayar.r);
+      document.getElementById("deger-k").textContent = sayi(ayar.k);
+      const b = ayar.k - ayar.a * ayar.r;
+      let sade = "";
+      if (ayar.a !== 0) sade = (ayar.a === 1 ? "" : (ayar.a === -1 ? "−" : sayi(ayar.a))) + "x";
+      if (b !== 0) sade += sade ? (b > 0 ? " + " + sayi(b) : " − " + sayi(-b)) : sayi(b);
+      document.getElementById("formul").innerHTML = "g(x) = " + sayi(ayar.a) + " · f(" + icYaz(ayar.r) + ")" + (ayar.k ? (ayar.k > 0 ? " + " + ayar.k : " − " + (-ayar.k)) : "") + "<br><span class=\"soluk\">= " + (sade || "0") + "</span>";
+      document.querySelectorAll(".adimci button").forEach(function (btn) { btn.disabled = turBitti || tur.acik.indexOf(btn.dataset.d) === -1; });
+    }
+    document.querySelectorAll(".adimci button").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        if (turBitti || atesEdiyor) return;
+        const d = btn.dataset.d, y = +btn.dataset.y;
+        if (d === "a") { const i = A_DEGERLER.indexOf(ayar.a) + y; if (i >= 0 && i < A_DEGERLER.length) ayar.a = A_DEGERLER[i]; }
+        else ayar[d] = Math.max(-5, Math.min(5, ayar[d] + y));
+        ayarYaz();
+      });
+    });
+
+    /* ---------- ATEŞ ----------
+       Doğru soldan sağa çizilir. Üstündeki balonlar patlar. Bombaya değerse atış boşa gider. */
+    document.getElementById("ates").addEventListener("click", function () {
+      if (turBitti || atesEdiyor) return;
+      atesEdiyor = true; atis++;
+      const a = ayar.a, r = ayar.r, k = ayar.k;
+      const f = function (x) { return a * (x - r) + k; };
+      sahneCiz();
+      const yol = g.dogru(f, { sinif: "atis", sure: 1.1 });
+      const ustunde = function (p) { return Math.abs(f(p[0]) - p[1]) < 1e-9; };
+      const vurulan = tur.balonlar.map(function (p, i) { return ustunde(p) ? i : -1; }).filter(function (i) { return i > -1; });
+      const bombaDegdi = tur.bombalar.some(ustunde);
+      setTimeout(function () {
+        // Patlama halkaları
+        vurulan.forEach(function (i) {
+          const p = tur.balonlar[i];
+          const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          c.setAttribute("class", "patla"); c.setAttribute("cx", g.px(p[0])); c.setAttribute("cy", g.py(p[1])); c.setAttribute("r", 10);
+          g.katman.ust.appendChild(c);
+          if (typeof gsap !== "undefined") gsap.to(c, { attr: { r: 34 }, opacity: 0, duration: 0.6, onComplete: function () { c.remove(); } });
+        });
+        sahneCiz(vurulan);
+        g.dogru(f, { anim: false, sinif: "atis" });
+        atesEdiyor = false;
+        const hepsi = vurulan.length === tur.balonlar.length && !bombaDegdi;
+        if (hepsi) { turuBitir(f); return; }
+        sonAtis = f;
+        setTimeout(function () { if (!turBitti) sahneCiz(); }, 1400);
+        if (bombaDegdi) geri("Bombaya değdi! Atış boşa gitti. Doğru bombanın tam üstünden geçmemeli.", false);
+        else geri(vurulan.length + " / " + tur.balonlar.length + " balon patladı. " + yorum(a, r, k) + (atis >= 3 && ipucuNo === 0 ? " Takıldıysan <b>İpucu</b> düğmesine bas." : ""), false);
+        turlariCiz();
+      }, 1150);
+    });
+    // Neden kaçtığına dair ipucu: eğim mi, kayma mı?
+    function yorum(a, r, k) {
+      const h = tur.hedef, hb = h.k - h.a * h.r, b = k - a * r;
+      if (a !== h.a) {
+        if (Math.sign(a) !== Math.sign(h.a)) return h.a === 0 ? "Balonlar aynı yükseklikte: doğru yatay olmalı." : (h.a > 0 ? "Balonlar soldan sağa yükseliyor: eğim pozitif olmalı." : "Balonlar soldan sağa alçalıyor: eğim negatif olmalı.");
+        return "Eğim tutmuyor. Balonlar arasında x 1 artınca y kaç değişiyor?";
+      }
+      return "Eğim doğru! Doğru " + (b < hb ? "yukarı" : "aşağı") + " kaymalı (soluk kesik çizgi son atışın).";
+    }
+    /* ---------- İPUCU ----------
+       1. basamak: iki balondan eğim hesabı. 2. basamak: doğrunun y eksenini kestiği yer (b).
+       3. basamak: düğmelerin değerini söyler. Her basamak 1 atış sayılır. */
+    document.getElementById("ipucu").addEventListener("click", function () {
+      if (turBitti || atesEdiyor) return;
+      const h = tur.hedef, b = h.k - h.a * h.r;
+      const p = tur.balonlar.slice().sort(function (m, n) { return m[0] - n[0]; });
+      const dx = p[1][0] - p[0][0], dy = p[1][1] - p[0][1];
+      atis++; ipucuNo++; turlariCiz();
+      if (ipucuNo === 1) {
+        if (h.a === 0) geri("<b>İpucu 1:</b> Balonlar aynı yükseklikte (y = " + sayi(p[0][1]) + "). x değişince y hiç değişmiyor: eğim a = 0.", null);
+        else geri("<b>İpucu 1 · eğim:</b> (" + sayi(p[0][0]) + ", " + sayi(p[0][1]) + ") → (" + sayi(p[1][0]) + ", " + sayi(p[1][1]) + "): x " + dx + " arttı, y " + (dy >= 0 ? sayi(dy) + " arttı" : sayi(-dy) + " azaldı") +
+          ". Eğim = y'deki değişim ÷ x'teki değişim = " + sayi(dy) + " ÷ " + dx + " = <b>" + sayi(h.a) + "</b>.", null);
+      } else if (ipucuNo === 2) {
+        geri("<b>İpucu 2 · kesişim:</b> Doğru y eksenini (x = 0) <b>y = " + sayi(b) + "</b> noktasında kesiyor. Yani g(x) = " + sayi(h.a) + "x " + (b >= 0 ? "+ " + sayi(b) : "− " + sayi(-b)) + ". " +
+          (tur.acik.indexOf("r") > -1 ? "r = 0 bırakıp k = " + sayi(b) + " yapabilirsin." : (tur.acik.indexOf("k") > -1 ? "k = " + sayi(b) + " yap." : "")), null);
+      } else {
+        geri("<b>İpucu 3 · cevap:</b> a = " + sayi(h.a) + ", r = " + sayi(h.r) + ", k = " + sayi(h.k) + ". Ayarla ve ateş et!", null);
+        this.disabled = true;
+      }
+    });
+
+    function turuBitir() {
+      turBitti = true;
+      const y = atisYildiz(atis);
+      turYildiz[turNo] = y;
+      Ilerleme.xpEkle(y * 5);
+      document.getElementById("ates").disabled = true;
+      document.getElementById("ipucu").disabled = true;
+      ayarYaz(); turlariCiz();
+      geri("Bütün balonlar patladı! " + atis + " atış. " + '<span class="yildizlar">' + yildizYazisi(y) + "</span> +" + (y * 5) + " " + ODUL.ad, true);
+      const btn = document.getElementById("sonraki");
+      btn.hidden = false;
+      btn.textContent = turNo + 1 < sv().tur ? "Sonraki tur" : "Seviyeyi bitir";
+    }
+    document.getElementById("sonraki").addEventListener("click", function () {
+      const s = sv();
+      if (turNo + 1 < s.tur) { turNo++; turBaslat(); return; }
+      let toplam = 0;
+      for (let i = 0; i < s.tur; i++) toplam += turYildiz[i] || 0;
+      const ort = Math.max(1, Math.round(toplam / s.tur));
+      Ilerleme.oyunSonucu(OYUN, s.anahtar, ort, 20);
+      seviyeleriCiz();
+      const sonraki = svNo + 1 < SEVIYELER.length ? SEVIYELER[svNo + 1] : null;
+      document.getElementById("oyun-alani").hidden = true;
+      document.getElementById("sonuc").hidden = false;
+      document.getElementById("sonuc-yildiz").innerHTML = yildizYazisi(ort);
+      document.getElementById("sonuc-baslik").textContent = s.ad + " seviyesi bitti!";
+      document.getElementById("sonuc-yazi").textContent = s.tur + " turda " + toplam + " yıldız topladın, +20 " + ODUL.ad + " bonus." +
+        (sonraki ? " " + sonraki.ad + " seviyesi açıldı." : " Ayar düğmelerinin ustasısın!");
+      const ss = document.getElementById("sonraki-seviye");
+      ss.hidden = !sonraki;
+      if (sonraki) { ss.textContent = sonraki.ad + " seviyesine geç"; ss.onclick = function () { seviyeBaslat(svNo + 1); }; }
+      siradakiYolGoster(ss.parentNode, OYUN, !sonraki);
+      if (typeof gsap !== "undefined") gsap.from("#sonuc-yildiz", { scale: 0.3, duration: 0.6, ease: "back.out(2)" });
+    });
+    document.getElementById("bastan").addEventListener("click", function () { seviyeBaslat(svNo); });
+
+    if (!Ilerleme.oyunAcikMi(OYUN)) {
+      document.querySelector("main").innerHTML =
+        '<div class="kart sonuc" style="display:flex;flex-direction:column;gap:16px"><h2>Bu oyun henüz hazır değil</h2>' +
+        '<a class="dugme" href="../index.html" style="text-decoration:none;display:inline-flex;align-items:center">Haritaya dön</a></div>';
+    } else {
+      const ilkKez = Ilerleme.oyunEnIyi(OYUN, "kolay") === 0;
+      const bas = SEVIYELER.findIndex(function (s, i) { return seviyeAcik(i) && Ilerleme.oyunEnIyi(OYUN, s.anahtar) === 0; });
+      seviyeBaslat(bas === -1 ? 0 : bas);
+      if (ilkKez) { document.getElementById("nasil-kart").hidden = false; document.getElementById("oyun-alani").hidden = true; }
+      document.getElementById("nasil-basla").addEventListener("click", function () {
+        document.getElementById("nasil-kart").hidden = true;
+        document.getElementById("oyun-alani").hidden = false;
+      });
+    }
+  </script>
 </body>
 </html>

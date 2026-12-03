@@ -399,6 +399,8 @@
       document.getElementById("sonuc-yazi").textContent = yazi;
       document.getElementById("devam").textContent = sonTur ? "Seviyeyi bitir" : "Sonraki tur";
       document.getElementById("bastan").hidden = !sonTur;
+      document.getElementById("devam").hidden = false;
+      siradakiYolGizle(document.getElementById("devam").parentNode);
       turlariCiz();
       if (typeof gsap !== "undefined") gsap.from("#sonuc-yildiz", { scale: 0.3, duration: 0.6, ease: "back.out(2)" });
     }
@@ -417,12 +419,14 @@
       document.getElementById("sonuc-baslik").textContent = sv.ad + " seviyesi bitti!";
       document.getElementById("sonuc-yazi").textContent = sv.tur + " turda " + toplam + " yıldız topladın, +20 " + ODUL.ad + " bonus." +
         (sonraki ? " " + sonraki.ad + " seviyesi açıldı." : " Bütün seviyeleri bitirdin, gerçek bir makine ustasısın!");
-      document.getElementById("devam").textContent = sonraki ? sonraki.ad + " seviyesine geç" : "Haritaya dön";
+      document.getElementById("devam").textContent = sonraki ? sonraki.ad + " seviyesine geç" : "";
+      document.getElementById("devam").hidden = !sonraki;
       document.getElementById("devam").onclick = function () {
         document.getElementById("devam").onclick = null;
-        if (sonraki) seviyeBaslat(svNo + 1); else location.href = "../index.html";
+        if (sonraki) seviyeBaslat(svNo + 1);
       };
       document.getElementById("bastan").hidden = false;
+      siradakiYolGoster(document.getElementById("devam").parentNode, OYUN, !sonraki);
     }
 
     document.getElementById("calistir").addEventListener("click", calistir);

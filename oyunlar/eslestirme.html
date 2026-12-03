@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<!-- OYUN: EŞİNİ BUL (Durak 2 bitince açılır) — bire birlik üzerine eşleştirme oyunu
+     İki tür tur var:
+       BAĞLA: Makinenin kuralına göre her girdiyi doğru çıktıya okla bağla. Makine bire bir olduğu için
+              her çıktıya en fazla bir ok gelir. Fazla (tuzak) çıktılar boşta kalır.
+       KARAR: Hazır bir eşleme şeması gösterilir. "Bire bir" mi "Bire bir değil" mi? Değilse
+              iki ok gelen çıktıyı bulup tıklarsın.
+     Kolay: 3 tur, kural açık, 4 girdi, tuzak yok, günlük hayat şeması
+     Orta:  4 tur, kural açık, 5 girdi (eksi sayılar), 2 tuzak çıktı, sayı tabloları
+     (Zor seviye kaldırıldı: Orta bitince sıradaki oyun Ayna Avcısı'na geçilir.)
+     Her tur yeniden üretilir. Yıldız: 0 hata 3, 1–2 hata 2, fazlası 1. -->
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eşini Bul · Makine Şehri</title>
+  <link rel="stylesheet" href="../css/tema.css">
+  <link rel="stylesheet" href="../css/bolum.css">
+  <link rel="stylesheet" href="../css/oyun.css">
+  <style>
+    .turlar-noktalari{display:flex;gap:8px;align-items:center;font-weight:700;flex-wrap:wrap}
+    .turlar-noktalari span{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;border:2px solid var(--cizgi);background:#FFFFFF;font-size:15px}
+    .turlar-noktalari span.simdi{border-color:var(--vurgu);background:var(--gecis-vurgu);color:#FFFFFF}
+    .turlar-noktalari span.yapildi{border-color:var(--basari)}
+    .gorev-serit{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:18px 22px;border-radius:20px;background:rgba(124,92,250,.07);border:2px solid rgba(124,92,250,.18)}
+    .gorev-serit .tur-tipi{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--yazi-soluk)}
+    .gorev-serit .gorev{font-family:var(--yazi-baslik);font-weight:700;font-size:24px}
+    .kural-rozet{font-family:var(--yazi-baslik);font-weight:700;font-size:26px;padding:10px 20px;border-radius:16px;background:var(--gecis-vurgu);color:#FFFFFF}
+    .kural-rozet.gizli{background:#1B2559}
+    .esles-alani{position:relative;display:grid;grid-template-columns:minmax(120px,200px) 1fr minmax(120px,200px);gap:0;align-items:stretch;padding:10px 0}
+    .esles-alani svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+    .sutun{display:flex;flex-direction:column;gap:12px;justify-content:flex-start;z-index:1}
+    .sutun-baslik{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--yazi-soluk);text-align:center;margin-bottom:4px}
+    .cip-e{min-height:58px;padding:8px 14px;border-radius:16px;font-family:var(--yazi-baslik);font-weight:700;font-size:24px;cursor:pointer;
+      background:#FFFFFF;transition:transform .12s,box-shadow .12s,background .12s;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.15}
+    .cip-e.metin{font-size:18px}
+    .cip-e.girdi{border:3px solid #22B3A6;color:#16857A}
+    .cip-e.cikti{border:3px solid var(--vurgu);color:var(--vurgu)}
+    .cip-e:hover{transform:scale(1.04)}
+    .cip-e.secili{background:#22B3A6;color:#FFFFFF;box-shadow:0 0 0 6px rgba(34,179,166,.25)}
+    .cip-e.bagli.girdi{background:#E6F8F5}
+    .cip-e.bagli.cikti{background:#F0ECFF}
+    .cip-e.yanlis{background:#FFE1EC!important;border-color:#F06A9B!important;color:#C2417F!important}
+    .cip-e.cift{background:#F06A9B!important;border-color:#C2417F!important;color:#FFFFFF!important}
+    .cip-e.hazir{cursor:default}
+    .cip-e:disabled{cursor:default}
+    .ok-cizgi{fill:none;stroke:var(--vurgu);stroke-width:4;stroke-linecap:round}
+    .ok-cizgi.ipucu{stroke:#A9B0C8;stroke-dasharray:8 7}
+    .ok-cizgi.hazir-ok{stroke:#4F8CFF}
+    .ok-cizgi.kirmizi{stroke:#E0457E;stroke-width:5}
+    .karar-dugmeleri{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+    .karar-dugmeleri .dugme{min-width:200px}
+    .nasil{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+    @media (max-width:700px){.esles-alani{grid-template-columns:1fr 60px 1fr}.cip-e{font-size:18px}}
+  </style>
+</head>
+<body>
+  <header class="ust-bar">
+    <a class="logo" href="../index.html">Makine <span>Şehri</span></a>
+    <div class="rozetler">
+      <span class="cip odul" id="xp">0</span>
+      <span class="cip" id="seri">Seri: 0 gün</span>
+      <span class="cip" id="rozet">Rozet: 0 / 4</span>
+    </div>
+  </header>
+
+  <main class="kapsayici">
+    <div class="oyun-ust">
+      <div>
+        <h1>Eşini Bul</h1>
+        <p class="soluk">Her girdiyi eşine bağla. Bire bir makinede her çıktıya tek bir ok gelir.</p>
+      </div>
+      <div class="seviyeler" id="seviyeler"></div>
+    </div>
+
+    <!-- İlk girişte bir kez gösterilir -->
+    <div class="kart" id="nasil-kart" hidden style="display:flex;flex-direction:column;gap:16px;margin-bottom:20px">
+      <h2>Nasıl oynanır?</h2>
+      <div class="nasil">
+        <div class="rs turkuaz"><b>Bağla turları</b><span>Soldaki girdiye tıkla, sonra makinenin vereceği çıktıya tıkla. Aralarına ok çizilir. Bazı çıktılar tuzak: Hiçbir girdi onlara gitmez.</span></div>
+        <div class="rs mor"><b>Bire bir kuralı</b><span>Okul numarası gibi: Farklı girdiler farklı çıktı verir. Bir çıktıya iki ok gelemez.</span></div>
+        <div class="rs pembe"><b>Karar turları</b><span>Hazır bir eşleme gösterilir. Bire bir mi, değil mi? Değilse iki ok gelen çıktıyı bul.</span></div>
+      </div>
+      <button class="dugme" id="nasil-basla" style="align-self:flex-end">Başla</button>
+    </div>
+
+    <div class="kart" id="oyun-alani" style="display:flex;flex-direction:column;gap:20px">
+      <div class="bar" style="flex-wrap:wrap">
+        <div class="turlar-noktalari" id="turlar"></div>
+        <div style="display:flex;gap:14px;align-items:center;font-weight:700"><span id="hata-yazi">Hata: 0</span><span class="yildizlar" id="anlik-yildiz"></span></div>
+      </div>
+      <div class="gorev-serit">
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <span class="tur-tipi" id="tur-tipi"></span>
+          <span class="gorev" id="gorev"></span>
+        </div>
+        <span class="kural-rozet" id="kural"></span>
+      </div>
+      <div class="esles-alani" id="alan">
+        <svg id="oklar" aria-hidden="true"></svg>
+        <div class="sutun" id="sol"></div>
+        <div></div>
+        <div class="sutun" id="sag"></div>
+      </div>
+      <div class="karar-dugmeleri" id="karar" hidden>
+        <button class="dugme" id="karar-evet">Bire bir</button>
+        <button class="dugme ikincil" id="karar-hayir">Bire bir değil</button>
+      </div>
+      <p class="geri-bildirim" id="geri" role="status" style="margin:0;text-align:center"></p>
+      <div class="satir" style="justify-content:center">
+        <button class="dugme" id="sonraki" hidden>Sonraki tur</button>
+      </div>
+    </div>
+
+    <div class="kart sonuc" id="sonuc" hidden style="display:flex;flex-direction:column;gap:16px">
+      <div class="buyuk-yildiz" id="sonuc-yildiz"></div>
+      <h2 id="sonuc-baslik"></h2>
+      <p class="yonerge" id="sonuc-yazi"></p>
+      <div class="satir" style="justify-content:center">
+        <button class="dugme ikincil" id="bastan">Seviyeyi baştan oyna</button>
+        <button class="dugme" id="sonraki-seviye">Sonraki seviye</button>
+      </div>
+    </div>
+  </main>
+
+  <script src="../lib/gsap.min.js"></script>
+  <script src="../js/veri.js"></script>
+  <script src="../js/ilerleme.js"></script>
+  <script>
+    const OYUN = "eslestirme";
+    // turlar: her turun tipi. B = bağla, K = karar
+    const SEVIYELER = [
+      { anahtar: "kolay", ad: "Kolay", aciklama: "Kural açık, 4 girdi",       turlar: ["B", "B", "K"],           girdi: 4, tuzak: 0, gizli: false },
+      { anahtar: "orta",  ad: "Orta",  aciklama: "Eksi sayılar, tuzaklar",     turlar: ["B", "K", "B", "K"],      girdi: 5, tuzak: 2, gizli: false }
+    ];
+
+    function rastgele(min, max) { return min + Math.floor(Math.random() * (max - min + 1)); }
+    function sec(d) { return d[Math.floor(Math.random() * d.length)]; }
+    function karistir(d) { for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; } return d; }
+    function sayi(n) { return n < 0 ? "−" + (-n) : String(n); }
+    // f(x) = ax + b yazısı (a = 1 ise "x", b = 0 ise yazılmaz)
+    function kuralYaz(a, b) {
+      const ax = a === 1 ? "x" : a + "x";
+      return "f(x) = " + ax + (b > 0 ? " + " + b : (b < 0 ? " − " + (-b) : ""));
+    }
+
+    /* ---------- TUR ÜRETİCİLER ---------- */
+    // BAĞLA turu: kural, girdiler, çıktılar (doğrular + tuzaklar). Zor'da kural gizli, 2 ipucu oku hazır.
+    function baglaUret(sv, sira) {
+      const kurallar = sv.anahtar === "kolay"
+        ? [[1, 0], [1, 2], [1, 3], [2, 0], [2, 1], [1, 5]]
+        : (sv.anahtar === "orta" ? [[2, 1], [2, -1], [3, 1], [1, -2], [3, -2], [2, 3]] : [[2, 3], [3, -1], [2, -3], [3, 2], [4, -1], [3, -4]]);
+      const k = sec(kurallar), a = k[0], b = k[1];
+      const xMin = sv.anahtar === "kolay" ? 0 : -3, xMax = sv.anahtar === "kolay" ? 6 : 5;
+      const X = [];
+      while (X.length < sv.girdi) { const x = rastgele(xMin, xMax); if (X.indexOf(x) === -1) X.push(x); }
+      X.sort(function (p, q) { return p - q; });
+      const Y = X.map(function (x) { return a * x + b; });
+      // Tuzaklar: Doğru çıktılara yakın ama farklı sayılar (+1, −1, sabit terimi unutmak…)
+      const tuzak = [];
+      const adaylar = karistir(X.map(function (x) { return [a * x + b + 1, a * x + b - 1, a * x, x + b]; }).flat());
+      adaylar.forEach(function (t) { if (tuzak.length < sv.tuzak && Y.indexOf(t) === -1 && tuzak.indexOf(t) === -1) tuzak.push(t); });
+      const ipucu = sv.gizli ? [0, 1] : [];   // Zor: ilk iki girdinin oku hazır
+      return { tip: "B", a: a, b: b, X: X, Y: Y, cikti: karistir(Y.concat(tuzak)), ipucu: ipucu };
+    }
+
+    // KARAR turu: hazır eşleme. bireBir true/false. Kolayda günlük hayat, orta/zorda sayılar.
+    const GUNLUK = [
+      { baslik: "Öğrenci → okul numarası", sol: ["Ali", "Ece", "Can", "Zeynep"], sag: ["112", "245", "318", "407"], bireBir: true },
+      { baslik: "Öğrenci → doğum ayı", sol: ["Ali", "Ece", "Can", "Zeynep"], sag: ["Mart", "Ekim", "Haziran"], bireBir: false },
+      { baslik: "Ülke → başkent", sol: ["Türkiye", "Fransa", "Japonya", "Mısır"], sag: ["Ankara", "Paris", "Tokyo", "Kahire"], bireBir: true },
+      { baslik: "Arkadaş → tuttuğu takım", sol: ["Elif", "Mert", "Deniz", "Selin"], sag: ["Mavi", "Sarı", "Kırmızı"], bireBir: false },
+      { baslik: "Araba → plaka", sol: ["Beyaz araba", "Kırmızı araba", "Siyah araba", "Mavi araba"], sag: ["45 AB 12", "35 KC 08", "06 TR 77", "16 MS 30"], bireBir: true }
+    ];
+    function kararUret(sv) {
+      let sol, sag, oklar, baslik, metin = false;
+      if (sv.anahtar === "kolay") {
+        // Günlük hayat: bire bir olanlarda her girdinin kendi çıktısı var; olmayanlarda 4 ok 3 çıktıya gider
+        const g = sec(GUNLUK);
+        baslik = g.baslik; sol = g.sol.slice(); sag = g.sag.slice(); metin = true;
+        oklar = g.bireBir ? sol.map(function (_, i) { return i; }) : karistir([0, 1, 2, rastgele(0, 2)]);
+      } else {
+        // Sayı tablosu: Bire bir değilse bir girdi başka bir girdinin çıktısına gider, bir çıktı boşta kalır
+        const n = sv.anahtar === "orta" ? 4 : 6;
+        const X = []; while (X.length < n) { const x = rastgele(-4, 6); if (X.indexOf(x) === -1) X.push(x); }
+        X.sort(function (p, q) { return p - q; });
+        const Yc = []; while (Yc.length < n) { const y = rastgele(-5, 12); if (Yc.indexOf(y) === -1) Yc.push(y); }
+        oklar = X.map(function (_, i) { return i; });
+        if (Math.random() < 0.55) {
+          const i = rastgele(0, n - 1); let j = rastgele(0, n - 1); while (j === i) j = rastgele(0, n - 1);
+          oklar[i] = oklar[j];
+        }
+        sol = X.map(sayi); sag = Yc.map(sayi);
+        baslik = "Bu sayı makinesi bire bir mi?";
+      }
+      // Çıktıların sırasını karıştır (oklar düz gitmesin), okları yeni sıraya göre güncelle
+      const sira = karistir(sag.map(function (_, i) { return i; }));
+      const yeniOk = oklar.map(function (o) { return sira.indexOf(o); });
+      return { tip: "K", baslik: baslik, sol: sol, sag: sira.map(function (i) { return sag[i]; }), oklar: yeniOk,
+               bireBir: new Set(yeniOk).size === yeniOk.length, metin: metin };
+    }
+
+    /* ---------- OYUN DURUMU ---------- */
+    let svNo = 0, turNo = 0, turYildiz = [], tur = null, hata = 0, turBitti = false;
+    let secili = null, baglar = {}, kararAsama = 0;   // baglar[girdiNo] = çıktıNo
+    function sv() { return SEVIYELER[svNo]; }
+    function seviyeAcik(i) { return i === 0 || Ilerleme.oyunEnIyi(OYUN, SEVIYELER[i - 1].anahtar) > 0; }
+    function yildizYazisi(n) { return "★".repeat(n) + '<span class="bos">' + "★".repeat(3 - n) + "</span>"; }
+    function hataYildiz(h) { return h === 0 ? 3 : (h <= 2 ? 2 : 1); }
+    function geri(metin, dogru) { const g = document.getElementById("geri"); g.className = "geri-bildirim " + (dogru ? "dogru" : (dogru === false ? "yanlis" : "")); g.innerHTML = metin; }
+
+    function seviyeleriCiz() {
+      const kap = document.getElementById("seviyeler");
+      kap.innerHTML = "";
+      SEVIYELER.forEach(function (s, i) {
+        const acik = seviyeAcik(i);
+        const b = document.createElement("button");
+        b.className = "seviye" + (i === svNo ? " secili" : "");
+        b.disabled = !acik;
+        b.innerHTML = s.ad + " <small>" + (acik ? s.aciklama + " · " + s.turlar.length + " tur" : SEVIYELER[i - 1].ad + " bitince açılır") + "</small>" +
+          '<span class="yildizlar">' + yildizYazisi(Ilerleme.oyunEnIyi(OYUN, s.anahtar)) + "</span>";
+        b.addEventListener("click", function () { seviyeBaslat(i); });
+        kap.appendChild(b);
+      });
+    }
+    function turlariCiz() {
+      let h = "<span>Tur:</span>";
+      for (let i = 0; i < sv().turlar.length; i++) h += '<span class="' + (i === turNo ? "simdi" : "") + (turYildiz[i] !== undefined ? " yapildi" : "") + '">' + (i + 1) + "</span>";
+      document.getElementById("turlar").innerHTML = h;
+    }
+    function hataCiz() {
+      document.getElementById("hata-yazi").textContent = "Hata: " + hata;
+      document.getElementById("anlik-yildiz").innerHTML = yildizYazisi(hataYildiz(hata));
+    }
+    function hataEkle() { hata++; hataCiz(); }
+
+    function seviyeBaslat(i) { svNo = i; turNo = 0; turYildiz = []; turBaslat(); }
+    function turBaslat() {
+      const s = sv();
+      tur = s.turlar[turNo] === "B" ? baglaUret(s, turNo) : kararUret(s);
+      hata = 0; turBitti = false; secili = null; baglar = {}; kararAsama = 0;
+      document.getElementById("oyun-alani").hidden = false;
+      document.getElementById("sonuc").hidden = true;
+      document.getElementById("sonraki").hidden = true;
+      if (tur.tip === "B") tur.ipucu.forEach(function (i) { baglar[i] = tur.cikti.indexOf(tur.Y[i]); });
+      seritYaz(); alanKur(); seviyeleriCiz(); turlariCiz(); hataCiz();
+      if (tur.tip === "B") geri(tur.ipucu.length ? "Gri kesik oklar hazır ipucu. Onlardan kuralı çöz, sonra kalan girdileri bağla." : "Soldan bir girdiye tıkla, sonra sağdan çıktısına tıkla.", null);
+      else geri("Okları incele. Bir çıktıya iki ok geliyor mu?", null);
+    }
+    function seritYaz() {
+      const k = document.getElementById("kural");
+      if (tur.tip === "B") {
+        document.getElementById("tur-tipi").textContent = "Bağla turu";
+        document.getElementById("gorev").textContent = tur.ipucu.length ? "Kuralı gizli makinenin bütün girdilerini bağla" : "Her girdiyi makinenin çıktısına bağla";
+        k.hidden = false;
+        k.className = "kural-rozet" + (tur.ipucu.length ? " gizli" : "");
+        k.textContent = tur.ipucu.length ? "f(x) = ?" : kuralYaz(tur.a, tur.b);
+      } else {
+        document.getElementById("tur-tipi").textContent = "Karar turu";
+        document.getElementById("gorev").textContent = tur.baslik + (tur.metin ? ": bire bir mi?" : "");
+        k.hidden = true;
+      }
+      document.getElementById("karar").hidden = tur.tip !== "K";
+      document.getElementById("karar-evet").disabled = false;
+      document.getElementById("karar-hayir").disabled = false;
+    }
+
+    /* ---------- ALAN ve OKLAR ---------- */
+    function alanKur() {
+      const sol = document.getElementById("sol"), sag = document.getElementById("sag");
+      const solListe = tur.tip === "B" ? tur.X.map(sayi) : tur.sol;
+      const sagListe = tur.tip === "B" ? tur.cikti.map(sayi) : tur.sag;
+      sol.innerHTML = '<div class="sutun-baslik">Girdi</div>';
+      sag.innerHTML = '<div class="sutun-baslik">Çıktı</div>';
+      solListe.forEach(function (m, i) {
+        const b = document.createElement("button");
+        b.className = "cip-e girdi" + (tur.metin ? " metin" : "") + (tur.tip === "K" ? " hazir" : "");
+        b.textContent = m; b.dataset.i = i;
+        if (tur.tip === "B") b.addEventListener("click", function () { girdiTikla(i); });
+        sol.appendChild(b);
+      });
+      sagListe.forEach(function (m, j) {
+        const b = document.createElement("button");
+        b.className = "cip-e cikti" + (tur.metin ? " metin" : "");
+        b.textContent = m; b.dataset.j = j;
+        b.addEventListener("click", function () { ciktiTikla(j); });
+        sag.appendChild(b);
+      });
+      durumCiz();
+      if (typeof gsap !== "undefined") gsap.from(".cip-e", { opacity: 0, y: 10, duration: 0.35, stagger: 0.04 });
+    }
+    function girdiCip(i) { return document.querySelector('#sol .cip-e[data-i="' + i + '"]'); }
+    function ciktiCip(j) { return document.querySelector('#sag .cip-e[data-j="' + j + '"]'); }
+
+    function durumCiz() {
+      document.querySelectorAll(".cip-e").forEach(function (c) { c.classList.remove("secili", "bagli"); });
+      if (tur.tip === "B") {
+        Object.keys(baglar).forEach(function (i) { girdiCip(i).classList.add("bagli"); ciktiCip(baglar[i]).classList.add("bagli"); });
+        if (secili !== null) girdiCip(secili).classList.add("secili");
+      }
+      okCiz();
+    }
+    function okCiz() {
+      const svg = document.getElementById("oklar"), alan = document.getElementById("alan").getBoundingClientRect();
+      const ciftler = [];
+      if (tur.tip === "B") Object.keys(baglar).forEach(function (i) { ciftler.push([+i, baglar[i], tur.ipucu.indexOf(+i) > -1 ? "ipucu" : ""]); });
+      else {
+        const say = {}; tur.oklar.forEach(function (o) { say[o] = (say[o] || 0) + 1; });
+        tur.oklar.forEach(function (o, i) { ciftler.push([i, o, "hazir-ok" + (kararAsama === 2 && say[o] > 1 ? " kirmizi" : "")]); });
+      }
+      let h = '<defs><marker id="uc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7C5CFA"/></marker>' +
+        '<marker id="uc-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4F8CFF"/></marker>' +
+        '<marker id="uc-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#A9B0C8"/></marker>' +
+        '<marker id="uc-k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#E0457E"/></marker></defs>';
+      ciftler.forEach(function (c) {
+        const a = girdiCip(c[0]).getBoundingClientRect(), b = ciktiCip(c[1]).getBoundingClientRect();
+        const x1 = a.right - alan.left + 4, y1 = a.top + a.height / 2 - alan.top;
+        const x2 = b.left - alan.left - 6, y2 = b.top + b.height / 2 - alan.top;
+        const orta = (x1 + x2) / 2;
+        const uc = c[2].indexOf("kirmizi") > -1 ? "uc-k" : (c[2] === "ipucu" ? "uc-g" : (c[2].indexOf("hazir") > -1 ? "uc-m" : "uc"));
+        h += '<path class="ok-cizgi ' + c[2] + '" d="M' + x1 + " " + y1 + " C " + orta + " " + y1 + ", " + orta + " " + y2 + ", " + x2 + " " + y2 + '" marker-end="url(#' + uc + ')"/>';
+      });
+      svg.innerHTML = h;
+    }
+    window.addEventListener("resize", function () { if (tur) okCiz(); });
+
+    /* ---------- BAĞLA TURU ---------- */
+    function girdiTikla(i) {
+      if (turBitti || tur.tip !== "B") return;
+      if (tur.ipucu.indexOf(i) > -1) { geri("Bu ok ipucu olarak hazır verildi.", null); return; }
+      if (baglar[i] !== undefined) { delete baglar[i]; secili = i; durumCiz(); geri("Ok kaldırıldı. Şimdi bu girdinin çıktısına tıkla.", null); return; }
+      secili = secili === i ? null : i;
+      durumCiz();
+      if (secili !== null) geri(sayi(tur.X[i]) + " seçildi. Makine bunu hangi sayıya çevirir?", null);
+    }
+    function ciktiTikla(j) {
+      if (turBitti) return;
+      if (tur.tip === "K") { kararCiktiTikla(j); return; }
+      if (secili === null) { geri("Önce soldan bir girdi seç.", null); return; }
+      const i = secili, x = tur.X[i], y = tur.cikti[j];
+      // Bu çıktıya zaten ok geliyor mu? (bire bir kuralı)
+      const sahip = Object.keys(baglar).find(function (k) { return baglar[k] === j; });
+      if (sahip !== undefined) {
+        hataEkle();
+        yanlisSalla(j);
+        geri("<b>Bire bir değil!</b> " + sayi(y) + " çıktısına zaten " + sayi(tur.X[sahip]) + " bağlı. Bir çıktıya iki ok gelemez.", false);
+        return;
+      }
+      if (y !== tur.Y[i]) {
+        hataEkle();
+        yanlisSalla(j);
+        if (tur.ipucu.length) geri("f(" + sayi(x) + ") = " + sayi(y) + " olamaz. Gri oklara bak: x 1 artınca f(x) kaç artıyor? x = 0 olunca ne çıkar?", false);
+        else geri(kuralYaz(tur.a, tur.b) + " ile f(" + sayi(x) + ") = " + izYaz(x) + ". " + sayi(y) + " değil.", false);
+        return;
+      }
+      baglar[i] = j; secili = null;
+      durumCiz();
+      if (typeof gsap !== "undefined") gsap.fromTo([girdiCip(i), ciktiCip(j)], { scale: 1.15 }, { scale: 1, duration: 0.35, ease: "back.out(3)" });
+      geri("Doğru! f(" + sayi(x) + ") = " + sayi(y), true);
+      if (Object.keys(baglar).length === tur.X.length) {
+        const tuzakSay = tur.cikti.length - tur.Y.length;
+        turuBitir(tur.ipucu.length ? "Gizli kural " + kuralYaz(tur.a, tur.b) + " idi. " : (tuzakSay ? "Boşta kalan " + tuzakSay + " çıktı tuzaktı. " : ""));
+      }
+    }
+    // Hesap izi: 2·3 + 1 = 7
+    function izYaz(x) {
+      const carpim = tur.a === 1 ? sayi(x) : tur.a + "·" + (x < 0 ? "(" + sayi(x) + ")" : x);
+      return carpim + (tur.b > 0 ? " + " + tur.b : (tur.b < 0 ? " − " + (-tur.b) : "")) + " = " + sayi(tur.a * x + tur.b);
+    }
+    function yanlisSalla(j) {
+      const c = ciktiCip(j);
+      c.classList.add("yanlis");
+      if (typeof gsap !== "undefined") gsap.fromTo(c, { x: -8 }, { x: 0, duration: 0.5, ease: "elastic.out(1, 0.3)" });
+      setTimeout(function () { c.classList.remove("yanlis"); }, 900);
+    }
+
+    /* ---------- KARAR TURU ----------
+       Aşama 0: Bire bir mi değil mi? Değilse aşama 1: iki ok gelen çıktıya tıkla. Aşama 2: bitti. */
+    function cifteGelen() {
+      const say = {}; tur.oklar.forEach(function (o) { say[o] = (say[o] || 0) + 1; });
+      return Object.keys(say).filter(function (k) { return say[k] > 1; }).map(Number);
+    }
+    document.getElementById("karar-evet").addEventListener("click", function () { karar(true); });
+    document.getElementById("karar-hayir").addEventListener("click", function () { karar(false); });
+    function karar(evet) {
+      if (turBitti || tur.tip !== "K" || kararAsama !== 0) return;
+      if (evet === tur.bireBir) {
+        document.getElementById("karar-evet").disabled = true;
+        document.getElementById("karar-hayir").disabled = true;
+        if (evet) { kararAsama = 2; okCiz(); turuBitir("Her çıktıya en fazla bir ok geliyor: farklı girdiler, farklı çıktılar. "); }
+        else { kararAsama = 1; geri("Doğru, bire bir değil! Şimdi iki ok gelen çıktıya tıkla.", true); }
+      } else {
+        hataEkle();
+        geri(evet ? "Dikkatli bak: Çıktılardan birine iki ok geliyor. Okları tek tek takip et." : "Her çıktıyı kontrol et: Hiçbirine iki ok gelmiyor mu?", false);
+      }
+    }
+    function kararCiktiTikla(j) {
+      if (kararAsama !== 1) { if (kararAsama === 0) geri("Önce aşağıdaki düğmelerden birini seç: Bire bir mi, değil mi?", null); return; }
+      const cift = cifteGelen();
+      if (cift.indexOf(j) > -1) {
+        kararAsama = 2;
+        ciktiCip(j).classList.add("cift");
+        okCiz();
+        const girenler = tur.oklar.map(function (o, i) { return o === j ? tur.sol[i] : null; }).filter(function (x) { return x !== null; });
+        turuBitir(girenler.join(" ve ") + " aynı çıktıya (" + tur.sag[j] + ") gidiyor: farklı girdiler, aynı çıktı. Bu yüzden bire bir değil. ");
+      } else {
+        hataEkle(); yanlisSalla(j);
+        geri("Bu çıktıya " + (tur.oklar.indexOf(j) > -1 ? "tek bir ok" : "hiç ok") + " geliyor. İki ok gelen çıktıyı ara.", false);
+      }
+    }
+
+    /* ---------- TUR / SEVİYE SONU ---------- */
+    function turuBitir(aciklama) {
+      turBitti = true;
+      const y = hataYildiz(hata);
+      turYildiz[turNo] = y;
+      Ilerleme.xpEkle(y * 5);
+      turlariCiz();
+      geri(aciklama + '<span class="yildizlar">' + yildizYazisi(y) + "</span> +" + (y * 5) + " " + ODUL.ad, true);
+      const btn = document.getElementById("sonraki");
+      btn.hidden = false;
+      btn.textContent = turNo + 1 < sv().turlar.length ? "Sonraki tur" : "Seviyeyi bitir";
+    }
+    document.getElementById("sonraki").addEventListener("click", function () {
+      const s = sv();
+      if (turNo + 1 < s.turlar.length) { turNo++; turBaslat(); return; }
+      let toplam = 0;
+      for (let i = 0; i < s.turlar.length; i++) toplam += turYildiz[i] || 0;
+      const ort = Math.max(1, Math.round(toplam / s.turlar.length));
+      Ilerleme.oyunSonucu(OYUN, s.anahtar, ort, 20);
+      seviyeleriCiz();
+      const sonraki = svNo + 1 < SEVIYELER.length ? SEVIYELER[svNo + 1] : null;
+      document.getElementById("oyun-alani").hidden = true;
+      document.getElementById("sonuc").hidden = false;
+      document.getElementById("sonuc-yildiz").innerHTML = yildizYazisi(ort);
+      document.getElementById("sonuc-baslik").textContent = s.ad + " seviyesi bitti!";
+      document.getElementById("sonuc-yazi").textContent = s.turlar.length + " turda " + toplam + " yıldız topladın, +20 " + ODUL.ad + " bonus." +
+        (sonraki ? " " + sonraki.ad + " seviyesi açıldı." : " Bire birliği kaptın! Sırada ayna makinesinin kendisi var.");
+      const ss = document.getElementById("sonraki-seviye");
+      // Sonraki seviye varsa ona geç düğmesi; yoksa sıradaki oyun/durak büyük düğme olur
+      ss.hidden = !sonraki;
+      if (sonraki) { ss.textContent = sonraki.ad + " seviyesine geç"; ss.onclick = function () { seviyeBaslat(svNo + 1); }; }
+      siradakiYolGoster(ss.parentNode, OYUN, !sonraki);
+      if (typeof gsap !== "undefined") gsap.from("#sonuc-yildiz", { scale: 0.3, duration: 0.6, ease: "back.out(2)" });
+    });
+    document.getElementById("bastan").addEventListener("click", function () { seviyeBaslat(svNo); });
+
+    if (!Ilerleme.oyunAcikMi(OYUN)) {
+      document.querySelector("main").innerHTML =
+        '<div class="kart sonuc" style="display:flex;flex-direction:column;gap:16px"><h2>Bu oyun kilitli</h2>' +
+        '<p class="yonerge">Eşini Bul, Durak 2 bitince açılır.</p>' +
+        '<a class="dugme" href="../bolumler/bolum-2.html" style="text-decoration:none;display:inline-flex;align-items:center">Durak 2’ye git</a></div>';
+    } else {
+      const ilkKez = Ilerleme.oyunEnIyi(OYUN, "kolay") === 0;
+      const bas = SEVIYELER.findIndex(function (s, i) { return seviyeAcik(i) && Ilerleme.oyunEnIyi(OYUN, s.anahtar) === 0; });
+      seviyeBaslat(bas === -1 ? 0 : bas);
+      if (ilkKez) { document.getElementById("nasil-kart").hidden = false; document.getElementById("oyun-alani").hidden = true; }
+      document.getElementById("nasil-basla").addEventListener("click", function () {
+        document.getElementById("nasil-kart").hidden = true;
+        document.getElementById("oyun-alani").hidden = false;
+        okCiz();
+      });
+    }
+  </script>
+</body>
+</html>

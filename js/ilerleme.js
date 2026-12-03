@@ -9,6 +9,11 @@
    Bu dosyadan önce veri.js eklenmiş olmalı (ROZETLER oradan okunur).
    ========================================================= */
 
+// Durak sayfası hazır mı? (veri.js'te hazir: false ise "Yakında")
+function durakHazir(no) { const d = DURAKLAR[no]; return !!(d && d.hazir); }
+// Oyunun ait olduğu durak
+function oyununDuragi(anahtar) { return DURAKLAR.find(function (d) { return d.oyunlar.indexOf(anahtar) > -1; }); }
+
 const Ilerleme = (function () {
   const ANAHTAR = "ms_ilerleme";
 
@@ -98,6 +103,7 @@ const Ilerleme = (function () {
 
     // Durak bitince: 50 XP verir, durağı bitenlere ekler (sıradaki durak ve oyun böylece açılır)
     durakBitir: function (no) {
+      if (!durakHazir(no)) return;   // "Yakında" olan durak bitirilemez
       const k = oku();
       if (k.bitenler.indexOf(no) === -1) {
         k.bitenler.push(no);
@@ -109,15 +115,35 @@ const Ilerleme = (function () {
       haberVer(yeni);
     },
 
-    durakBittiMi: function (no) { return oku().bitenler.indexOf(no) !== -1; },
+    durakBittiMi: function (no) { return durakHazir(no) && oku().bitenler.indexOf(no) !== -1; },
+    durakHazirMi: function (no) { return durakHazir(no); },
+    // Gerçekten bitmiş (sayfası hazır) durak sayısı: ilerleme çubuğu bunu gösterir
+    bitenSayisi: function () { return oku().bitenler.filter(durakHazir).length; },
 
     // Durak 0 hep açık. Diğerleri, bir önceki durak bitmişse açık.
-    durakAcikMi: function (no) { return no === 0 || oku().bitenler.indexOf(no - 1) !== -1; },
+    durakAcikMi: function (no) { return no === 0 || this.durakBittiMi(no - 1); },
 
-    // Oyun, ait olduğu durak bitince açılır
+    // Oyun, ait olduğu durak hazırsa açıktır (durağı bitirmek gerekmez)
     oyunAcikMi: function (oyunAnahtari) {
-      const durak = DURAKLAR.find(function (d) { return d.oyun === oyunAnahtari; });
-      return durak ? this.durakBittiMi(durak.no) : false;
+      // Oyunlar duraklara bağlı değil: Durağın sayfası hazırsa oyunu herkes oynayabilir
+      const durak = oyununDuragi(oyunAnahtari);
+      return durak ? durakHazir(durak.no) : false;
+    },
+
+    // Bir oyun bitince nereye gidilir? Aynı duraktaki sıradaki oyun; yoksa sıradaki (hazır) durak; yoksa harita.
+    // Dönen: { ad, sayfa (bulunduğun klasöre göre "../" ile), tur: "oyun" | "durak" | "harita" }
+    sonrakiAdim: function (oyunAnahtari) {
+      const durak = oyununDuragi(oyunAnahtari);
+      if (durak) {
+        const i = durak.oyunlar.indexOf(oyunAnahtari);
+        if (i + 1 < durak.oyunlar.length) {
+          const o = OYUNLAR[durak.oyunlar[i + 1]];
+          return { ad: o.ad + " (" + o.konu + ")", sayfa: "../" + o.sayfa, tur: "oyun" };
+        }
+        const d = DURAKLAR[durak.no + 1];
+        if (d && d.hazir) return { ad: "Durak " + d.no + ": " + d.ad, sayfa: "../" + d.sayfa, tur: "durak" };
+      }
+      return { ad: "Haritaya dön", sayfa: "../index.html", tur: "harita" };
     },
 
     // Oyun bitince çağrılır: o seviyedeki en iyi yıldız sayısını saklar, dişli ekler
@@ -200,6 +226,25 @@ document.addEventListener("DOMContentLoaded", function () {
   sol.appendChild(bar.querySelector(".logo"));
 });
 
+
+/* ---------------------------------------------------------
+   OYUN ZİNCİRİ: Seviye sonu kartına "Sıradaki: …" düğmesi koyar.
+   Aynı durağın oyunları peş peşe oynansın diye (Eşini Bul → Ayna Avcısı → Artan 2048 → Durak 3).
+   siradakiYolGoster(kap, "eslestirme", ana): kap = düğme satırı. ana true ise büyük (birincil) düğme olur.
+   siradakiYolGizle(kap): tur sonlarında gizlemek için.
+   --------------------------------------------------------- */
+function siradakiYolGoster(kap, oyunAnahtari, ana) {
+  const s = Ilerleme.sonrakiAdim(oyunAnahtari);
+  let a = kap.querySelector(".siradaki-yol");
+  if (!a) { a = document.createElement("a"); kap.appendChild(a); }
+  a.className = "dugme siradaki-yol" + (ana ? "" : " ikincil");
+  a.style.cssText = "text-decoration:none;display:inline-flex;align-items:center";
+  a.href = s.sayfa;
+  a.textContent = s.tur === "harita" ? "Haritaya dön" : "Sıradaki: " + s.ad + " →";
+  a.hidden = false;
+  return s;
+}
+function siradakiYolGizle(kap) { const a = kap.querySelector(".siradaki-yol"); if (a) a.hidden = true; }
 
 /* ---------------------------------------------------------
    SERGİ MODU: Adresin sonuna ?sergi=1 eklenirse çalışır.

@@ -359,6 +359,7 @@
     if (typeof gsap !== "undefined") {
       hikaye = hikayeyiKur();
       hikaye.play();
+      Bolum.hikayeKontrol(hikaye);
     } else {
       // GSAP yüklenemezse son sahneyi göster ve devam etmeye izin ver
       document.getElementById("hk-gizli").setAttribute("opacity", 1);

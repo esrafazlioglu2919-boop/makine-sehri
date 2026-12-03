@@ -1,35 +1,785 @@
 <!DOCTYPE html>
-<!-- GEÇİCİ SAYFA: "Durak 1 · Makinenin günlüğü" henüz yapılmadı. Yapılınca bu dosyanın tamamı değişecek. -->
+<!-- DURAK 1 · MAKİNENİN GÜNLÜĞÜ
+     Kazanım: MAT.9.2.1 hazırlık ve a, b (doğrusal fonksiyonun grafik ve cebirsel temsili arasındaki ilişki)
+              dik koordinat sistemi (x ekseni, y ekseni, orijin), sıralı ikili, grafik, doğrusal fonksiyon,
+              katsayı ↔ diklik, sabit terim ↔ y eksenini kestiği nokta, iki doğrunun kesişimi (MAT.9.2.3 hazırlık)
+     Akış: Hikâye · 1 Kendi noktanı koy · 2 Konum görevleri · 3 Makine çizim yapıyor · 4 Kelime kilidi
+           5 Bu nokta makineye ait mi? · 6 Kanıt · 7 İki doğru kesişirse · 8 Sorular -->
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Durak 1 · Makinenin günlüğü · Makine Şehri</title>
   <link rel="stylesheet" href="../css/tema.css">
+  <link rel="stylesheet" href="../css/bolum.css">
 </head>
 <body>
   <header class="ust-bar">
     <a class="logo" href="../index.html">Makine <span>Şehri</span></a>
-    <div class="rozetler"><span class="cip odul" id="xp">0</span><span class="cip" id="seri">Seri: 0 gün</span><span class="cip" id="rozet">Rozet: 0 / 4</span></div>
-  </header>
-  <main class="kapsayici">
-    <div class="kart" style="display:flex;flex-direction:column;gap:16px;max-width:640px">
-      <span class="cip" style="align-self:flex-start">Yapım aşamasında</span>
-      <h1>Durak 1 · Makinenin günlüğü</h1>
-      <p class="soluk">Bu sayfa henüz yapılmadı.</p>
-      <div style="display:flex;gap:12px;flex-wrap:wrap">
-        <a class="dugme ikincil" href="../index.html" style="text-decoration:none;display:inline-flex;align-items:center">Haritaya dön</a>
-        <button class="dugme" id="test-bitir">Test: bu durağı bitir</button>
-      </div>
+    <div class="rozetler">
+      <span class="cip odul" id="xp">0</span>
+      <span class="cip" id="seri">Seri: 0 gün</span>
+      <span class="cip" id="rozet">Rozet: 0 / 4</span>
     </div>
+  </header>
+
+  <main class="kapsayici">
+    <div class="bolum-ust">
+      <div>
+        <p class="soluk" id="adim-yazi"></p>
+        <h1>Durak 1 · Makinenin günlüğü</h1>
+      </div>
+      <div class="adim-noktalari" id="adim-noktalari"></div>
+    </div>
+
+    <!-- ============ GİRİŞ: HİKÂYE (numarasız) ============ -->
+    <section class="adim ek" data-baslik="Başlamadan önce izle">
+      <div class="kart hikaye">
+        <div class="hk-sahne">
+          <!-- Sahne 1: Sinema salonu -->
+          <svg class="hikaye-sahne" id="hk-sinema" viewBox="0 0 640 380" role="img" aria-label="Sinema salonunda koltuklar, bir koltuk işaretli">
+            <rect x="120" y="20" width="400" height="34" rx="10" fill="#1B2559"/>
+            <text x="320" y="44" text-anchor="middle" class="hk-perde">PERDE</text>
+            <g id="hk-koltuklar"></g>
+            <g id="hk-bilet" opacity="0">
+              <rect x="440" y="250" width="180" height="100" rx="16" fill="#FFFFFF" stroke="#F5A524" stroke-width="3"/>
+              <text x="530" y="282" text-anchor="middle" class="hk-bilet-baslik">SİNEMA BİLETİ</text>
+              <text x="530" y="312" text-anchor="middle" class="hk-bilet-yazi">Sıra: 3</text>
+              <text x="530" y="338" text-anchor="middle" class="hk-bilet-yazi">Koltuk: 5</text>
+            </g>
+          </svg>
+          <!-- Sahne 2: Koordinat düzlemi -->
+          <div class="grafik-kutu" id="hk-grafik" style="display:none"></div>
+        </div>
+        <p class="hikaye-altyazi" id="altyazi" aria-live="polite"></p>
+        <div class="satir" style="justify-content:space-between">
+          <div class="satir">
+            <button class="dugme ikincil" id="hk-tekrar">Tekrar izle</button>
+            <button class="dugme ikincil" id="hk-atla">Atla</button>
+          </div>
+          <button class="dugme ileri" disabled>Başla</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ADIM 1: KENDİ NOKTANI KOY ============ -->
+    <section class="adim" data-baslik="Kendi noktanı koy">
+      <div class="kart">
+        <h2>Kendi noktanı koy</h2>
+        <p class="yonerge">Haritada <b>istediğin bir yere</b> tıkla. Oraya orijinden nasıl gittiğini birlikte okuyalım. Farklı yerler dene: sağ, sol, yukarı, aşağı.</p>
+        <div class="sahne">
+          <div class="grafik-kutu" id="g1"></div>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div class="yol-tarifi" id="g1-tarif">
+              <p class="soluk" style="margin:0">Henüz nokta koymadın. Haritaya bir kez tıkla.</p>
+            </div>
+            <p class="bilgi" style="margin:0">Günlük hayatta da böyle tarif ederiz: “Kapıdan çık, 3 adım sağa, 2 adım ileri yürü.” Matematikte sağa-sola gitmeyi <b class="x-yazi">x</b> ile, yukarı-aşağı gitmeyi <b class="y-yazi">y</b> ile söyleriz.</p>
+            <span class="cip" id="g1-sayac" style="align-self:flex-start">Konulan nokta: 0 / 2</span>
+          </div>
+        </div>
+        <button class="dugme ileri" disabled>Devam</button>
+      </div>
+    </section>
+
+    <!-- ============ ADIM 2: KONUM GÖREVLERİ ============ -->
+    <section class="adim" data-baslik="Konum görevleri">
+      <div class="kart">
+        <h2>Konum görevleri</h2>
+        <p class="yonerge">Şimdi tersini yapalım: Konum verilecek, sen bulacaksın. <b>İlk sayı</b> x ekseninde (sağa-sola), <b>ikinci sayı</b> y ekseninde (yukarı-aşağı) ne kadar gideceğini söyler. Eksi sayı sola ya da aşağı demektir.</p>
+        <div class="sahne">
+          <div class="grafik-kutu" id="g2"></div>
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <div class="gorev-karti">
+              <span class="cip" id="g2-sayac">Görev 1 / 4</span>
+              <p class="gorev-metni" id="g2-gorev"></p>
+            </div>
+            <p class="geri-bildirim" id="g2-geri" role="status"></p>
+            <p class="bilgi" id="g2-not" hidden><b>Sıra önemli:</b> (3, 2) ile (2, 3) farklı yerlerdir. İlk sayı hep x (yatay), ikinci sayı hep y (dikey).</p>
+          </div>
+        </div>
+        <button class="dugme ileri" disabled>Devam</button>
+      </div>
+    </section>
+
+    <!-- ============ ADIM 3: MAKİNE ÇİZİM YAPIYOR ============ -->
+    <section class="adim" data-baslik="Makine çizim yapıyor">
+      <div class="kart">
+        <h2>Makine çizim yapıyor</h2>
+        <p class="yonerge">Durak 0'daki gibi bir makine: kuralı <b class="formul" id="g3-kural">f(x) = 2x + 1</b>. Makineye bir sayı at. Çıkan <b>(girdi, çıktı)</b> çiftini bir konum gibi düşün ve <b>grafikte sen işaretle</b>: girdi kadar x ekseninde, çıktı kadar y ekseninde git.</p>
+        <div class="sahne">
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div id="makine-3"></div>
+            <div class="sayi-dugmeleri" id="g3-dugmeler"></div>
+            <div class="gorev-karti"><p class="gorev-metni" id="g3-gorev">Bir sayı seç, makineye at.</p></div>
+          </div>
+          <div class="grafik-kutu" id="g3"></div>
+        </div>
+        <p class="geri-bildirim" id="g3-geri" role="status"></p>
+        <div id="g3-soru" hidden>
+          <p class="soru-metni" style="margin-bottom:12px">2 nokta koydun. Makineye başka sayılar da atsaydın, bütün noktalar nasıl dizilirdi?</p>
+          <div class="secenekler" id="g3-secenekler"></div>
+        </div>
+        <div class="aciklama-karti" id="g3-neden" hidden>
+          <h3>Neden düz bir çizgi?</h3>
+          <p>Grafikteki merdivene bak: x her <b>1</b> arttığında y hep aynı miktar, <b id="g3-artis">2</b> artıyor. Basamakların hepsi eşit olduğu için uçları dümdüz bir çizgi üzerinde dizilir.</p>
+          <p>Bu düz çizgiye matematikte <b>doğru</b> denir. Grafiği doğru olan fonksiyonlara da <b>doğrusal fonksiyon</b>, yani “doğru gibi olan fonksiyon” denir.</p>
+          <p class="soluk" style="margin:0">Bir sonraki adımda grafiğin parçalarını tek tek tanıyacaksın.</p>
+        </div>
+        <button class="dugme ileri" disabled>Devam</button>
+      </div>
+    </section>
+
+    <!-- ============ ADIM 4: KELİME KİLİDİ ============ -->
+    <section class="adim" data-baslik="Kelime kilidi">
+      <div class="kart kilit-karti">
+        <span class="kilit-rozet">Kelime kilidi açıldı</span>
+        <h2 class="kilit-kelime">Grafik</h2>
+        <p class="yonerge">Az önce noktaları koyup bir çizgi elde ettin. Bir fonksiyonun bütün (girdi, çıktı) noktalarının çizimine <b>fonksiyonun grafiği</b> denir. Hava durumundaki sıcaklık grafiği gibi: Bir şeyin nasıl değiştiğinin resmidir.</p>
+
+        <div class="renkli-sozluk">
+          <div class="rs turkuaz"><b>Eksen</b><span><i>Kelime anlamı:</i> Üzerinde ölçüm yapılan, etrafında dönülen çizgi. Dünya da kendi ekseni etrafında döner.</span><span><i>Matematikte:</i> Yatay olan <b>x ekseni</b> (girdiler), dikey olan <b>y ekseni</b> (çıktılar).</span></div>
+          <div class="rs mor"><b>Orijin</b><span><i>Kelime anlamı:</i> Latince “origo”: başlangıç, köken.</span><span><i>Matematikte:</i> İki eksenin kesiştiği <b>(0, 0)</b> noktası. Bütün yolculuklar buradan başlar.</span></div>
+          <div class="rs mavi"><b>Sıralı ikili (x, y)</b><span><i>Günlük hayatta:</i> Sinema bileti: önce sıra, sonra koltuk.</span><span><i>Matematikte:</i> Önce x, sonra y yazılır. Sıra değişirse yer de değişir: (3, 2) ≠ (2, 3).</span></div>
+          <div class="rs pembe"><b>y = f(x) ne demek?</b><span>f(x) seni korkutmasın: “f makinesine x girince çıkan sonuç” demek.</span><span>Bu sonucu dikey eksende, yani y ekseninde gösterdiğimiz için ona kısaca <b>y</b> deriz. <b>y = f(x)</b>: noktanın yüksekliği = makinenin sonucu.</span></div>
+          <div class="rs yesil"><b>Doğrusal fonksiyon</b><span><i>Kelime anlamı:</i> Doğru = düz çizgi. Doğrusal = doğru gibi olan.</span><span><i>Matematikte:</i> “Bir sayıyla çarp, bir sayı ekle” kuralına sahip fonksiyonların grafiği hep bir doğrudur, çünkü x her 1 arttığında y hep aynı miktar artar.</span></div>
+        </div>
+
+        <h3>Durak 0'daki ipuçların grafikte nerede?</h3>
+        <div class="ipucu-iki">
+          <div class="rs turkuaz buyuk">
+            <b>Sabit terim: <span id="k-sabit-deger">1</span></b>
+            <span><i>Günlük hayatta:</i> Taksinin açılış ücreti. Hiç yol gitmeden (0 km) ödediğin para.</span>
+            <span><i>Fonksiyonda:</i> x = 0 iken çıkan sayı: <b id="k-sabit-f">f(0) = 1</b>.</span>
+            <span><i>Grafikte:</i> Doğrunun <b>y eksenini kestiği yükseklik</b>. Turkuaz nokta.</span>
+          </div>
+          <div class="grafik-kutu" id="g4" style="max-width:420px"></div>
+          <div class="rs mor buyuk">
+            <b>Katsayı: <span id="k-kat-deger">2</span></b>
+            <span><i>Günlük hayatta:</i> Taksinin km başı ücreti. Her 1 km'de üstüne eklenen para.</span>
+            <span><i>Fonksiyonda:</i> x'in önündeki sayı.</span>
+            <span><i>Grafikte:</i> <b>1 birim sağa</b> gidince doğrunun <b id="k-kat-yukari">2 birim yukarı</b> çıkması, yani <b>dikliği</b>. Mor merdiven.</span>
+          </div>
+        </div>
+        <button class="dugme ileri" disabled>Devam</button>
+      </div>
+    </section>
+
+    <!-- ============ ADIM 5: BU NOKTA MAKİNEYE AİT Mİ? ============ -->
+    <section class="adim" data-baslik="Bu nokta makineye ait mi?">
+      <div class="kart">
+        <h2>Bu nokta makineye ait mi?</h2>
+        <p class="yonerge">Makinenin kuralı: <b class="formul" id="g5-kural">f(x) = x + 3</b>. Grafikte 6 gri nokta var. Bunlardan bazıları bu makinenin grafiğinde, bazıları değil. Hangilerinin ait olduğunu bul.</p>
+        <ol class="yonerge-liste">
+          <li>Bir noktanın <b>x</b>'ini kurala koy ve sonucu hesapla.</li>
+          <li>Sonuç, noktanın <b>y</b>'sine eşitse nokta makineye <b>aittir</b>.</li>
+          <li>Ait olanları seç: listedeki kutucuğa ya da grafikteki noktaya tıkla. Sonra <b>Kontrol et</b>.</li>
+        </ol>
+        <div class="sahne">
+          <div class="grafik-kutu" id="g5"></div>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div class="kontrol-listesi" id="g5-liste"></div>
+            <button class="dugme" id="g5-kontrol">Kontrol et</button>
+          </div>
+        </div>
+        <p class="geri-bildirim" id="g5-geri" role="status"></p>
+        <button class="dugme ileri" disabled>Devam</button>
+      </div>
+    </section>
+
+    <!-- ============ ADIM 6: KANIT ============ -->
+    <section class="adim" data-baslik="Kanıt">
+      <div class="kart">
+        <h2>Grafikten oku, kuralla hesapla</h2>
+        <p class="yonerge">Grafik ile kural aynı fonksiyonun iki farklı gösterimidir. Bunu kanıtlayalım: Aynı soruyu önce grafikten okuyarak, sonra kuralla hesaplayarak cevapla.</p>
+        <div class="kural-karti">
+          <span>Kural:</span>
+          <b class="formul" id="g6-kural">f(x) = 2x + 1</b>
+        </div>
+        <div class="sahne">
+          <div class="grafik-kutu" id="g6"></div>
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <div class="hesap-satir"><span class="formul">1. Grafikten oku: x = 4 iken y =</span><input type="number" id="g6-oku" aria-label="Grafikten okuduğun değer"></div>
+            <p class="soluk" style="margin:0;font-size:15px">Kesik çizgiyi izle: x = 4'ten yukarı çık, doğruya değdiğin yerin yüksekliğine bak. Farenle grafiğin üstüne gelince koordinat görünür.</p>
+            <div class="hesap-satir"><span class="formul" id="g6-hesap-yazi">2. Kuralla hesapla: f(4) =</span><input type="number" id="g6-hesap" aria-label="Kuralla hesapladığın değer"></div>
+            <button class="dugme" id="g6-karsilastir">Karşılaştır</button>
+            <div class="karsilastir" id="g6-sonuc" hidden>
+              <div><span class="soluk">Grafikten</span><b id="g6-a">–</b></div>
+              <div><span class="soluk">Kuraldan</span><b id="g6-b">–</b></div>
+            </div>
+          </div>
+        </div>
+        <p class="geri-bildirim" id="g6-geri" role="status"></p>
+        <button class="dugme ileri" disabled>Devam</button>
+      </div>
+    </section>
+
+    <!-- ============ ADIM 7: İKİ DOĞRU KESİŞİRSE ============ -->
+    <section class="adim" data-baslik="İki doğru kesişirse">
+      <div class="kart">
+        <h2>İki doğru kesişirse</h2>
+        <p class="yonerge">Önce günlük hayattan: Şehirde iki taksi firması var. Hangisine binmek daha ucuz?</p>
+        <div class="taksiler">
+          <div class="rs turkuaz"><b>Taksi A</b><span>Açılış 10 ₺, km başı 5 ₺</span><span class="formul">A(k) = 5k + 10</span></div>
+          <div class="rs mor"><b>Taksi B</b><span>Açılış 25 ₺, km başı 2 ₺</span><span class="formul">B(k) = 2k + 25</span></div>
+        </div>
+        <div class="sahne">
+          <div class="grafik-kutu" id="g7a"></div>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div class="surgu">
+              <label for="g7-km">Yolun uzunluğu: <span id="g7-km-yazi">1 km</span></label>
+              <input type="range" id="g7-km" min="0" max="8" value="1">
+            </div>
+            <div class="karsilastir" id="g7-fiyat">
+              <div><span class="soluk">Taksi A</span><b id="g7-a">15 ₺</b></div>
+              <div><span class="soluk">Taksi B</span><b id="g7-b">27 ₺</b></div>
+            </div>
+            <p class="geri-bildirim" id="g7-ucuz" style="margin:0"></p>
+            <div class="tahmin">
+              <span>Hangi km'de iki taksi <b>aynı</b> ücreti alır?</span>
+              <input type="number" id="g7-cevap" aria-label="Km cevabın">
+              <button class="dugme" id="g7-kontrol">Kontrol et</button>
+            </div>
+          </div>
+        </div>
+        <p class="geri-bildirim" id="g7-geri" role="status"></p>
+
+        <div id="g7-matematik" hidden style="display:flex;flex-direction:column;gap:16px">
+          <div class="aciklama-karti">
+            <h3>Matematikte kesişim</h3>
+            <p>İki doğrunun <b>kesiştiği nokta</b>, iki fonksiyonun <b>aynı girdide aynı çıktıyı</b> verdiği yerdir. Taksilerde bu nokta (5, 35): 5 km'de ikisi de 35 ₺.</p>
+            <p>Şimdi sen bul: <b class="formul">f(x) = x + 3</b> ve <b class="formul">g(x) = 2x + 1</b> doğrularının kesiştiği noktayı grafikte işaretle.</p>
+          </div>
+          <div class="sahne">
+            <div class="grafik-kutu" id="g7b"></div>
+            <div style="display:flex;flex-direction:column;gap:12px">
+              <p class="geri-bildirim" id="g7b-geri" role="status"></p>
+            </div>
+          </div>
+        </div>
+        <button class="dugme ileri" disabled>Devam</button>
+      </div>
+    </section>
+
+    <!-- ============ ADIM 8: SORULAR ============ -->
+    <section class="adim" data-baslik="Sorular">
+      <div class="kart" id="sorular"></div>
+    </section>
+
+    <!-- ============ BİTİŞ ============ -->
+    <section class="adim ek son" data-baslik="Durak tamamlandı">
+      <div class="kart bitis">
+        <div class="madalya" aria-hidden="true"><span id="madalya-ikon"></span></div>
+        <h2>Durak 1 tamamlandı!</h2>
+        <p class="yonerge" id="bitis-yazi"></p>
+        <div class="satir" style="justify-content:center">
+          <a class="dugme ikincil" href="../oyunlar/hazine-haritasi.html" style="text-decoration:none;display:inline-flex;align-items:center">Hazine Haritası'nı oyna</a>
+          <a class="dugme" href="../index.html" style="text-decoration:none;display:inline-flex;align-items:center">Haritaya dön</a>
+        </div>
+      </div>
+    </section>
   </main>
+
+  <script src="../lib/gsap.min.js"></script>
   <script src="../js/veri.js"></script>
   <script src="../js/ilerleme.js"></script>
+  <script src="../js/makine.js"></script>
+  <script src="../js/grafik.js"></script>
+  <script src="../js/bolum.js"></script>
   <script>
-    document.getElementById("test-bitir").addEventListener("click", function () {
-      Ilerleme.durakBitir(1);
-      location.href = "../index.html";
+    /* Bu durakta kullanılan kurallar her ziyaretçide rastgele seçilir (ezber olmasın diye).
+       R: Adım 3, 4, 6'daki makine · R5: Adım 5'teki makine */
+    const KURALLAR = [{ a: 2, b: 1 }, { a: 1, b: 3 }, { a: 2, b: -1 }, { a: 3, b: -2 }, { a: 1, b: 2 }];
+    const R = KURALLAR[Math.floor(Math.random() * KURALLAR.length)];
+    const R5 = KURALLAR.filter(function (k) { return k !== R; })[Math.floor(Math.random() * 4)];
+    function f(x) { return R.a * x + R.b; }
+    function f5(x) { return R5.a * x + R5.b; }
+    function sayi(n) { return n < 0 ? "−" + (-n) : String(n); }
+    // Kuralı okunur yazar: {a:2,b:-1} → "2x − 1", {a:1,b:3} → "x + 3"
+    function kuralYaz(k) { return (k.a === 1 ? "" : k.a) + "x " + (k.b >= 0 ? "+ " + k.b : "− " + (-k.b)); }
+    // Bir kurala göre grafik alanı: x aralığı verilir, y aralığı kuralın değerlerine göre hesaplanır,
+    // dikey ölçek grafik çok uzun olmasın diye küçültülür.
+    function alanAyar(fn, xMin, xMax, birim, maksYukseklik) {
+      const y1 = fn(xMin), y2 = fn(xMax);
+      const yMin = Math.min(-1, Math.floor(Math.min(y1, y2))) - 1;
+      const yMax = Math.max(1, Math.ceil(Math.max(y1, y2))) + 1;
+      const birimY = Math.min(birim, Math.floor((maksYukseklik || 480) / (yMax - yMin)));
+      return { xMin: xMin, xMax: xMax, yMin: yMin, yMax: yMax, birim: birim, birimY: birimY, etiketAdimY: birimY < 22 ? 2 : 1, renkliEksen: true };
+    }
+    document.querySelectorAll("#g3-kural, #g6-kural").forEach(function (el) { el.textContent = "f(x) = " + kuralYaz(R); });
+    document.getElementById("g5-kural").textContent = "f(x) = " + kuralYaz(R5);
+
+    function yonYaz(x, y) {
+      const yatay = x === 0 ? "x ekseninde hiç gitmedin (0)" : "x ekseninde " + Math.abs(x) + " birim " + (x > 0 ? "SAĞA" : "SOLA") + " gittin";
+      const dikey = y === 0 ? "y ekseninde hiç gitmedin (0)" : "y ekseninde " + Math.abs(y) + " birim " + (y > 0 ? "YUKARI" : "AŞAĞI") + " gittin";
+      return { yatay: yatay, dikey: dikey };
+    }
+    // Orijinden noktaya giden yolu çizer: önce x ekseni boyunca (turkuaz), sonra y yönünde (mor)
+    function yolCiz(g, x, y) {
+      g.cizgi(0, 0, x, 0, "x-yol");
+      g.cizgi(x, 0, x, y, "y-yol");
+    }
+
+    /* ---------- GİRİŞ: HİKÂYE ----------
+       Yavaş ilerler (her yazı en az 5 saniye ekranda kalır).
+       Sinema bileti → x ekseni → y ekseni → eksen kelimesi → orijin → neden x ve y → (3, 2) örneği */
+    const altyazi = document.getElementById("altyazi");
+    function yaz(m) { altyazi.textContent = m; }
+
+    // Sinema koltukları: 5 sıra × 8 koltuk. Sıra 3, koltuk 5 işaretli.
+    (function () {
+      let h = "";
+      for (let s = 1; s <= 5; s++) for (let k = 1; k <= 8; k++) {
+        const x = 110 + (k - 1) * 52, y = 80 + (s - 1) * 50;
+        h += '<rect class="koltuk' + (s === 3 && k === 5 ? " hedef" : "") + '" x="' + x + '" y="' + y + '" width="40" height="36" rx="9"/>';
+      }
+      for (let s = 1; s <= 5; s++) h += '<text class="hk-sira" x="86" y="' + (104 + (s - 1) * 50) + '" text-anchor="middle">' + s + "</text>";
+      document.getElementById("hk-koltuklar").innerHTML = h;
+    })();
+
+    const hkG = new Grafik(document.getElementById("hk-grafik"), { xMin: -4, xMax: 5, yMin: -3, yMax: 4, birim: 54, izle: false, renkliEksen: true });
+    const hkX = hkG.svg.querySelectorAll(".x-renk");
+    const hkY = hkG.svg.querySelectorAll(".y-renk");
+    const hkSayilar = hkG.svg.querySelectorAll(".gk-sayi");
+
+    function hikayeKur() {
+      const tl = gsap.timeline({ paused: true, onComplete: Bolum.tamam });
+      tl.call(function () {
+          hkG.temizle();
+          document.getElementById("hk-sinema").style.display = "";
+          document.getElementById("hk-grafik").style.display = "none";
+          gsap.set("#hk-bilet", { opacity: 0 });
+          gsap.set(".koltuk.hedef", { fill: "#E6E9F5" });
+          gsap.set([hkX, hkY, hkSayilar], { opacity: 0 });
+        })
+        // 1) Sinema
+        .call(yaz, ["Sinemaya gittin. Biletinde iki bilgi yazıyor: sıra ve koltuk numarası."])
+        .to("#hk-bilet", { opacity: 1, duration: 0.8 }, "+=0.5")
+        .to({}, { duration: 3.5 })
+        .call(yaz, ["Önce 3. sırayı bulursun, sonra o sırada 5. koltuğa gidersin. İki bilgiden biri eksik olsa yerini bulamazsın."])
+        .to(".koltuk.hedef", { fill: "#F5A524", duration: 0.6, repeat: 3, yoyo: true })
+        .to(".koltuk.hedef", { fill: "#F5A524", duration: 0.3 })
+        .to({}, { duration: 3 })
+        // 2) Düzleme geçiş
+        .call(yaz, ["Matematikte de bir yeri iki sayıyla söyleriz. Bunun için birbirini kesen iki çizgi kullanırız."])
+        .to("#hk-sinema", { opacity: 0, duration: 0.6 }, "+=0.5")
+        .call(function () {
+          document.getElementById("hk-sinema").style.display = "none";
+          document.getElementById("hk-sinema").style.opacity = 1;
+          document.getElementById("hk-grafik").style.display = "";
+        })
+        .to({}, { duration: 3.5 })
+        // 3) x ekseni
+        .call(yaz, ["Birincisi yatay çizgi: Üzerinde sağa ve sola gideriz. Buna yatay eksen ya da kısaca x ekseni denir."])
+        .to(hkX, { opacity: 1, duration: 1 })
+        .to(hkSayilar, { opacity: 1, duration: 0.8 }, "<0.3")
+        .to({}, { duration: 5 })
+        // 4) y ekseni
+        .call(yaz, ["İkincisi dikey çizgi: Üzerinde yukarı ve aşağı gideriz. Buna dikey eksen ya da kısaca y ekseni denir."])
+        .to(hkY, { opacity: 1, duration: 1 })
+        .to({}, { duration: 5 })
+        // 5) Eksen kelimesi
+        .call(yaz, ["“Eksen”, üzerinde ölçüm yaptığımız çizgi demek. Dünya da kendi ekseni etrafında döner."])
+        .to({}, { duration: 5 })
+        // 6) Orijin
+        .call(yaz, ["İki eksenin kesiştiği nokta başlangıç noktamız: orijin. Latincede “origo” başlangıç demek. Konumu (0, 0)."])
+        .call(function () { hkG.nokta(0, 0, { sinif: "dogru", etiket: "orijin (0, 0)", etiketKonum: "sol-ust", r: 11 }); })
+        .to({}, { duration: 6 })
+        // 7) Neden x ve y
+        .call(yaz, ["Neden x ve y? 1600'lerde René Descartes bilinmeyen sayılara alfabenin son harflerini verdi. Bu gelenek bugün de sürüyor."])
+        .to({}, { duration: 6.5 })
+        // 8) Örnek
+        .call(yaz, ["Örnek: Orijinden x ekseninde 3 birim sağa, sonra 2 birim yukarı gidersek (3, 2) noktasına varırız."])
+        .call(function () { yolCiz(hkG, 3, 2); hkG.nokta(3, 2, { etiket: "(3, 2)" }); })
+        .to({}, { duration: 6 })
+        .call(yaz, ["Şimdi sıra sende: Haritaya kendi noktanı koy!"]);
+      return tl;
+    }
+    let hikaye = null;
+    function hikayeSonHali() {
+      document.getElementById("hk-sinema").style.display = "none";
+      document.getElementById("hk-grafik").style.display = "";
+      hkG.temizle();
+      if (typeof gsap !== "undefined") gsap.set([hkX, hkY, hkSayilar], { opacity: 1 });
+      hkG.nokta(0, 0, { sinif: "dogru", etiket: "orijin (0, 0)", etiketKonum: "sol-ust", r: 11, anim: false });
+      yolCiz(hkG, 3, 2);
+      hkG.nokta(3, 2, { etiket: "(3, 2)", anim: false });
+      yaz("Şimdi sıra sende: Haritaya kendi noktanı koy!");
+    }
+    if (typeof gsap !== "undefined") { hikaye = hikayeKur(); hikaye.play(); Bolum.hikayeKontrol(hikaye); }
+    else { hikayeSonHali(); Bolum.tamam(); }
+    document.getElementById("hk-tekrar").addEventListener("click", function () { if (hikaye) hikaye.restart(); });
+    document.getElementById("hk-atla").addEventListener("click", function () { if (hikaye) { hikaye.progress(1); hikayeSonHali(); } });
+
+    /* ---------- ADIM 1: KENDİ NOKTANI KOY ----------
+       Kullanıcı istediği yere tıklar. Orijinden o noktaya giden yol çizilir ve tarif yazılır.
+       2 farklı nokta konunca "Devam" açılır. */
+    const g1 = new Grafik(document.getElementById("g1"), { xMin: -5, xMax: 5, yMin: -5, yMax: 5, birim: 46, renkliEksen: true });
+    const g1Konulan = {};
+    g1.tikla(function (x, y) {
+      g1.temizle("noktalar"); g1.temizle("ust");
+      g1.nokta(0, 0, { sinif: "dogru", r: 7, anim: false });
+      yolCiz(g1, x, y);
+      g1.nokta(x, y, { etiket: "(" + x + ", " + y + ")" });
+      const t = yonYaz(x, y);
+      document.getElementById("g1-tarif").innerHTML =
+        '<p class="tarif-satir">Orijinden, yani <b>(0, 0)</b> noktasından başladın.</p>' +
+        '<p class="tarif-satir x-yazi">1. ' + t.yatay + " → ilk sayı <b>" + x + "</b></p>" +
+        '<p class="tarif-satir y-yazi">2. ' + t.dikey + " → ikinci sayı <b>" + y + "</b></p>" +
+        '<p class="tarif-sonuc">Konumun: <b>(' + x + ", " + y + ")</b></p>";
+      g1Konulan[x + "," + y] = true;
+      const adet = Object.keys(g1Konulan).length;
+      document.getElementById("g1-sayac").textContent = "Konulan nokta: " + Math.min(adet, 2) + " / 2";
+      if (adet >= 2) Bolum.tamam();
     });
+
+    /* ---------- ADIM 2: KONUM GÖREVLERİ ----------
+       4 görev. Doğru noktaya tıklanınca orijinden yol çizilir, kısa bekleyip sonraki görev gelir. */
+    const g2 = new Grafik(document.getElementById("g2"), { xMin: -5, xMax: 5, yMin: -5, yMax: 5, birim: 46, renkliEksen: true });
+    const GOREVLER = [[3, 2], [-2, 4], [4, -3], [-3, -1]];
+    let gorev = 0, g2Bekle = false;
+    function gorevYaz() {
+      const h = GOREVLER[gorev];
+      document.getElementById("g2-sayac").textContent = "Görev " + (gorev + 1) + " / " + GOREVLER.length;
+      const t = yonYaz(h[0], h[1]);
+      document.getElementById("g2-gorev").innerHTML = "<b>(" + sayi(h[0]) + ", " + sayi(h[1]) + ")</b> noktasını bul ve tıkla." +
+        (gorev < 2 ? '<br><span class="soluk">Tarif: Orijinden ' + t.yatay.replace(" gittin", " git").replace("x ekseninde ", "x ekseninde ") + ", sonra " + t.dikey.replace(" gittin", " git") + ".</span>"
+                   : '<br><span class="soluk">Bu sefer tarif yok, kendin çöz.</span>');
+    }
+    gorevYaz();
+    g2.tikla(function (x, y) {
+      if (g2Bekle || gorev >= GOREVLER.length) return;
+      const h = GOREVLER[gorev];
+      const geri = document.getElementById("g2-geri");
+      g2.temizle("noktalar"); g2.temizle("ust");
+      if (x === h[0] && y === h[1]) {
+        g2Bekle = true;
+        yolCiz(g2, x, y);
+        g2.nokta(x, y, { sinif: "dogru", etiket: "(" + x + ", " + y + ")" });
+        geri.className = "geri-bildirim dogru";
+        geri.textContent = "Doğru!";
+        Ilerleme.xpEkle(5);
+        setTimeout(function () {
+          gorev++;
+          g2Bekle = false;
+          if (gorev < GOREVLER.length) { g2.temizle(); gorevYaz(); geri.textContent = ""; }
+          else {
+            document.getElementById("g2-sayac").textContent = "Bitti";
+            document.getElementById("g2-gorev").innerHTML = "Dört konumu da buldun. Artık bir grafiği okuyabilirsin.";
+            Bolum.tamam();
+          }
+        }, 1600);
+      } else {
+        g2.nokta(x, y, { sinif: "yanlis", etiket: "(" + x + ", " + y + ")" });
+        geri.className = "geri-bildirim yanlis";
+        geri.textContent = "Tıkladığın nokta (" + x + ", " + y + "). İstenen (" + h[0] + ", " + h[1] + "): önce x ekseninde " + h[0] + ", sonra y ekseninde " + h[1] + ".";
+        if (x === h[1] && y === h[0]) document.getElementById("g2-not").hidden = false;
+      }
+    });
+
+    /* ---------- ADIM 3: MAKİNE ÇİZİM YAPIYOR ----------
+       1) Sayı at → makine çıktıyı verir  2) Kullanıcı (girdi, çıktı) noktasını grafikte işaretler
+       2 nokta olunca soru gelir (hocanın isteği: 4 değil 2 nokta). Doğru cevapta doğru ve merdiven çizilir, "neden düz" açıklaması açılır. */
+    const makine3 = new Makine(document.getElementById("makine-3"), { kural: f, etiket: kuralYaz(R) });
+    const g3 = new Grafik(document.getElementById("g3"), alanAyar(f, -1, 5, 46));
+    const g3Noktalar = {};
+    let bekleyen = null;   // işaretlenmeyi bekleyen nokta [x, y]
+    function g3Dugmeler(acik) { document.querySelectorAll("#g3-dugmeler .sayi").forEach(function (b) { b.disabled = !acik; }); }
+    [0, 1, 2, 3, 4].forEach(function (n) {
+      const b = document.createElement("button");
+      b.className = "sayi";
+      b.textContent = n;
+      b.addEventListener("click", function () {
+        if (bekleyen) return;
+        makine3.calistir(n).then(function (s) {
+          if (s === null) return;
+          bekleyen = [n, s];
+          g3Dugmeler(false);
+          document.getElementById("g3-gorev").innerHTML = "Makineden <b>" + n + "</b> girdi, <b>" + sayi(s) + "</b> çıktı. Şimdi <b>(" + n + ", " + sayi(s) + ")</b> noktasını grafikte işaretle.";
+          document.getElementById("g3-geri").textContent = "";
+        });
+      });
+      document.getElementById("g3-dugmeler").appendChild(b);
+    });
+    g3.tikla(function (x, y) {
+      if (!bekleyen) return;
+      const geri = document.getElementById("g3-geri");
+      if (x === bekleyen[0] && y === bekleyen[1]) {
+        g3Noktalar[x] = y;
+        g3.temizle("ust");
+        g3.nokta(x, y, { etiket: "(" + x + ", " + sayi(y) + ")" });
+        document.querySelectorAll("#g3-dugmeler .sayi")[x].classList.add("denendi");
+        geri.className = "geri-bildirim dogru";
+        geri.textContent = "Doğru yere koydun!";
+        bekleyen = null;
+        g3Dugmeler(true);
+        const adet = Object.keys(g3Noktalar).length;
+        document.getElementById("g3-gorev").textContent = adet < 2 ? "Başka bir sayı at. (" + adet + " / 2 nokta)" : "2 nokta tamam! Aşağıdaki soruyu cevapla.";
+        if (adet >= 2) { document.getElementById("g3-soru").hidden = false; g3Dugmeler(false); }
+      } else {
+        g3.temizle("ust");
+        const yanlis = g3.nokta(x, y, { sinif: "yanlis", etiket: "(" + x + ", " + y + ")" });
+        setTimeout(function () { yanlis.remove(); }, 1500);
+        geri.className = "geri-bildirim yanlis";
+        geri.textContent = "Tıkladığın (" + x + ", " + y + "). İstenen (" + bekleyen[0] + ", " + bekleyen[1] + "): x ekseninde " + bekleyen[0] + ", y ekseninde " + bekleyen[1] + ".";
+      }
+    });
+    let g3Bitti = false;
+    [["Düz bir çizgi üzerinde", true], ["Rastgele dağılmış", false], ["Kavisli bir eğri üzerinde", false]].forEach(function (s, i) {
+      const b = document.createElement("button");
+      b.className = "secenek";
+      b.innerHTML = '<span class="harf">' + "ABC"[i] + "</span>" + s[0];
+      b.addEventListener("click", function () {
+        const geri = document.getElementById("g3-geri");
+        if (s[1]) {
+          b.classList.add("dogru");
+          if (g3Bitti) return;
+          g3Bitti = true;
+          g3.dogru(f);
+          // Eşit basamaklı merdiven: x 0'dan 4'e
+          setTimeout(function () {
+            for (let x = 0; x < 4; x++) { g3.cizgi(x, f(x), x + 1, f(x)); g3.cizgi(x + 1, f(x), x + 1, f(x + 1), "y-yol"); }
+          }, 1200);
+          document.getElementById("g3-artis").textContent = R.a;
+          document.getElementById("g3-neden").hidden = false;
+          geri.className = "geri-bildirim dogru";
+          geri.textContent = "Evet! Noktalar düz bir çizgi üzerinde.";
+          Ilerleme.xpEkle(10);
+          Bolum.tamam();
+        } else {
+          b.classList.add("yanlis");
+          geri.className = "geri-bildirim yanlis";
+          geri.textContent = "Grafiğe bir daha bak. Noktaları bir cetvelle birleştirebilir miydin?";
+        }
+      });
+      document.getElementById("g3-secenekler").appendChild(b);
+    });
+
+    /* ---------- ADIM 4: KELİME KİLİDİ ----------
+       Küçük grafikte sabit terim (turkuaz nokta, solda etiket) ve katsayı (mor merdiven, x = 2 → 3 arası) gösterilir. */
+    document.getElementById("k-sabit-deger").textContent = sayi(R.b);
+    document.getElementById("k-sabit-f").textContent = "f(0) = " + sayi(R.b);
+    document.getElementById("k-kat-deger").textContent = R.a;
+    document.getElementById("k-kat-yukari").textContent = R.a + " birim yukarı";
+    const g4 = new Grafik(document.getElementById("g4"), Object.assign(alanAyar(f, -1, 4, 46, 400), { izle: false }));
+    const adim4 = document.querySelectorAll(".adim")[4];
+    const adim4Gozcu = new MutationObserver(function () {
+      if (!adim4.classList.contains("gorunur")) return;
+      adim4Gozcu.disconnect();
+      g4.dogru(f, { sure: 1 });
+      setTimeout(function () { g4.nokta(0, R.b, { sinif: "dogru", etiket: "(0, " + sayi(R.b) + ")", etiketKonum: "sol-ust" }); }, 1000);
+      setTimeout(function () {
+        g4.cizgi(2, f(2), 3, f(2), "y-yol");
+        g4.cizgi(3, f(2), 3, f(3), "y-yol");
+        g4.yazi(2.1, f(2) - (g4.a.birimY < 30 ? 1.2 : 0.55), "1 sağa", "mor-yazi");
+        g4.yazi(3.15, (f(2) + f(3)) / 2, R.a + " yukarı", "mor-yazi");
+        Bolum.tamam();
+      }, 1900);
+    });
+    adim4Gozcu.observe(adim4, { attributes: true });
+
+    /* ---------- ADIM 5: BU NOKTA MAKİNEYE AİT Mİ? ----------
+       3 nokta doğrunun üstünde, 3'ü değil. Seçim listeden ya da grafikte en yakın noktaya tıklanarak yapılır. */
+    const ADAYLAR = [
+      [0, f5(0), true], [2, f5(2), true], [4, f5(4), true],
+      [1, f5(1) + 2, false], [3, f5(3) - 2, false], [2, f5(2) + 3, false]
+    ].sort(function (p, q) { return p[0] - q[0] || p[1] - q[1]; });
+    const g5 = new Grafik(document.getElementById("g5"), Object.assign(alanAyar(function (x) { return f5(x); }, -1, 5, 50), { izle: false }));
+    // alanAyar, yanlış adayların da içeride kalması için genişletilir
+    const secili = {};
+    let g5Bitti = false;
+    function g5Ciz(sonuc) {
+      g5.temizle("noktalar");
+      ADAYLAR.forEach(function (n, i) {
+        let sinif = secili[i] ? "" : "soluk";
+        if (sonuc) sinif = n[2] ? "dogru" : (secili[i] ? "yanlis" : "soluk");
+        g5.nokta(n[0], n[1], { sinif: sinif, etiket: "(" + n[0] + ", " + sayi(n[1]) + ")", anim: false, r: 12 });
+      });
+      const liste = document.getElementById("g5-liste");
+      liste.innerHTML = "";
+      ADAYLAR.forEach(function (n, i) {
+        const b = document.createElement("button");
+        b.className = "secim" + (secili[i] ? " secili" : "") + (sonuc ? (n[2] ? " esit" : " farkli") : "");
+        b.innerHTML = '<span class="kutucuk">' + (secili[i] ? "✓" : "") + "</span> (" + n[0] + ", " + sayi(n[1]) + ")" +
+          (sonuc ? ' <span class="soluk">f(' + n[0] + ") = " + sayi(f5(n[0])) + (n[2] ? " → ait" : " → ait değil") + "</span>" : "");
+        b.addEventListener("click", function () { if (!g5Bitti) { secili[i] = !secili[i]; document.getElementById("g5-geri").textContent = ""; g5Ciz(false); } });
+        liste.appendChild(b);
+      });
+    }
+    g5Ciz(false);
+    // Grafikte tıklanan yere en yakın aday seçilir (küçük ekranda da kolay seçilsin diye)
+    g5.svg.classList.add("tiklanir");
+    g5.svg.addEventListener("pointerdown", function (e) {
+      if (g5Bitti) return;
+      const i = g5.enYakin(e, ADAYLAR, 45);
+      if (i === -1) return;
+      secili[i] = !secili[i];
+      document.getElementById("g5-geri").textContent = "";
+      g5Ciz(false);
+    });
+    document.getElementById("g5-kontrol").addEventListener("click", function () {
+      const geri = document.getElementById("g5-geri");
+      let hata = 0;
+      ADAYLAR.forEach(function (n, i) { if (!!secili[i] !== n[2]) hata++; });
+      g5Ciz(true);
+      if (hata === 0) {
+        g5Bitti = true;
+        g5.dogru(f5, { sinif: "basari" });
+        geri.className = "geri-bildirim dogru";
+        geri.textContent = "Hepsi doğru! Bir nokta, ancak f(x) değeri y'sine eşitse o fonksiyonun grafiğindedir. Ait olan noktaların hepsi aynı doğru üzerinde.";
+        Ilerleme.xpEkle(10);
+        Bolum.tamam();
+      } else {
+        geri.className = "geri-bildirim yanlis";
+        geri.textContent = hata + " seçim hatalı. Listede her noktanın f(x) değerini gör, sonra seçimini düzeltip tekrar kontrol et.";
+        setTimeout(function () { if (!g5Bitti) g5Ciz(false); }, 4000);
+      }
+    });
+
+    /* ---------- ADIM 6: KANIT ----------
+       Geniş grafik (eksi taraf da görünür). x = 4 için önce grafikten okuma, sonra kuralla hesaplama. */
+    const g6 = new Grafik(document.getElementById("g6"), alanAyar(f, -4, 5, 42));
+    g6.dogru(f, { anim: false });
+    g6.cizgi(4, g6.a.yMin, 4, g6.a.yMax);
+    document.getElementById("g6-hesap-yazi").textContent = "2. Kuralla hesapla: f(4) = " + (R.a === 1 ? "" : R.a + " · ") + "4 " + (R.b >= 0 ? "+ " + R.b : "− " + (-R.b)) + " =";
+    document.getElementById("g6-karsilastir").addEventListener("click", function () {
+      const oku = document.getElementById("g6-oku").value, hesap = document.getElementById("g6-hesap").value;
+      const geri = document.getElementById("g6-geri");
+      if (oku === "" || hesap === "") { geri.className = "geri-bildirim yanlis"; geri.textContent = "İki kutuyu da doldur."; return; }
+      const kutu = document.getElementById("g6-sonuc");
+      kutu.hidden = false;
+      document.getElementById("g6-a").textContent = oku;
+      document.getElementById("g6-b").textContent = hesap;
+      const dogru = Number(oku) === f(4) && Number(hesap) === f(4);
+      kutu.className = "karsilastir " + (dogru ? "tuttu" : "tutmadi");
+      if (dogru) {
+        g6.nokta(4, f(4), { sinif: "dogru", etiket: "(4, " + f(4) + ")", etiketKonum: "sol-ust" });
+        geri.className = "geri-bildirim dogru";
+        geri.textContent = "İkisi de " + f(4) + ". Grafik ve kural aynı fonksiyonu gösteriyor: (4, " + f(4) + ") noktası doğrunun üzerinde ve f(4) = " + f(4) + ".";
+        Ilerleme.xpEkle(10);
+        Bolum.tamam();
+      } else {
+        geri.className = "geri-bildirim yanlis";
+        geri.textContent = Number(oku) !== f(4)
+          ? "Grafikten okuman tutmuyor. x = 4'teki kesik çizgiyle doğrunun kesiştiği noktanın yüksekliğine bak."
+          : "Hesabını kontrol et: önce 4'ü " + R.a + " ile çarp, sonra " + (R.b >= 0 ? R.b + " ekle." : (-R.b) + " çıkar.");
+      }
+    });
+
+    /* ---------- ADIM 7: İKİ DOĞRU KESİŞİRSE ----------
+       A) İki taksi: sürgüyle km değişir, iki ücret yan yana görünür. Eşit oldukları km sorulur (5 km, 35 ₺).
+       B) f(x) = x + 3 ve g(x) = 2x + 1 doğrularının kesişimini grafikte işaretleme: (2, 5). */
+    function taksiA(k) { return 5 * k + 10; }
+    function taksiB(k) { return 2 * k + 25; }
+    const g7a = new Grafik(document.getElementById("g7a"), { xMin: 0, xMax: 8, yMin: 0, yMax: 52, birim: 50, birimY: 8, etiketAdimY: 10, izle: false, renkliEksen: true });
+    g7a.dogru(taksiA, { anim: false, sinif: "basari" });
+    g7a.dogru(taksiB, { anim: false });
+    let g7Isaret = null;
+    function g7Guncelle() {
+      const k = Number(document.getElementById("g7-km").value);
+      document.getElementById("g7-km-yazi").textContent = k + " km";
+      document.getElementById("g7-a").textContent = taksiA(k) + " ₺";
+      document.getElementById("g7-b").textContent = taksiB(k) + " ₺";
+      const u = document.getElementById("g7-ucuz");
+      u.className = "geri-bildirim";
+      u.textContent = taksiA(k) < taksiB(k) ? "Bu yolda A daha ucuz." : (taksiA(k) > taksiB(k) ? "Bu yolda B daha ucuz." : "Bu yolda ikisi aynı!");
+      g7a.temizle("ust");
+      g7a.yazi(7.3, taksiA(7.3) + 3, "A", "turkuaz-yazi");
+      g7a.yazi(7.3, taksiB(7.3) - 5, "B", "mor-yazi");
+      g7a.cizgi(k, 0, k, 52);
+      g7a.temizle("noktalar");
+      g7a.nokta(k, taksiA(k), { sinif: "dogru", anim: false, r: 8 });
+      g7a.nokta(k, taksiB(k), { anim: false, r: 8 });
+      if (g7Isaret) g7a.nokta(5, 35, { sinif: "dogru", etiket: "(5, 35)", anim: false, r: 12, etiketKonum: "sol-ust" });
+    }
+    document.getElementById("g7-km").addEventListener("input", g7Guncelle);
+    g7Guncelle();
+
+    let g7bGrafik = null;
+    document.getElementById("g7-kontrol").addEventListener("click", function () {
+      const geri = document.getElementById("g7-geri");
+      if (Number(document.getElementById("g7-cevap").value) === 5) {
+        g7Isaret = true;
+        document.getElementById("g7-km").value = 5;
+        g7Guncelle();
+        geri.className = "geri-bildirim dogru";
+        geri.textContent = "Doğru! 5 km'de ikisi de 35 ₺. Kısa yolda A, uzun yolda B ucuz. Grafikte iki doğrunun kesiştiği nokta tam burası: (5, 35).";
+        Ilerleme.xpEkle(10);
+        document.getElementById("g7-matematik").hidden = false;
+        if (!g7bGrafik) {
+          g7bGrafik = new Grafik(document.getElementById("g7b"), { xMin: -1, xMax: 6, yMin: -1, yMax: 10, birim: 44, renkliEksen: true });
+          g7bGrafik.dogru(function (x) { return x + 3; }, { sinif: "basari" });
+          g7bGrafik.dogru(function (x) { return 2 * x + 1; });
+          g7bGrafik.yazi(5.2, 7.4, "f", "turkuaz-yazi");
+          g7bGrafik.yazi(4.1, 9.6, "g", "mor-yazi");
+          let g7bBitti = false;
+          g7bGrafik.tikla(function (x, y) {
+            if (g7bBitti) return;
+            const gb = document.getElementById("g7b-geri");
+            g7bGrafik.temizle("noktalar");
+            if (x === 2 && y === 5) {
+              g7bBitti = true;
+              g7bGrafik.nokta(2, 5, { sinif: "dogru", etiket: "(2, 5)", etiketKonum: "sol-ust", r: 12 });
+              gb.className = "geri-bildirim dogru";
+              gb.textContent = "Doğru! x = 2 için f(2) = 2 + 3 = 5 ve g(2) = 2·2 + 1 = 5. İki makine aynı girdiye aynı çıktıyı veriyor.";
+              Ilerleme.xpEkle(10);
+              Bolum.tamam();
+            } else {
+              g7bGrafik.nokta(x, y, { sinif: "yanlis", etiket: "(" + x + ", " + y + ")" });
+              gb.className = "geri-bildirim yanlis";
+              gb.textContent = "Tıkladığın (" + x + ", " + y + "). Turkuaz ve mor doğrunun BİRLİKTE geçtiği noktayı ara.";
+            }
+          });
+        }
+      } else {
+        geri.className = "geri-bildirim yanlis";
+        geri.textContent = "Sürgüyü yavaşça kaydır ve iki ücretin eşit olduğu km'yi bul.";
+      }
+    });
+
+    /* ---------- ADIM 8: SORULAR ---------- */
+    const SORULAR_1 = [
+      { soru: "Orijinden, yani (0, 0) noktasından başlayarak (4, −2) noktasına nasıl gidilir?",
+        secenekler: ["x ekseninde 4 birim sağa, sonra 2 birim yukarı", "x ekseninde 4 birim sağa, sonra 2 birim aşağı", "x ekseninde 2 birim sola, sonra 4 birim aşağı", "x ekseninde 4 birim sola, sonra 2 birim aşağı"], dogru: 1,
+        aciklama: "İlk sayı 4: x ekseninde 4 birim sağa. İkinci sayı −2: eksi olduğu için 2 birim aşağı.", ipucu: "İlk sayı yatay, ikinci sayı dikey hareket. Eksi sayı sola ya da aşağı demek." },
+      { soru: "f(x) = 3x − 1 fonksiyonunun grafiğinde hangi nokta vardır?",
+        secenekler: ["(5, 2)", "(2, 5)", "(2, 6)", "(1, 3)"], dogru: 1,
+        aciklama: "f(2) = 3·2 − 1 = 5, yani (2, 5) grafikte.", ipucu: "Her seçenekte x'i kurala koy, sonucu y ile karşılaştır." },
+      { soru: "Bir fonksiyonun tablosu: x = 0 için 3, x = 1 için 5, x = 2 için 7. Grafiği y eksenini hangi noktada keser?",
+        secenekler: ["(3, 0)", "(0, 3)", "(0, 5)", "(1, 5)"], dogru: 1,
+        aciklama: "y eksenini kestiği yerde x = 0'dır. x = 0 için y = 3, yani (0, 3). Bu sayı sabit terimdir.", ipucu: "y ekseninin üzerindeki noktalarda x kaçtır?" },
+      { soru: "Bir doğrunun üzerinde (1, 4), (2, 6) ve (3, 8) noktaları var. Bu doğru hangi fonksiyonun grafiğidir?",
+        secenekler: ["f(x) = x + 3", "f(x) = 2x + 2", "f(x) = 4x", "f(x) = 2x + 4"], dogru: 1,
+        aciklama: "x 1 artınca y 2 artıyor, katsayı 2. f(1) = 2 + 2 = 4 tutuyor: f(x) = 2x + 2.", ipucu: "Önce katsayıyı bul: x 1 artınca y kaç artıyor?" },
+      { soru: "Taksi ücreti u(k) = 5k + 10 (k: km). Bu fonksiyonun grafiği k = 0'da hangi noktadan başlar ve bu nokta neyi anlatır?",
+        secenekler: ["(0, 5): km başı ücret", "(0, 10): açılış ücreti", "(10, 0): yolun uzunluğu", "(0, 0): taksi ücretsiz"], dogru: 1,
+        aciklama: "k = 0 iken u = 10. Hiç yol gitmeden ödenen açılış ücreti, yani sabit terim.", ipucu: "k yerine 0 yaz." },
+      { soru: "f(x) = 2x + 1 ve g(x) = x + 4 doğruları hangi noktada kesişir?",
+        secenekler: ["(1, 3)", "(2, 5)", "(3, 7)", "(4, 8)"], dogru: 2,
+        aciklama: "x = 3 için f(3) = 7 ve g(3) = 7. İki fonksiyon aynı girdide aynı çıktıyı veriyor, bu yüzden (3, 7) iki grafikte de var.", ipucu: "Her seçenekteki x için iki fonksiyonu da hesapla. İkisi de aynı y'yi vermeli." }
+    ];
+    Bolum.sorular(document.getElementById("sorular"), SORULAR_1, function (dogruSayisi) {
+      Ilerleme.durakBitir(1);
+      document.getElementById("madalya-ikon").innerHTML = ODUL.ikon;
+      document.getElementById("bitis-yazi").textContent =
+        SORULAR_1.length + " sorunun " + dogruSayisi + " tanesini ilk denemede bildin. Hazine Haritası oyunu ve Durak 2 açıldı.";
+      Bolum.ac(document.querySelectorAll(".adim").length - 1);
+      konfeti();
+    });
+
+    function konfeti() {
+      const renkler = ["#7C5CFA", "#4F8CFF", "#22B3A6", "#3DD68C", "#F5A524", "#FF8FC7"];
+      for (let i = 0; i < 60; i++) {
+        const p = document.createElement("span");
+        p.className = "konfeti";
+        p.style.left = Math.random() * 100 + "vw";
+        p.style.background = renkler[i % renkler.length];
+        p.style.animationDelay = Math.random() * 0.8 + "s";
+        document.body.appendChild(p);
+        setTimeout(function () { p.remove(); }, 3600);
+      }
+    }
+
+    Bolum.baslat();
   </script>
 </body>
 </html>

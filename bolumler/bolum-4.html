@@ -1,35 +1,653 @@
 <!DOCTYPE html>
-<!-- GEÇİCİ SAYFA: "Durak 4 · Artı mı eksi mi" henüz yapılmadı. Yapılınca bu dosyanın tamamı değişecek. -->
+<!-- DURAK 4 · ARTI MI EKSİ Mİ
+     Kazanım: MAT.9.2.1 — doğrusal fonksiyonun sıfırı (x = −b/a), işaret tablosu (artan ve azalan),
+              azalan fonksiyonda kapalı/açık aralıkta en büyük-en küçük değer, parçalı fonksiyon.
+     Örnekler (önceki duraklarda kullanılmadı): buz deneyi (hikâye ve parçalı fonksiyon), asansör ve bodrum katlar.
+     Akış: Hikâye · 1 Sıfırı bul · 2 İşaret tablosu · 3 İnen asansör: en büyük, en küçük · 4 Parçalı fonksiyon
+           5 Kelime kilidi · 6 Kanıt · 7 Sorular -->
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Durak 4 · Artı mı eksi mi · Makine Şehri</title>
   <link rel="stylesheet" href="../css/tema.css">
+  <link rel="stylesheet" href="../css/bolum.css">
 </head>
 <body>
   <header class="ust-bar">
     <a class="logo" href="../index.html">Makine <span>Şehri</span></a>
-    <div class="rozetler"><span class="cip odul" id="xp">0</span><span class="cip" id="seri">Seri: 0 gün</span><span class="cip" id="rozet">Rozet: 0 / 4</span></div>
-  </header>
-  <main class="kapsayici">
-    <div class="kart" style="display:flex;flex-direction:column;gap:16px;max-width:640px">
-      <span class="cip" style="align-self:flex-start">Yapım aşamasında</span>
-      <h1>Durak 4 · Artı mı eksi mi</h1>
-      <p class="soluk">Bu sayfa henüz yapılmadı.</p>
-      <div style="display:flex;gap:12px;flex-wrap:wrap">
-        <a class="dugme ikincil" href="../index.html" style="text-decoration:none;display:inline-flex;align-items:center">Haritaya dön</a>
-        <button class="dugme" id="test-bitir">Test: bu durağı bitir</button>
-      </div>
+    <div class="rozetler">
+      <span class="cip odul" id="xp">0</span>
+      <span class="cip" id="seri">Seri: 0 gün</span>
+      <span class="cip" id="rozet">Rozet: 0 / 4</span>
     </div>
+  </header>
+
+  <main class="kapsayici">
+    <div class="bolum-ust">
+      <div>
+        <p class="soluk" id="adim-yazi"></p>
+        <h1>Durak 4 · Artı mı eksi mi</h1>
+      </div>
+      <div class="adim-noktalari" id="adim-noktalari"></div>
+    </div>
+
+    <!-- ============ GİRİŞ: HİKÂYE (numarasız) ============ -->
+    <section class="adim ek" data-baslik="Başlamadan önce izle">
+      <div class="kart hikaye">
+        <div class="hk-sahne">
+          <svg class="hikaye-sahne" id="hk-svg" style="overflow:hidden" viewBox="0 0 640 360" role="img" aria-label="Buz deneyi animasyonu">
+            <rect x="0" y="318" width="640" height="42" fill="#DDE2F2"/>
+            <!-- Bardak ve buzlar -->
+            <path d="M90 150 L110 318 L250 318 L270 150" fill="rgba(201,242,236,.35)" stroke="#A9B0C8" stroke-width="4"/>
+            <rect id="hk-su" x="108" y="318" width="144" height="0" fill="#9CC7FF" opacity=".75"/>
+            <g id="hk-buzlar">
+              <rect class="buz" x="120" y="250" width="44" height="44" rx="8"/>
+              <rect class="buz" x="176" y="256" width="44" height="44" rx="8"/>
+              <rect class="buz" x="146" y="204" width="44" height="44" rx="8"/>
+            </g>
+            <!-- Termometre: −10 °C → y = 280, +10 °C → y = 70 -->
+            <g id="hk-termometre">
+              <rect x="466" y="56" width="36" height="236" rx="18" fill="#FFFFFF" stroke="#A9B0C8" stroke-width="3"/>
+              <circle cx="484" cy="300" r="26" fill="#FFFFFF" stroke="#A9B0C8" stroke-width="3"/>
+              <circle cx="484" cy="300" r="19" id="hk-hazne" fill="#4F8CFF"/>
+              <rect id="hk-sivi" x="476" y="200" width="16" height="100" rx="6" fill="#4F8CFF"/>
+              <g class="hk-olcek"></g>
+            </g>
+            <!-- Ekran -->
+            <g>
+              <rect x="300" y="40" width="140" height="110" rx="20" fill="#1B2559"/>
+              <text x="370" y="96" text-anchor="middle" class="hk-derece" id="hk-derece">−8 °C</text>
+              <text x="370" y="132" text-anchor="middle" class="hk-dakika" id="hk-dakika">0. dakika</text>
+            </g>
+          </svg>
+          <div class="grafik-kutu" id="hk-grafik" style="display:none;max-width:520px;width:100%"></div>
+        </div>
+        <p class="hikaye-altyazi" id="altyazi" aria-live="polite"></p>
+        <div class="satir" style="justify-content:space-between">
+          <div class="satir">
+            <button class="dugme ikincil" id="hk-tekrar">Tekrar izle</button>
+            <button class="dugme ikincil" id="hk-atla">Atla</button>
+          </div>
+          <button class="dugme ileri" disabled>Başla</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ADIM 1: SIFIRI BUL ============ -->
+    <section class="adim" data-baslik="Sıfırı bul">
+      <div class="kart">
+        <h2>Zemin kat nerede? Fonksiyonun sıfırı</h2>
+        <p class="yonerge">Bir alışveriş merkezinde bodrum katlar <b>eksi</b> numaralıdır: −1, −2, −3… Zemin kat <b>0</b>, üst katlar <b>artı</b>. Asansör −4. kattaki otoparktan yola çıkıyor ve her 10 saniyede 2 kat çıkıyor: <b class="formul">K(x) = 2x − 4</b> (x: kaç tane 10 saniye geçtiği).</p>
+        <div class="sahne">
+          <div class="grafik-kutu" id="g1"></div>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div class="asansor-kutu">
+              <div class="kat-gostergesi" id="d1-kat"></div>
+              <div class="kat-yazi" id="d1-kat-yazi"></div>
+            </div>
+            <div class="surgu"><label for="d1-x">Geçen süre (x): <span id="d1-x-yazi">0</span></label><input type="range" id="d1-x" min="0" max="5" step="0.5" value="0"></div>
+            <div class="gorev-karti"><b>Görev:</b> Asansörü zemin kata (0. kat) getir.</div>
+          </div>
+        </div>
+        <p class="geri-bildirim" id="d1-geri" role="status"></p>
+        <div class="aciklama-karti" id="d1-aciklama" hidden>
+          <h3>Fonksiyonun sıfırı: Çıktının 0 olduğu girdi</h3>
+          <p>Hesapla da bulabiliriz: Çıktı 0 olsun → 2x − 4 = 0 → 2x = 4 → <b>x = 2</b>.</p>
+          <p style="margin:0">Her doğrusal makinede aynı yol: <b>ax + b = 0 → ax = −b → x = −b/a</b>. Grafikte, doğrunun x eksenini kestiği yer.</p>
+        </div>
+        <div id="d1-pratik" hidden style="display:flex;flex-direction:column;gap:12px">
+          <h3 id="d1-pratik-baslik"></h3>
+          <p class="yonerge" style="margin:0" id="d1-pratik-yazi"></p>
+          <div class="grafik-kutu" id="g1b" style="max-width:520px"></div>
+          <p class="geri-bildirim" id="d1b-geri" role="status" style="margin:0"></p>
+        </div>
+        <button class="dugme ileri" disabled>Devam</button>
+      </div>
+    </section>
+
+    <!-- ============ ADIM 2: İŞARET TABLOSU ============ -->
+    <section class="adim" data-baslik="İşaret tablosu">
+      <div class="kart">
+        <h2>İşaret tablosunu sen doldur</h2>
+        <p class="yonerge">Sıfırın solunda ve sağında makine hangi işareti veriyor? Tablodaki kutulara tıklayarak <b>−</b>, <b>0</b> ya da <b>+</b> seç. Grafiğe bakmak serbest.</p>
+        <div class="gorev-karti" id="d2-gorev"></div>
+        <div class="sahne">
+          <div class="grafik-kutu" id="g2"></div>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <table class="isaret-tablosu doldur" id="d2-tablo"></table>
+            <button class="dugme" id="d2-kontrol">Kontrol et</button>
+          </div>
+        </div>
+        <p class="geri-bildirim" id="d2-geri" role="status"></p>
+        <div class="aciklama-karti" id="d2-aciklama" hidden>
+          <h3>Kural: a'nın işaretine bak</h3>
+          <p><b>a &gt; 0</b> (artan): Sıfırın solunda <b>−</b>, sağında <b>+</b>. Bodrumdan yukarı çıkan asansör gibi.</p>
+          <p style="margin:0"><b>a &lt; 0</b> (azalan): Sıfırın solunda <b>+</b>, sağında <b>−</b>. Yukarıdan bodruma inen asansör gibi.</p>
+        </div>
+        <button class="dugme ileri" disabled>Devam</button>
+      </div>
+    </section>
+
+    <!-- ============ ADIM 3: İNEN ASANSÖR, EN BÜYÜK, EN KÜÇÜK ============ -->
+    <section class="adim" data-baslik="En büyük, en küçük">
+      <div class="kart">
+        <h2>İnen asansörde en yüksek an</h2>
+        <p class="yonerge">Durak 2'de artan fonksiyonda en büyük değer aralığın <b>sonundaydı</b>. Şimdi asansör 6. kattan iniyor: <b class="formul">K(x) = −2x + 6</b>. Azalan bir makinede en büyük değer nerede olur? Aralığı sürgülerle seç.</p>
+        <div class="sahne">
+          <div class="grafik-kutu" id="g3"></div>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div class="surgu"><label for="d3-a">Aralığın başı: <span id="d3-a-yazi">1</span></label><input type="range" id="d3-a" min="0" max="5" value="1"></div>
+            <div class="surgu"><label for="d3-b">Aralığın sonu: <span id="d3-b-yazi">4</span></label><input type="range" id="d3-b" min="1" max="6" value="4"></div>
+            <div class="satir">
+              <button class="dugme ikincil secili-dugme" id="d3-kapali">Uçlar dahil [ ]</button>
+              <button class="dugme ikincil" id="d3-acik">Uçlar dahil değil ( )</button>
+            </div>
+            <div class="minmax" id="d3-sonuc"></div>
+          </div>
+        </div>
+        <div class="soru-blok">
+          <p class="soru-metni">1. K(x) = −2x + 6, <b>[1, 4]</b> aralığında en büyük değeri kaçtır?</p>
+          <div class="secenekler yan" id="d3-s1"></div>
+          <p class="soru-metni" id="d3-s2-metin" hidden>2. Peki <b>[1, 4]</b> aralığında en küçük değeri?</p>
+          <div class="secenekler yan" id="d3-s2" hidden></div>
+        </div>
+        <p class="geri-bildirim" id="d3-geri" role="status"></p>
+        <div class="aciklama-karti" id="d3-aciklama" hidden>
+          <h3>Azalan fonksiyonda yer değiştirir</h3>
+          <p>Azalan makinede x büyüdükçe çıktı küçülür. Bu yüzden kapalı aralıkta <b>en büyük değer başta</b>, <b>en küçük değer sonda</b> olur: Asansör en yüksekte, inmeye başladığı anda.</p>
+          <p style="margin:0">Açık aralıkta uçlar dahil olmadığı için yine en büyük ve en küçük değer <b>yoktur</b>.</p>
+        </div>
+        <button class="dugme ileri" disabled>Devam</button>
+      </div>
+    </section>
+
+    <!-- ============ ADIM 4: PARÇALI FONKSİYON ============ -->
+    <section class="adim" data-baslik="Parçalı fonksiyon">
+      <div class="kart">
+        <h2>Buz deneyi: Bir makine, üç kural</h2>
+        <p class="yonerge">Hikâyedeki buzu hatırla. Sıcaklık hep aynı kuralla değişmedi: Önce ısındı, sonra buz erirken 0 °C'de bekledi, sonra su ısındı. Her zaman aralığı için doğru kuralı seç. Seçtiğin kural grafiğe çizilir.</p>
+        <div class="sahne">
+          <div class="grafik-kutu" id="g4"></div>
+          <div style="display:flex;flex-direction:column;gap:12px" id="d4-parcalar"></div>
+        </div>
+        <p class="geri-bildirim" id="d4-geri" role="status"></p>
+        <div class="aciklama-karti" id="d4-aciklama" hidden>
+          <h3>Parçalı fonksiyon böyle yazılır</h3>
+          <div class="parcali-yazi">
+            <span class="parcali-ad">T(x) =</span>
+            <span class="parcali-parantez">
+              <span>2x − 8, &nbsp; 0 ≤ x &lt; 4 ise</span>
+              <span>0, &nbsp; 4 ≤ x &lt; 7 ise</span>
+              <span>3x − 21, &nbsp; 7 ≤ x ≤ 10 ise</span>
+            </span>
+          </div>
+          <p style="margin:0">Her satır: kural ve o kuralın geçerli olduğu aralık. Bir girdi için önce <b>hangi aralıkta</b> olduğuna bakılır, sonra o satırın kuralı kullanılır.</p>
+        </div>
+        <div id="d4-soru" hidden>
+          <p class="soru-metni" style="margin-bottom:10px">T(8) kaçtır? (8. dakikada suyun sıcaklığı)</p>
+          <div class="secenekler yan" id="d4-secenekler"></div>
+        </div>
+        <button class="dugme ileri" disabled>Devam</button>
+      </div>
+    </section>
+
+    <!-- ============ ADIM 5: KELİME KİLİDİ ============ -->
+    <section class="adim" data-baslik="Kelime kilidi">
+      <div class="kart kilit-karti">
+        <span class="kilit-rozet">Kelime kilidi açıldı</span>
+        <h2 class="kilit-kelime">İşaret ve parça</h2>
+        <div class="renkli-sozluk iki-sutun">
+          <div class="rs mavi"><b>Fonksiyonun sıfırı</b><span><i>Günlük hayatta:</i> Asansörün zemin kata geldiği an. Ne yukarıda ne aşağıda.</span><span><i>Matematikte:</i> f(x) = 0 yapan x. Doğrusal fonksiyonda x = −b/a. Grafikte x eksenini kestiği yer.</span></div>
+          <div class="rs pembe"><b>İşaret</b><span><i>Kelime anlamı:</i> Bir şeyi belli eden iz. Matematikte sayının artı mı eksi mi olduğu.</span><span><i>Matematikte:</i> f(x) &gt; 0 pozitif, f(x) &lt; 0 negatif. Grafiğin x ekseninin üstünde mi altında mı olduğu.</span></div>
+          <div class="rs turkuaz"><b>İşaret tablosu</b><span><i>Günlük hayatta:</i> Hava durumu tablosu gibi: hangi gün sıfırın altı, hangi gün üstü.</span><span><i>Matematikte:</i> Sıfırın solunda ve sağında fonksiyonun işaretini gösteren tablo.</span></div>
+          <div class="rs mor"><b>Parçalı fonksiyon</b><span><i>Kelime anlamı:</i> Parça parça. Bir yolculuğun önce yürüme, sonra otobüs, sonra yine yürüme parçası olması gibi.</span><span><i>Matematikte:</i> Farklı aralıklarda farklı kuralla çalışan fonksiyon.</span></div>
+        </div>
+        <button class="dugme ileri" disabled>Devam</button>
+      </div>
+    </section>
+
+    <!-- ============ ADIM 6: KANIT ============ -->
+    <section class="adim" data-baslik="Kanıt">
+      <div class="kart">
+        <h2>Sıfırın solunda hep eksi mi?</h2>
+        <p class="yonerge">K(x) = 2x − 4'te sıfır x = 2'ydi. Tabloda 2'nin soluna “−” yazdık. Ama 2'den küçük sonsuz tane sayı var. Hepsinde eksi çıktığını nasıl gösteririz?</p>
+        <div class="sahne">
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <h3>1. Önce dene</h3>
+            <div class="surgu"><label for="d6-x">2'den küçük bir sayı seç: <span id="d6-x-yazi">0</span></label><input type="range" id="d6-x" min="-6" max="1.5" step="0.5" value="0"></div>
+            <div class="isaret-rozet neg" id="d6-rozet"></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <h3>2. Sonra her sayı için göster</h3>
+            <p class="soluk" style="margin:0">Kartlara doğru sırayla tıkla.</p>
+            <ol class="ispat-merdiveni" id="d6-merdiven"></ol>
+            <div class="ispat-kartlari" id="d6-kartlar"></div>
+          </div>
+        </div>
+        <p class="geri-bildirim" id="d6-geri" role="status"></p>
+        <button class="dugme ileri" disabled>Devam</button>
+      </div>
+    </section>
+
+    <!-- ============ ADIM 7: SORULAR ============ -->
+    <section class="adim" data-baslik="Sorular">
+      <div class="kart" id="sorular"></div>
+    </section>
+
+    <!-- ============ BİTİŞ ============ -->
+    <section class="adim ek son" data-baslik="Durak tamamlandı">
+      <div class="kart bitis">
+        <div class="madalya" aria-hidden="true"><span id="madalya-ikon"></span></div>
+        <h2>Durak 4 tamamlandı!</h2>
+        <p class="yonerge" id="bitis-yazi"></p>
+        <div class="satir" style="justify-content:center">
+          <a class="dugme ikincil" href="../oyunlar/isik-anahtari.html" style="text-decoration:none;display:inline-flex;align-items:center">Oyuna başla: Işık Anahtarı</a>
+          <a class="dugme" href="../index.html" style="text-decoration:none;display:inline-flex;align-items:center">Haritaya dön</a>
+        </div>
+      </div>
+    </section>
   </main>
+
+  <script src="../lib/gsap.min.js"></script>
   <script src="../js/veri.js"></script>
   <script src="../js/ilerleme.js"></script>
+  <script src="../js/grafik.js"></script>
+  <script src="../js/bolum.js"></script>
   <script>
-    document.getElementById("test-bitir").addEventListener("click", function () {
-      Ilerleme.durakBitir(4);
-      location.href = "../index.html";
+    function sayi(n) { return (n < 0 ? "−" : "") + String(Math.abs(n)).replace(".", ","); }
+    function dogrusalYaz(a, b) {
+      let s = "";
+      if (a !== 0) s = (a === 1 ? "" : (a === -1 ? "−" : sayi(a))) + "x";
+      if (b !== 0) s += s ? (b > 0 ? " + " + sayi(b) : " − " + sayi(-b)) : sayi(b);
+      return s || "0";
+    }
+    function gorununce(sira, is) {
+      const adim = document.querySelectorAll(".adim")[sira];
+      const gozcu = new MutationObserver(function () {
+        if (!adim.classList.contains("gorunur")) return;
+        gozcu.disconnect(); is();
+      });
+      gozcu.observe(adim, { attributes: true });
+    }
+    function geriYaz(id, metin, dogru) {
+      const g = document.getElementById(id);
+      g.className = "geri-bildirim " + (dogru ? "dogru" : (dogru === false ? "yanlis" : ""));
+      g.innerHTML = metin;
+    }
+    function secenekKur(kapId, geriId, secenekler, dogruysa) {
+      const kap = document.getElementById(kapId);
+      let bitti = false;
+      secenekler.forEach(function (s, i) {
+        const b = document.createElement("button");
+        b.className = "secenek";
+        b.innerHTML = '<span class="harf">' + "ABCD"[i] + "</span>" + s[0];
+        b.addEventListener("click", function () {
+          if (bitti) return;
+          if (s[1]) { bitti = true; b.classList.add("dogru"); dogruysa(); }
+          else { b.classList.add("yanlis"); b.disabled = true; if (s[2]) geriYaz(geriId, s[2], false); }
+        });
+        kap.appendChild(b);
+      });
+    }
+    // Doğrunun sıfırın solundaki kısmını pembe, sağını yeşil çizer (işaret renkleri)
+    function isaretliCiz(g, a, b, xMin, xMax) {
+      const s = -b / a;
+      const ilk = a > 0 ? "negatif-cizgi" : "pozitif-cizgi", son = a > 0 ? "pozitif-cizgi" : "negatif-cizgi";
+      if (s > xMin) g.cizgi(xMin, a * xMin + b, Math.min(s, xMax), a * Math.min(s, xMax) + b, ilk);
+      if (s < xMax) g.cizgi(Math.max(s, xMin), a * Math.max(s, xMin) + b, xMax, a * xMax + b, son);
+    }
+
+    /* ---------- GİRİŞ: HİKÂYE (buz deneyi) ----------
+       Sıcaklık: 0–4. dk her dakika +2 °C (−8'den 0'a), 4–7. dk buz eriyor 0 °C'de sabit, 7–10. dk her dakika +3 °C.
+       Termometre rengi eksi iken mavi, 0'da mor, artı iken pembe. Sonunda grafik parça parça çizilir. Her yazı ≥ 5 sn. */
+    const altyazi = document.getElementById("altyazi");
+    function yaz(m) { altyazi.textContent = m; }
+    function sicaklik(x) { return x < 4 ? 2 * x - 8 : (x < 7 ? 0 : 3 * x - 21); }
+    (function () {
+      let h = "";
+      for (let t = -10; t <= 10; t += 5)
+        h += '<line x1="502" x2="516" y1="' + (175 - 10.5 * t) + '" y2="' + (175 - 10.5 * t) + '" stroke="#A9B0C8" stroke-width="2"/>' +
+             '<text x="522" y="' + (180 - 10.5 * t) + '" class="hk-olcek-yazi' + (t === 0 ? " sifir" : "") + '">' + (t > 0 ? "+" : (t < 0 ? "−" : "")) + Math.abs(t) + "</text>";
+      document.querySelector(".hk-olcek").innerHTML = h;
+    })();
+    function termometre(x) {
+      const t = sicaklik(x), y = 175 - 10.5 * t;
+      const renk = t < 0 ? "#4F8CFF" : (t === 0 ? "#7C5CFA" : "#F06A9B");
+      const sivi = document.getElementById("hk-sivi");
+      sivi.setAttribute("y", y); sivi.setAttribute("height", 300 - y); sivi.setAttribute("fill", renk);
+      document.getElementById("hk-hazne").setAttribute("fill", renk);
+      document.getElementById("hk-derece").textContent = (t > 0 ? "+" : "") + sayi(Math.round(t * 10) / 10) + " °C";
+      document.getElementById("hk-derece").setAttribute("fill", renk);
+      document.getElementById("hk-dakika").textContent = Math.floor(x) + ". dakika";
+      // Buz 4–7. dakikada erir, su seviyesi yükselir
+      const erime = Math.max(0, Math.min(1, (x - 4) / 3));
+      document.querySelectorAll("#hk-buzlar .buz").forEach(function (b) { b.style.opacity = 1 - erime; });
+      document.getElementById("hk-su").setAttribute("y", 318 - 90 * erime);
+      document.getElementById("hk-su").setAttribute("height", 90 * erime);
+    }
+    const hkG = new Grafik(document.getElementById("hk-grafik"), { xMin: 0, xMax: 10, yMin: -10, yMax: 10, birim: 44, birimY: 18, etiketAdimY: 2, izle: false });
+    function hkGrafikCiz(anim) {
+      hkG.temizle();
+      const s = anim ? 1.2 : 0;
+      hkG.cizgi(0, -8, 4, 0, "negatif-cizgi");
+      hkG.cizgi(4, 0, 7, 0, "sabit-cizgi");
+      hkG.cizgi(7, 0, 10, 9, "pozitif-cizgi");
+      hkG.yazi(0.3, 8.6, "sıcaklık (°C)", "mor-yazi");
+      hkG.yazi(8.4, -1.4, "dakika", "turkuaz-yazi");
+    }
+    function hikayeKur() {
+      const p = { x: 0 };
+      const tl = gsap.timeline({ paused: true, onComplete: Bolum.tamam });
+      tl.call(function () {
+          document.getElementById("hk-svg").style.display = "";
+          document.getElementById("hk-grafik").style.display = "none";
+          p.x = 0; termometre(0);
+        })
+        .call(yaz, ["Dondurucudan bir bardak buz çıkardın. Termometre −8 °C gösteriyor: sıfırın altında, yani eksi."])
+        .to({}, { duration: 5.5 })
+        .call(yaz, ["Oda sıcak. Buz her dakika 2 derece ısınıyor: −6, −4, −2… Termometre mavi, hâlâ eksi."])
+        .to(p, { x: 3.9, duration: 7, ease: "none", onUpdate: function () { termometre(p.x); } })
+        .call(yaz, ["4. dakikada termometre tam 0 °C'yi gösteriyor. Ne eksi ne artı: işte sıfır anı!"])
+        .to(p, { x: 4, duration: 0.3, onUpdate: function () { termometre(p.x); } })
+        .to({}, { duration: 5.5 })
+        .call(yaz, ["Şaşırtıcı bir şey oluyor: Buz erirken sıcaklık 3 dakika boyunca 0 °C'de bekliyor. Isı, buzu eritmeye harcanıyor."])
+        .to(p, { x: 6.99, duration: 7, ease: "none", onUpdate: function () { termometre(p.x); } })
+        .call(yaz, ["Buz tamamen eridi. Artık su her dakika 3 derece ısınıyor: +3, +6, +9. Termometre artık artıda."])
+        .to(p, { x: 10, duration: 6, ease: "none", onUpdate: function () { termometre(p.x); } })
+        .to({}, { duration: 1.5 })
+        .call(function () {
+          document.getElementById("hk-svg").style.display = "none";
+          document.getElementById("hk-grafik").style.display = "";
+          hkGrafikCiz(true);
+        })
+        .call(yaz, ["Grafiği çizelim: Pembe parça x ekseninin altında (eksi), mor parça tam eksenin üstünde (sıfır), yeşil parça üstünde (artı)."])
+        .to({}, { duration: 7 })
+        .call(yaz, ["Bu durakta soracağımız sorular: Makine ne zaman sıfır olur? Nerede eksi, nerede artı? Bir makine birden fazla kuralla çalışabilir mi?"])
+        .to({}, { duration: 7 });
+      return tl;
+    }
+    let hikaye = null;
+    function hikayeSonHali() {
+      document.getElementById("hk-svg").style.display = "none";
+      document.getElementById("hk-grafik").style.display = "";
+      hkGrafikCiz(false);
+      yaz("Bu durakta soracağımız sorular: Makine ne zaman sıfır olur? Nerede eksi, nerede artı? Bir makine birden fazla kuralla çalışabilir mi?");
+    }
+    termometre(0);
+    if (typeof gsap !== "undefined") { hikaye = hikayeKur(); hikaye.play(); Bolum.hikayeKontrol(hikaye); }
+    else { hikayeSonHali(); Bolum.tamam(); }
+    document.getElementById("hk-tekrar").addEventListener("click", function () { if (hikaye) hikaye.restart(); });
+    document.getElementById("hk-atla").addEventListener("click", function () { if (hikaye) { hikaye.progress(1); hikayeSonHali(); } });
+
+    /* ---------- ADIM 1: SIFIRI BUL ----------
+       Sürgüyle asansör çıkar, kat göstergesi renk değiştirir. x = 2'de zemin kat. Sonra 2 pratik: grafikte sıfıra tıkla. */
+    const g1 = new Grafik(document.getElementById("g1"), { xMin: -1, xMax: 5, yMin: -5, yMax: 6, birim: 46, izle: false, renkliEksen: true });
+    let d1Bitti = false;
+    function katAdi(k) { return k < 0 ? "Bodrum " + (-k) + ". kat (" + sayi(k) + ")" : (k === 0 ? "Zemin kat (0)" : k + ". kat (+" + sayi(k) + ")"); }
+    function d1Ciz() {
+      const x = Number(document.getElementById("d1-x").value), k = 2 * x - 4;
+      document.getElementById("d1-x-yazi").textContent = sayi(x);
+      const g = document.getElementById("d1-kat");
+      g.textContent = (k > 0 ? "+" : "") + sayi(k);
+      g.className = "kat-gostergesi " + (k < 0 ? "neg" : (k === 0 ? "sifir" : "poz"));
+      document.getElementById("d1-kat-yazi").textContent = Number.isInteger(k) ? katAdi(k) : "İki kat arasında";
+      g1.temizle("cizgiler"); g1.temizle("noktalar");
+      isaretliCiz(g1, 2, -4, -1, 5);
+      g1.nokta(x, k, { anim: false, r: 11, sinif: k < 0 ? "yanlis" : (k === 0 ? "" : "dogru"), etiket: "(" + sayi(x) + ", " + sayi(k) + ")", etiketKonum: "sol-ust" });
+      if (!d1Bitti && k === 0) {
+        d1Bitti = true;
+        geriYaz("d1-geri", "Zemin kat! x = 2'de K(2) = 2 · 2 − 4 = 0. Asansör tam burada eksiden artıya geçiyor.", true);
+        document.getElementById("d1-aciklama").hidden = false;
+        pratikBaslat();
+      }
+    }
+    document.getElementById("d1-x").addEventListener("input", d1Ciz);
+    d1Ciz();
+    // Pratik: tam sayı sıfırlı rastgele kurallar, kullanıcı x eksenindeki sıfıra tıklar
+    const PRATIK_HAVUZU = [[3, -6], [2, 6], [-2, 4], [4, -8], [-3, -9], [2, -2], [-1, 3], [5, 10]];
+    const pratikler = PRATIK_HAVUZU.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 2);
+    let pratikNo = 0;
+    const g1b = new Grafik(document.getElementById("g1b"), { xMin: -5, xMax: 5, yMin: -6, yMax: 6, birim: 40, izle: true, renkliEksen: true });
+    function pratikBaslat() {
+      document.getElementById("d1-pratik").hidden = false;
+      const p = pratikler[pratikNo];
+      document.getElementById("d1-pratik-baslik").textContent = "Şimdi sen bul (" + (pratikNo + 1) + " / 2)";
+      document.getElementById("d1-pratik-yazi").innerHTML = "Makine: <b>f(x) = " + dogrusalYaz(p[0], p[1]) + "</b>. Doğru gizli! Önce hesapla: " + dogrusalYaz(p[0], p[1]) + " = 0 → x = ? Sonra x ekseninde o noktaya tıkla.";
+      g1b.temizle();
+      geriYaz("d1b-geri", "", null);
+    }
+    let pratikKilit = false;
+    g1b.tikla(function (x, y) {
+      if (pratikKilit || pratikNo >= 2) return;
+      const p = pratikler[pratikNo], s = -p[1] / p[0];
+      if (Math.abs(y) > 0) { geriYaz("d1b-geri", "Sıfır x ekseninin üstündedir (y = 0). x eksenine tıkla.", false); return; }
+      if (x === s) {
+        pratikKilit = true;
+        g1b.dogru(function (t) { return p[0] * t + p[1]; }, { sure: 1 });
+        g1b.nokta(s, 0, { sinif: "dogru", etiket: "x = " + sayi(s), etiketKonum: "sag-ust", r: 10 });
+        geriYaz("d1b-geri", dogrusalYaz(p[0], p[1]) + " = 0 → " + dogrusalYaz(p[0], 0) + " = " + sayi(-p[1]) + " → x = " + sayi(s) + ". Doğru tam buradan geçiyor!", true);
+        pratikNo++;
+        Ilerleme.xpEkle(5);
+        setTimeout(function () {
+          pratikKilit = false;
+          if (pratikNo < 2) pratikBaslat();
+          else { Ilerleme.xpEkle(5); Bolum.tamam(); }
+        }, 2600);
+      } else {
+        g1b.nokta(x, 0, { sinif: "yanlis", r: 8 });
+        geriYaz("d1b-geri", "f(" + sayi(x) + ") = " + sayi(p[0] * x + p[1]) + ", 0 değil. Denklemi çöz: " + dogrusalYaz(p[0], p[1]) + " = 0.", false);
+      }
     });
+
+    /* ---------- ADIM 2: İŞARET TABLOSU ----------
+       2 makine: önce artan (çıkan asansör), sonra azalan (inen asansör). Kutular tıklandıkça ? → − → 0 → +. */
+    const g2 = new Grafik(document.getElementById("g2"), { xMin: -1, xMax: 6, yMin: -6, yMax: 8, birim: 40, izle: false, renkliEksen: true });
+    const TABLOLAR = [
+      { a: 2, b: -4, ad: "Çıkan asansör", metin: "K(x) = 2x − 4 · sıfırı x = 2" },
+      { a: -2, b: 6, ad: "İnen asansör", metin: "K(x) = −2x + 6 · sıfırı x = 3" }
+    ];
+    let tabloNo = 0, hucreler = ["?", "?", "?"];
+    const ISARETLER = ["?", "−", "0", "+"];
+    function d2Kur() {
+      const t = TABLOLAR[tabloNo], s = -t.b / t.a;
+      hucreler = ["?", "?", "?"];
+      document.getElementById("d2-gorev").innerHTML = "<b>" + (tabloNo + 1) + " / 2 · " + t.ad + ":</b> " + t.metin;
+      g2.temizle();
+      isaretliCiz(g2, t.a, t.b, -1, 6);
+      g2.nokta(s, 0, { anim: false, r: 9, etiket: "x = " + s, etiketKonum: "sag-alt" });
+      d2TabloCiz();
+      geriYaz("d2-geri", "", null);
+    }
+    function d2TabloCiz() {
+      const t = TABLOLAR[tabloNo], s = -t.b / t.a;
+      const sinif = function (v) { return v === "−" ? "neg" : (v === "+" ? "poz" : (v === "0" ? "sifir" : "bos")); };
+      document.getElementById("d2-tablo").innerHTML =
+        "<tr><th>x</th><td>" + s + "'den küçük</td><td class=\"sifir\">" + s + "</td><td>" + s + "'den büyük</td></tr>" +
+        "<tr><th>K(x)</th>" + hucreler.map(function (v, i) { return '<td><button class="isaret-hucre ' + sinif(v) + '" data-i="' + i + '">' + v + "</button></td>"; }).join("") + "</tr>";
+      document.querySelectorAll(".isaret-hucre").forEach(function (b) {
+        b.addEventListener("click", function () {
+          const i = +b.dataset.i;
+          hucreler[i] = ISARETLER[(ISARETLER.indexOf(hucreler[i]) % 3) + 1];
+          d2TabloCiz();
+        });
+      });
+    }
+    document.getElementById("d2-kontrol").addEventListener("click", function () {
+      const t = TABLOLAR[tabloNo];
+      const dogru = t.a > 0 ? ["−", "0", "+"] : ["+", "0", "−"];
+      if (hucreler.indexOf("?") > -1) { geriYaz("d2-geri", "Önce üç kutuyu da doldur.", false); return; }
+      const yanlis = hucreler.map(function (v, i) { return v !== dogru[i] ? i : -1; }).filter(function (i) { return i > -1; });
+      if (yanlis.length) {
+        const i = yanlis[0];
+        geriYaz("d2-geri", ["Sıfırın solundaki bir sayıyı dene: ", "Sıfırda çıktı kaçtır? ", "Sıfırın sağındaki bir sayıyı dene: "][i] +
+          (i === 1 ? "K(" + (-t.b / t.a) + ") = 0." : "Grafikte o kısım x ekseninin " + (dogru[i] === "+" ? "üstünde" : "altında") + "."), false);
+        return;
+      }
+      Ilerleme.xpEkle(10);
+      if (tabloNo === 0) {
+        geriYaz("d2-geri", "Doğru! Artan makine: solda −, sıfırda 0, sağda +. Şimdi inen asansör.", true);
+        tabloNo = 1;
+        setTimeout(d2Kur, 2200);
+      } else {
+        geriYaz("d2-geri", "Doğru! Azalan makinede işaretler ters sırada: solda +, sağda −.", true);
+        document.getElementById("d2-aciklama").hidden = false;
+        Bolum.tamam();
+      }
+    });
+    d2Kur();
+
+    /* ---------- ADIM 3: İNEN ASANSÖR, EN BÜYÜK, EN KÜÇÜK ---------- */
+    const g3 = new Grafik(document.getElementById("g3"), { xMin: -1, xMax: 6, yMin: -6, yMax: 8, birim: 40, izle: false, renkliEksen: true });
+    const inen = function (x) { return -2 * x + 6; };
+    let acikAralik = false;
+    function d3Ciz() {
+      let a = Number(document.getElementById("d3-a").value), b = Number(document.getElementById("d3-b").value);
+      if (b <= a) { b = a + 1; document.getElementById("d3-b").value = b; }
+      document.getElementById("d3-a-yazi").textContent = a;
+      document.getElementById("d3-b-yazi").textContent = b;
+      g3.temizle();
+      g3.dogru(inen, { anim: false, sinif: "soluk" });
+      g3.cizgi(a, inen(a), b, inen(b), "aralik-cizgi");
+      g3.cizgi(a, 0, b, 0, "tanim-cizgi");
+      g3.nokta(a, inen(a), { sinif: acikAralik ? "bos" : "dogru", etiket: "(" + a + ", " + sayi(inen(a)) + ")", etiketKonum: "sag-ust", anim: false, r: 10 });
+      g3.nokta(b, inen(b), { sinif: acikAralik ? "bos" : "", etiket: "(" + b + ", " + sayi(inen(b)) + ")", etiketKonum: "sol-alt", anim: false, r: 10 });
+      const ad = acikAralik ? "(" + a + ", " + b + ") açık aralığı" : "[" + a + ", " + b + "] kapalı aralığı";
+      document.getElementById("d3-sonuc").innerHTML = "<b>" + ad + "</b><br>" + (acikAralik
+        ? '<span class="neg-yazi">En büyük değer: yok</span> · <span class="neg-yazi">En küçük değer: yok</span>'
+        : '<span class="y-yazi">En büyük: K(' + a + ") = " + sayi(inen(a)) + ' (başta)</span><br><span class="x-yazi">En küçük: K(' + b + ") = " + sayi(inen(b)) + " (sonda)</span>");
+    }
+    ["d3-a", "d3-b"].forEach(function (id) { document.getElementById(id).addEventListener("input", d3Ciz); });
+    document.getElementById("d3-kapali").addEventListener("click", function () { acikAralik = false; this.classList.add("secili-dugme"); document.getElementById("d3-acik").classList.remove("secili-dugme"); d3Ciz(); });
+    document.getElementById("d3-acik").addEventListener("click", function () { acikAralik = true; this.classList.add("secili-dugme"); document.getElementById("d3-kapali").classList.remove("secili-dugme"); d3Ciz(); });
+    d3Ciz();
+    secenekKur("d3-s1", "d3-geri", [["K(4) = −2", false, "Bu en küçük değer. Asansör iniyor: en yüksekte ne zamandı?"], ["K(1) = 4", true], ["K(3) = 0", false, "K(3) = 0 aralığın ortasında. Başa bak."], ["Yoktur", false, "Kapalı aralıkta uçlar dahil."]], function () {
+      geriYaz("d3-geri", "Doğru! Azalan makinede en büyük değer aralığın başında: K(1) = 4.", true);
+      document.getElementById("d3-s2-metin").hidden = false;
+      document.getElementById("d3-s2").hidden = false;
+    });
+    secenekKur("d3-s2", "d3-geri", [["K(1) = 4", false, "Bu en büyük değerdi."], ["K(4) = −2", true], ["0", false, "Asansör 0'dan da aşağı, bodruma iniyor."]], function () {
+      geriYaz("d3-geri", "Doğru! En küçük değer sonda: K(4) = −2, yani bodrum 2. kat.", true);
+      document.getElementById("d3-aciklama").hidden = false;
+      Ilerleme.xpEkle(10);
+      Bolum.tamam();
+    });
+
+    /* ---------- ADIM 4: PARÇALI FONKSİYON ----------
+       3 zaman aralığı, her biri için 4 kural kartından doğrusu seçilir; doğru seçim o parçayı grafiğe çizer. */
+    const g4 = new Grafik(document.getElementById("g4"), { xMin: 0, xMax: 10, yMin: -10, yMax: 10, birim: 40, birimY: 18, etiketAdimY: 2, izle: false });
+    g4.yazi(0.3, 8.6, "sıcaklık (°C)", "mor-yazi");
+    const PARCALAR = [
+      { aralik: "0 ≤ x < 4", olay: "Buz ısınıyor (−8'den 0'a, dakikada +2)", dogru: 0, cizim: [0, -8, 4, 0, "negatif-cizgi"] },
+      { aralik: "4 ≤ x < 7", olay: "Buz eriyor, sıcaklık değişmiyor", dogru: 1, cizim: [4, 0, 7, 0, "sabit-cizgi"] },
+      { aralik: "7 ≤ x ≤ 10", olay: "Su ısınıyor (0'dan 9'a, dakikada +3)", dogru: 2, cizim: [7, 0, 10, 9, "pozitif-cizgi"] }
+    ];
+    const KURAL_KARTLARI = ["2x − 8", "0", "3x − 21", "−2x + 8"];
+    let parcaBitti = 0;
+    PARCALAR.forEach(function (p, i) {
+      const kutu = document.createElement("div");
+      kutu.className = "parca-kutu";
+      kutu.innerHTML = "<b>" + p.aralik + "</b><span class=\"soluk\">" + p.olay + "</span><div class=\"parca-secim\"></div>";
+      KURAL_KARTLARI.forEach(function (k, j) {
+        const b = document.createElement("button");
+        b.className = "kural-cip"; b.textContent = k;
+        b.addEventListener("click", function () {
+          if (kutu.classList.contains("tamam")) return;
+          if (j === p.dogru) {
+            kutu.classList.add("tamam"); b.classList.add("dogru");
+            const c = p.cizim; g4.cizgi(c[0], c[1], c[2], c[3], c[4]);
+            parcaBitti++;
+            geriYaz("d4-geri", p.aralik + " için kural " + k + ". " + (j === 2 ? "Kontrol: 3 · 7 − 21 = 0 (eridiği anda 0 °C), 3 · 10 − 21 = 9." : (j === 0 ? "Kontrol: 2 · 0 − 8 = −8, 2 · 4 − 8 = 0." : "Her dakikada çıktı 0: sabit fonksiyon parçası.")), true);
+            if (parcaBitti === 3) { document.getElementById("d4-aciklama").hidden = false; document.getElementById("d4-soru").hidden = false; }
+          } else {
+            b.classList.add("yanlis"); b.disabled = true;
+            geriYaz("d4-geri", p.aralik + " için " + k + " olmaz. " + (j === 3 ? "−2x + 8 azalan, ama sıcaklık hiç düşmüyor." : "Aralığın başında ve sonunda sıcaklık kaç olmalı? Kuralı o sayılarla dene."), false);
+          }
+        });
+        kutu.querySelector(".parca-secim").appendChild(b);
+      });
+      document.getElementById("d4-parcalar").appendChild(kutu);
+    });
+    secenekKur("d4-secenekler", "d4-geri", [["8 · 2 − 8 = 8", false, "8, hangi aralıkta? 7 ≤ x ≤ 10. O satırın kuralını kullan."], ["0", false, "8. dakikada buz çoktan erimişti."], ["3 · 8 − 21 = 3", true], ["−2 · 8 + 8 = −8", false, "Bu kural tabloda yok."]], function () {
+      geriYaz("d4-geri", "Doğru! 8, 7 ≤ x ≤ 10 aralığında. O satırın kuralı: 3 · 8 − 21 = 3 °C.", true);
+      Ilerleme.xpEkle(10);
+      Bolum.tamam();
+    });
+
+    /* ---------- ADIM 5: KELİME KİLİDİ ---------- */
+    gorununce(5, function () { Bolum.tamam(); });
+
+    /* ---------- ADIM 6: KANIT ---------- */
+    function d6Ciz() {
+      const x = Number(document.getElementById("d6-x").value), y = 2 * x - 4;
+      document.getElementById("d6-x-yazi").textContent = sayi(x);
+      document.getElementById("d6-rozet").textContent = "K(" + sayi(x) + ") = 2 · " + (x < 0 ? "(" + sayi(x) + ")" : sayi(x)) + " − 4 = " + sayi(y) + " → eksi";
+    }
+    document.getElementById("d6-x").addEventListener("input", d6Ciz);
+    d6Ciz();
+    const ISPAT = [
+      "x, 2'den küçük herhangi bir sayı olsun: x < 2.",
+      "İki tarafı 2 ile çarpalım: 2x < 4. (Pozitif sayıyla çarpınca yön değişmez.)",
+      "İki taraftan 4 çıkaralım: 2x − 4 < 0.",
+      "Yani 2'den küçük her x için K(x) eksidir."
+    ];
+    let ispatSira = 0;
+    const merdiven = document.getElementById("d6-merdiven");
+    ISPAT.forEach(function (m, i) { const li = document.createElement("li"); li.className = "bos-basamak"; li.textContent = (i + 1) + ". adım…"; merdiven.appendChild(li); });
+    ISPAT.map(function (m, i) { return i; }).sort(function () { return Math.random() - 0.5; }).forEach(function (i) {
+      const b = document.createElement("button");
+      b.className = "ispat-karti"; b.textContent = ISPAT[i];
+      b.addEventListener("click", function () {
+        if (i === ispatSira) {
+          const li = merdiven.children[i];
+          li.className = "dolu-basamak"; li.textContent = ISPAT[i];
+          b.remove(); ispatSira++;
+          if (typeof gsap !== "undefined") gsap.from(li, { opacity: 0, x: -20, duration: 0.35 });
+          if (ispatSira === ISPAT.length) {
+            geriYaz("d6-geri", "Kanıt tamam! Tek tek denemeden, 2'den küçük bütün sayılar için gösterdik.", true);
+            Ilerleme.xpEkle(15); Bolum.tamam();
+          } else geriYaz("d6-geri", "Doğru adım!", true);
+        } else {
+          geriYaz("d6-geri", ispatSira === 0 ? "Önce hangi sayılardan söz ettiğimizi söylemeliyiz: “… olsun”." : "Bu adım daha sonra gelir. Bir önceki satırdan ne çıkıyor?", false);
+          if (typeof gsap !== "undefined") gsap.fromTo(b, { x: -6 }, { x: 0, duration: 0.4, ease: "elastic.out(1, 0.3)" });
+        }
+      });
+      document.getElementById("d6-kartlar").appendChild(b);
+    });
+
+    /* ---------- ADIM 7: SORULAR ---------- */
+    const SORULAR_4 = [
+      { soru: "f(x) = 3x − 12 fonksiyonunun sıfırı kaçtır?", secenekler: ["−4", "4", "12", "−12"], dogru: 1,
+        aciklama: "3x − 12 = 0 → 3x = 12 → x = 4.", ipucu: "Çıktıyı 0 yap ve x'i bul." },
+      { soru: "f(x) = −2x + 6 için x, 3'ten büyükken f(x)'in işareti nedir?", secenekler: ["Pozitif", "Negatif", "Sıfır", "Bazen pozitif bazen negatif"], dogru: 1,
+        aciklama: "Sıfır x = 3. a = −2 negatif (azalan): sıfırın sağında işaret −.", ipucu: "İnen asansörü hatırla." },
+      { soru: "f(x) = 2x − 8'in işaret tablosunda x < 4 için hangi işaret yazılır?", secenekler: ["+", "−", "0", "Yazılmaz"], dogru: 1,
+        aciklama: "a = 2 pozitif (artan): sıfırın (x = 4) solunda −. Örnek: f(0) = −8.", ipucu: "Sıfırın solundan bir sayı dene." },
+      { soru: "f(x) = −x + 5, [1, 4] kapalı aralığında en büyük değeri kaçtır?", secenekler: ["1", "4", "5", "Yoktur"], dogru: 1,
+        aciklama: "Azalan fonksiyon: en büyük değer başta. f(1) = −1 + 5 = 4.", ipucu: "Azalanda en büyük değer aralığın hangi ucunda?" },
+      { soru: "f(x) = −3x + 1 fonksiyonunun (0, 2) açık aralığındaki en küçük değeri nedir?", secenekler: ["−5", "1", "0", "Yoktur"], dogru: 3,
+        aciklama: "Uçlar dahil değil. f(2) = −5'e istediğin kadar yaklaşırsın ama ulaşamazsın: en küçük değer yoktur.", ipucu: "( ) parantez ne demekti?" },
+      { soru: 'Buz deneyinin parçalı fonksiyonu:<span class="parcali-yazi" style="margin:10px 0"><span class="parcali-ad">T(x) =</span><span class="parcali-parantez"><span>2x − 8, &nbsp; 0 ≤ x &lt; 4 ise</span><span>0, &nbsp; 4 ≤ x &lt; 7 ise (buz eriyor, sıcaklık sabit)</span><span>3x − 21, &nbsp; 7 ≤ x ≤ 10 ise</span></span></span>T(5) kaçtır?', secenekler: ["2", "0", "−6", "−3"], dogru: 1,
+        aciklama: "5, 4 ≤ x < 7 aralığında. O satırın kuralı 0: T(5) = 0.", ipucu: "Önce 5'in hangi aralıkta olduğuna bak." }
+    ];
+    Bolum.sorular(document.getElementById("sorular"), SORULAR_4, function (dogruSayisi) {
+      Ilerleme.durakBitir(4);
+      document.getElementById("madalya-ikon").innerHTML = ODUL.ikon;
+      document.getElementById("bitis-yazi").textContent = SORULAR_4.length + " sorunun " + dogruSayisi + " tanesini ilk denemede bildin. Işık Anahtarı oyunu açıldı: Lambayı tam sıfır anında yak!";
+      Bolum.ac(document.querySelectorAll(".adim").length - 1);
+      konfeti();
+    });
+    function konfeti() {
+      const renkler = ["#7C5CFA", "#4F8CFF", "#22B3A6", "#3DD68C", "#F5A524", "#FF8FC7"];
+      for (let i = 0; i < 60; i++) {
+        const p = document.createElement("span");
+        p.className = "konfeti"; p.style.left = Math.random() * 100 + "vw";
+        p.style.background = renkler[i % renkler.length]; p.style.animationDelay = Math.random() * 0.8 + "s";
+        document.body.appendChild(p);
+        setTimeout(function () { p.remove(); }, 3600);
+      }
+    }
+    Bolum.baslat();
   </script>
 </body>
 </html>

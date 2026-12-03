@@ -1,35 +1,750 @@
 <!DOCTYPE html>
-<!-- GEÇİCİ SAYFA: "Durak 2 · Ayna makinesi" henüz yapılmadı. Yapılınca bu dosyanın tamamı değişecek. -->
+<!-- DURAK 2 · AYNA MAKİNESİ
+     Kazanım: MAT.9.2.1.a, b, h — f(x) = x doğrusal referans fonksiyonu: tanım kümesi, görüntü kümesi,
+              işaret, artanlık, maksimum-minimum (kapalı ve açık aralık), sıfır, bire birlik; artanlığın ispatı.
+              (9. sınıfta örtenlik ve teklik-çiftlik anlatılmaz.)
+     Akış: Hikâye · 1 Ayna makinesini çalıştır · 2 Kelime kilidi · 3 Artan mı? · 4 İşaret ve sıfır
+           5 En büyük, en küçük · 6 Bire bir · 7 Kanıt (a, b ile) · 8 Sorular -->
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Durak 2 · Ayna makinesi · Makine Şehri</title>
   <link rel="stylesheet" href="../css/tema.css">
+  <link rel="stylesheet" href="../css/bolum.css">
 </head>
 <body>
   <header class="ust-bar">
     <a class="logo" href="../index.html">Makine <span>Şehri</span></a>
-    <div class="rozetler"><span class="cip odul" id="xp">0</span><span class="cip" id="seri">Seri: 0 gün</span><span class="cip" id="rozet">Rozet: 0 / 4</span></div>
-  </header>
-  <main class="kapsayici">
-    <div class="kart" style="display:flex;flex-direction:column;gap:16px;max-width:640px">
-      <span class="cip" style="align-self:flex-start">Yapım aşamasında</span>
-      <h1>Durak 2 · Ayna makinesi</h1>
-      <p class="soluk">Bu sayfa henüz yapılmadı.</p>
-      <div style="display:flex;gap:12px;flex-wrap:wrap">
-        <a class="dugme ikincil" href="../index.html" style="text-decoration:none;display:inline-flex;align-items:center">Haritaya dön</a>
-        <button class="dugme" id="test-bitir">Test: bu durağı bitir</button>
-      </div>
+    <div class="rozetler">
+      <span class="cip odul" id="xp">0</span>
+      <span class="cip" id="seri">Seri: 0 gün</span>
+      <span class="cip" id="rozet">Rozet: 0 / 4</span>
     </div>
+  </header>
+
+  <main class="kapsayici">
+    <div class="bolum-ust">
+      <div>
+        <p class="soluk" id="adim-yazi"></p>
+        <h1>Durak 2 · Ayna makinesi</h1>
+      </div>
+      <div class="adim-noktalari" id="adim-noktalari"></div>
+    </div>
+
+    <!-- ============ GİRİŞ: HİKÂYE (numarasız) ============ -->
+    <section class="adim ek" data-baslik="Başlamadan önce izle">
+      <div class="kart hikaye">
+        <div class="hk-sahne">
+          <svg class="hikaye-sahne" id="hk-svg" viewBox="0 0 640 360" role="img" aria-label="Ayna ve fotokopi makinesi animasyonu">
+            <!-- Sahne 1: Ayna -->
+            <g id="hk-ayna" opacity="0">
+              <rect x="316" y="40" width="8" height="280" rx="4" fill="#4F8CFF"/>
+              <text x="320" y="345" text-anchor="middle" class="hk-etiket">AYNA</text>
+              <g id="hk-kisi">
+                <circle cx="230" cy="120" r="28" fill="#F5A524"/>
+                <rect x="204" y="156" width="52" height="90" rx="20" fill="#7C5CFA"/>
+                <rect x="252" y="170" width="44" height="14" rx="7" fill="#7C5CFA" id="hk-kol"/>
+              </g>
+              <g id="hk-yansima" opacity=".55" transform="translate(640 0) scale(-1 1)">
+                <circle cx="230" cy="120" r="28" fill="#F5A524"/>
+                <rect x="204" y="156" width="52" height="90" rx="20" fill="#7C5CFA"/>
+                <rect x="252" y="170" width="44" height="14" rx="7" fill="#7C5CFA" id="hk-kol2"/>
+              </g>
+            </g>
+            <!-- Sahne 2: Fotokopi -->
+            <g id="hk-fotokopi" opacity="0">
+              <g id="hk-kagit1"><rect x="80" y="150" width="90" height="110" rx="8" fill="#FFFFFF" stroke="#C9CFE4" stroke-width="3"/><text x="125" y="222" text-anchor="middle" class="hk-kagit">7</text></g>
+              <rect x="230" y="120" width="180" height="140" rx="22" fill="url(#hk2-mor)"/>
+              <rect x="250" y="100" width="140" height="26" rx="8" fill="#1B2559"/>
+              <rect x="410" y="210" width="80" height="12" rx="6" fill="#C9CFE4"/>
+              <g id="hk-kagit2" opacity="0"><rect x="440" y="140" width="90" height="110" rx="8" fill="#FFFFFF" stroke="#22B3A6" stroke-width="3"/><text x="485" y="212" text-anchor="middle" class="hk-kagit">7</text></g>
+            </g>
+            <defs><linearGradient id="hk2-mor" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--vurgu)"/><stop offset="1" style="stop-color:var(--vurgu2)"/></linearGradient></defs>
+          </svg>
+          <div class="grafik-kutu" id="hk-grafik" style="display:none;max-width:480px"></div>
+        </div>
+        <p class="hikaye-altyazi" id="altyazi" aria-live="polite"></p>
+        <div class="satir" style="justify-content:space-between">
+          <div class="satir">
+            <button class="dugme ikincil" id="hk-tekrar">Tekrar izle</button>
+            <button class="dugme ikincil" id="hk-atla">Atla</button>
+          </div>
+          <button class="dugme ileri" disabled>Başla</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ADIM 1: AYNA MAKİNESİNİ ÇALIŞTIR ============ -->
+    <section class="adim" data-baslik="Ayna makinesini çalıştır">
+      <div class="kart">
+        <h2>Ayna makinesini çalıştır</h2>
+        <p class="yonerge">Bu makinenin kuralı <b class="formul">f(x) = x</b>: Ne girerse aynısı çıkar. Eksi sayılar ve ondalıklı sayılar da atabilirsin. Her çalıştırmada (girdi, çıktı) noktası grafiğe düşer. En az 4 farklı sayı at.</p>
+        <div class="sahne">
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div id="makine-1"></div>
+            <div class="sayi-dugmeleri" id="d1-dugmeler"></div>
+          </div>
+          <div class="grafik-kutu" id="g1"></div>
+        </div>
+        <div id="d1-soru" hidden>
+          <p class="soru-metni" style="margin-bottom:12px">Bütün noktalarda ortak olan ne?</p>
+          <div class="secenekler" id="d1-secenekler"></div>
+        </div>
+        <p class="geri-bildirim" id="d1-geri" role="status"></p>
+        <div class="aciklama-karti" id="d1-aciklama" hidden>
+          <h3>Ayna makinesinin grafiği</h3>
+          <p>Girdi ile çıktı hep eşit olduğu için her noktada <b>x = y</b>. Bu noktalar, eksenlerin tam ortasından geçen çapraz bir doğru oluşturur. Doğru, x ekseniyle 45 derecelik açı yapar ve orijinden geçer.</p>
+          <p>Bu doğrunun kuralı <b>f(x) = x</b>, yani <b>y = x</b>.</p>
+        </div>
+        <button class="dugme ileri" disabled>Devam</button>
+      </div>
+    </section>
+
+    <!-- ============ ADIM 2: KELİME KİLİDİ ============ -->
+    <section class="adim" data-baslik="Kelime kilidi">
+      <div class="kart kilit-karti">
+        <span class="kilit-rozet">Kelime kilidi açıldı</span>
+        <h2 class="kilit-kelime">Referans fonksiyon</h2>
+        <p class="yonerge">Ayna makinesi basit ama çok önemli. Durak 3'te diğer bütün doğrusal makineleri, bu makinenin ayarlarıyla oynayarak elde edeceğiz.</p>
+        <div class="renkli-sozluk iki-sutun">
+          <div class="rs mor"><b>Referans fonksiyon</b><span><i>Kelime anlamı:</i> Referans, ölçü olarak başvurulan şey demek. Bir tarifte “1 su bardağı” ölçüsü gibi.</span><span><i>Matematikte:</i> <b>f(x) = x</b> doğrusal referans fonksiyondur. Diğer doğruları buna göre anlatırız.</span></div>
+          <div class="rs mavi"><b>Gerçek sayılar (ℝ)</b><span><i>Günlük dille:</i> Sayı doğrusundaki her nokta: −3, 0, 2,5, ½ hepsi gerçek sayıdır.</span><span><i>Matematikte:</i> Bütün gerçek sayıların kümesi <b>ℝ</b> harfiyle gösterilir.</span></div>
+          <div class="rs turkuaz"><b>Tanım kümesi</b><span><i>Günlük hayatta:</i> Bir otomatın kabul ettiği paralar.</span><span><i>Matematikte:</i> Makineye girebilecek bütün sayılar. f(x) = x için <b>bütün gerçek sayılar (ℝ)</b>. Grafikte x ekseninde kapladığı yer.</span></div>
+          <div class="rs pembe"><b>Görüntü kümesi</b><span><i>Günlük hayatta:</i> Otomattan çıkabilecek bütün ürünler.</span><span><i>Matematikte:</i> Makineden çıkabilecek bütün sayılar. f(x) = x için yine <b>ℝ</b>, çünkü her sayı kendisi olarak çıkabilir. Grafikte y ekseninde kapladığı yer.</span></div>
+        </div>
+        <div class="sahne">
+          <div class="grafik-kutu" id="g2" style="max-width:440px"></div>
+          <p class="bilgi">Doğru, iki yönde de durmadan uzar. Bu yüzden x ekseninin tamamını (tanım kümesi: ℝ) ve y ekseninin tamamını (görüntü kümesi: ℝ) kaplar. Grafikte turkuaz ve mor kalın çizgiler bunu gösteriyor.</p>
+        </div>
+        <button class="dugme ileri" disabled>Devam</button>
+      </div>
+    </section>
+
+    <!-- ============ ADIM 3: ARTAN MI? ============ -->
+    <section class="adim" data-baslik="Artan mı?">
+      <div class="kart">
+        <h2>Artan mı, azalan mı?</h2>
+        <p class="yonerge">Günlük hayatta: Yokuş yukarı yürürken ileri gittikçe yükselirsin. Grafiklerde de “ileri” soldan sağa demektir. Sürgüyü kaydırarak doğru üzerinde yürü, x büyüdükçe f(x)'e ne olduğuna bak.</p>
+        <div class="sahne">
+          <div class="grafik-kutu" id="g3"></div>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div class="surgu">
+              <label for="d3-x">Yürüyen noktanın x'i: <span id="d3-x-yazi">−3</span></label>
+              <input type="range" id="d3-x" min="-4" max="5" step="0.5" value="-3">
+            </div>
+            <div class="karsilastir tuttu">
+              <div><span class="soluk">x</span><b id="d3-xd">−3</b></div>
+              <div><span class="soluk">f(x)</span><b id="d3-fd">−3</b></div>
+            </div>
+            <div id="d3-soru">
+              <p class="soru-metni" style="margin-bottom:10px">Soldan sağa giderken (x büyüdükçe) f(x) ne oluyor?</p>
+              <div class="secenekler" id="d3-secenekler"></div>
+            </div>
+          </div>
+        </div>
+        <p class="geri-bildirim" id="d3-geri" role="status"></p>
+        <div class="aciklama-karti" id="d3-aciklama" hidden>
+          <h3>Artan fonksiyon</h3>
+          <p>x büyüdükçe f(x) de büyüyorsa fonksiyon <b>artandır</b>. Grafiği soldan sağa yokuş yukarı çıkar. f(x) = x artandır.</p>
+          <p class="soluk" style="margin:0">Tersi de var: x büyüdükçe f(x) küçülüyorsa fonksiyon <b>azalandır</b>, grafiği yokuş aşağı iner. Durak 3'te göreceksin.</p>
+        </div>
+        <button class="dugme ileri" disabled>Devam</button>
+      </div>
+    </section>
+
+    <!-- ============ ADIM 4: İŞARET VE SIFIR ============ -->
+    <section class="adim" data-baslik="İşaret ve sıfır">
+      <div class="kart">
+        <h2>Artı mı eksi mi? Sıfır nerede?</h2>
+        <p class="yonerge">Günlük hayatta: Termometrede 0'ın üstü artı, altı eksi sıcaklıktır. Fonksiyonda da çıktı (y) 0'dan büyükse <b>pozitif</b>, küçükse <b>negatif</b> deriz. Grafikte x ekseninin üstü pozitif, altı negatif bölgedir.</p>
+        <div class="sahne">
+          <div class="grafik-kutu" id="g4"></div>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div class="surgu">
+              <label for="d4-x">x: <span id="d4-x-yazi">2</span></label>
+              <input type="range" id="d4-x" min="-4" max="5" step="0.5" value="2">
+            </div>
+            <div class="isaret-rozet" id="d4-rozet">f(2) = 2 → pozitif</div>
+            <div>
+              <p class="soru-metni" style="margin-bottom:10px">1. f(x) = x hangi x değerlerinde negatiftir?</p>
+              <div class="secenekler" id="d4-secenekler"></div>
+            </div>
+            <div class="tahmin" id="d4-sifir" hidden>
+              <span>2. Makineye hangi sayıyı atarsan <b>0</b> çıkar?</span>
+              <input type="number" id="d4-sifir-kutu" aria-label="Cevabın">
+              <button class="dugme" id="d4-sifir-kontrol">Kontrol et</button>
+            </div>
+          </div>
+        </div>
+        <p class="geri-bildirim" id="d4-geri" role="status"></p>
+        <div class="aciklama-karti" id="d4-aciklama" hidden>
+          <h3>Fonksiyonun sıfırı ve işaret tablosu</h3>
+          <p>Çıktının 0 olduğu girdiye <b>fonksiyonun sıfırı</b> denir. Grafikte doğrunun <b>x eksenini kestiği yer</b>dir. f(x) = x için sıfır: <b>x = 0</b>.</p>
+          <p>Bunu bir tabloyla özetleriz, buna <b>işaret tablosu</b> denir:</p>
+          <table class="isaret-tablosu">
+            <tr><th>x</th><td>0'dan küçük</td><td class="sifir">0</td><td>0'dan büyük</td></tr>
+            <tr><th>f(x)</th><td class="neg">− (negatif)</td><td class="sifir">0</td><td class="poz">+ (pozitif)</td></tr>
+          </table>
+        </div>
+        <button class="dugme ileri" disabled>Devam</button>
+      </div>
+    </section>
+
+    <!-- ============ ADIM 5: EN BÜYÜK, EN KÜÇÜK ============ -->
+    <section class="adim" data-baslik="En büyük, en küçük">
+      <div class="kart">
+        <h2>En büyük ve en küçük değer</h2>
+        <p class="yonerge">Bir fonksiyonun en büyük ve en küçük değerini sorarken genelde bir <b>aralık</b> veririz: “Şu sayıdan şu sayıya kadar bak.” Burada önemli bir soru var: Aralığın <b>uçları</b>, yani başladığı ve bittiği sayı, aralığa dahil mi?</p>
+
+        <!-- 5a: Uçlar dahil mi? Günlük hayattan -->
+        <h3>Önce günlük hayattan: Uçlar dahil mi?</h3>
+        <div class="taksiler">
+          <div class="rs turkuaz"><b>“12 yaş ve altı çocuklar indirimli”</b><span>12 yaşındaki çocuk indirim alır mı? <b>Evet.</b> 12 sınırın kendisi ama sınır <b>dahil</b>.</span></div>
+          <div class="rs pembe"><b>“12 yaşından küçük çocuklar indirimli”</b><span>12 yaşındaki çocuk indirim alır mı? <b>Hayır.</b> 11 yaş alır, 11,5 yaş alır ama 12 <b>dahil değil</b>.</span></div>
+        </div>
+        <p class="yonerge">Matematikte bu farkı parantezle gösteririz. Sayı doğrusunda da noktanın içi dolu ya da boş çizilir:</p>
+        <div class="taksiler">
+          <div class="rs mor"><b>[−2, 3] · köşeli parantez · kapalı aralık</b>
+            <svg viewBox="0 0 320 70" class="sayi-dogrusu" aria-label="Kapalı aralık sayı doğrusu"><line x1="10" y1="35" x2="310" y2="35" class="sd-eksen"/><line x1="70" y1="35" x2="250" y2="35" class="sd-aralik"/><circle cx="70" cy="35" r="9" class="sd-dolu"/><circle cx="250" cy="35" r="9" class="sd-dolu"/><text x="70" y="66" text-anchor="middle">−2</text><text x="250" y="66" text-anchor="middle">3</text></svg>
+            <span>−2 ve 3 <b>içeride</b>. Nokta içi <b>dolu</b>: “Bu sayı da var.”</span></div>
+          <div class="rs pembe"><b>(−2, 3) · normal parantez · açık aralık</b>
+            <svg viewBox="0 0 320 70" class="sayi-dogrusu" aria-label="Açık aralık sayı doğrusu"><line x1="10" y1="35" x2="310" y2="35" class="sd-eksen"/><line x1="70" y1="35" x2="250" y2="35" class="sd-aralik pembe"/><circle cx="70" cy="35" r="9" class="sd-bos"/><circle cx="250" cy="35" r="9" class="sd-bos"/><text x="70" y="66" text-anchor="middle">−2</text><text x="250" y="66" text-anchor="middle">3</text></svg>
+            <span>−2 ve 3 <b>dışarıda</b>, aradaki her şey içeride (2,9 gibi). Nokta içi <b>boş</b>: “Buraya kadar ama bu sayı yok.”</span></div>
+        </div>
+        <div class="soru-blok">
+          <p class="soru-metni">Küçük bir kontrol: <b>(−2, 3)</b> aralığında 3 sayısı var mı?</p>
+          <div class="secenekler yan" id="d5-s0"></div>
+        </div>
+
+        <!-- 5b: Grafikte dene (kontrol sorusundan sonra açılır) -->
+        <div id="d5-grafik-bolumu" hidden style="display:flex;flex-direction:column;gap:18px">
+          <h3>Şimdi grafikte dene</h3>
+          <p class="yonerge" style="margin:0">Aralığın başını ve sonunu ayarla. f(x) = x'in o aralıktaki en küçük ve en büyük çıktısına bak. Sonra “Uçlar dahil değil” düğmesine bas ve neyin değiştiğini gör.</p>
+          <div class="sahne">
+            <div class="grafik-kutu" id="g5"></div>
+            <div style="display:flex;flex-direction:column;gap:14px">
+              <div class="surgu"><label for="d5-a">Aralığın başı: <span id="d5-a-yazi">−2</span></label><input type="range" id="d5-a" min="-4" max="4" value="-2"></div>
+              <div class="surgu"><label for="d5-b">Aralığın sonu: <span id="d5-b-yazi">3</span></label><input type="range" id="d5-b" min="-3" max="5" value="3"></div>
+              <div class="satir">
+                <button class="dugme ikincil secili-dugme" id="d5-kapali">Uçlar dahil [ ]</button>
+                <button class="dugme ikincil" id="d5-acik">Uçlar dahil değil ( )</button>
+              </div>
+              <div class="minmax" id="d5-sonuc"></div>
+              <div class="yaklas" id="d5-yaklas" hidden>
+                <p style="margin:0"><b>En büyük değeri bulmaya çalışalım.</b> Sonuna en yakın sayıyı seçmeye çalış:</p>
+                <div class="yaklas-sayi" id="d5-yaklas-sayi"></div>
+                <button class="dugme ikincil" id="d5-yaklas-dugme">Daha da yaklaş</button>
+                <p class="soluk" id="d5-yaklas-yazi" style="margin:0"></p>
+              </div>
+            </div>
+          </div>
+          <div class="soru-blok">
+            <p class="soru-metni">1. f(x) = x, <b>[−2, 3]</b> kapalı aralığında en büyük değeri kaçtır?</p>
+            <div class="secenekler yan" id="d5-s1"></div>
+            <p class="soru-metni" id="d5-s2-metin" hidden>2. Peki <b>(−2, 3)</b> açık aralığında en büyük değer?</p>
+            <div class="secenekler yan" id="d5-s2" hidden></div>
+          </div>
+        </div>
+        <p class="geri-bildirim" id="d5-geri" role="status"></p>
+        <div class="aciklama-karti" id="d5-aciklama" hidden>
+          <h3>Özet</h3>
+          <p><b>Kapalı aralıkta</b> [ ] uçlar dahil: f(x) = x'in en küçük değeri başlangıçta, en büyük değeri sonda.</p>
+          <p><b>Açık aralıkta</b> ( ) uçlar dahil değil: 3'e istediğin kadar yaklaşırsın (2,9 · 2,99 · 2,999…) ama 3'e hiç ulaşamazsın. Hangi sayıyı söylersen söyle ondan büyüğü vardır, bu yüzden en büyük değer <b>yoktur</b>. En küçük değer için de aynısı geçerli.</p>
+          <p class="soluk" style="margin:0">f(x) = x bütün gerçek sayılarda da en büyük ya da en küçük değere sahip değildir: Doğru iki yönde de durmadan uzar.</p>
+        </div>
+        <button class="dugme ileri" disabled>Devam</button>
+      </div>
+    </section>
+    <!-- ============ ADIM 6: BİRE BİR ============ -->
+    <section class="adim" data-baslik="Bire bir">
+      <div class="kart">
+        <h2>Bire bir mi?</h2>
+        <div class="taksiler">
+          <div class="rs turkuaz"><b>Okul numarası</b><span>Her öğrencinin tek numarası var ve iki öğrencinin numarası asla aynı değil. Numarayı söylersen öğrenciyi bulursun.</span></div>
+          <div class="rs pembe"><b>Doğum ayı</b><span>İki farklı öğrenci aynı ayda doğmuş olabilir. “Mart” dersen hangi öğrenci olduğunu bilemezsin.</span></div>
+        </div>
+        <p class="yonerge">Okul numarası gibi çalışan fonksiyonlara <b>bire bir</b> denir: <b>Farklı girdiler hep farklı çıktı verir.</b> Bunu grafikte test etmenin kolay bir yolu var: Yatay bir çizgiyi yukarı aşağı kaydır. Çizgi grafiğe hep <b>en fazla bir kez</b> değiyorsa fonksiyon bire birdir.</p>
+        <div class="sahne">
+          <div class="grafik-kutu" id="g6"></div>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div class="surgu"><label for="d6-y">Yatay çizginin yüksekliği: <span id="d6-y-yazi">2</span></label><input type="range" id="d6-y" min="-4" max="5" step="0.5" value="2"></div>
+            <div class="isaret-rozet" id="d6-rozet"></div>
+            <div>
+              <p class="soru-metni" style="margin-bottom:10px">Hangisi bire bir eşlemedir?</p>
+              <div class="secenekler" id="d6-secenekler"></div>
+            </div>
+          </div>
+        </div>
+        <p class="geri-bildirim" id="d6-geri" role="status"></p>
+        <button class="dugme ileri" disabled>Devam</button>
+      </div>
+    </section>
+
+    <!-- ============ ADIM 7: KANIT ============ -->
+    <section class="adim" data-baslik="Kanıt">
+      <div class="kart">
+        <h2>f(x) = x gerçekten artan mı? Kanıtlayalım</h2>
+        <p class="yonerge">Birkaç sayıyla denemek iyi bir başlangıç. Ama sonsuz tane sayı var, hepsini tek tek deneyemeyiz. Bunun yerine sayılara <b>a</b> ve <b>b</b> gibi harflerle isim veririz. Harf, herhangi bir sayının yerini tutar: Bir formdaki “Ad: ____” boşluğu gibi, oraya her isim yazılabilir. Harflerle gösterdiğimiz şey her sayı için doğru olur. Buna <b>ispat</b> denir.</p>
+        <div class="sahne">
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <h3>1. Önce sayılarla dene</h3>
+            <div class="surgu"><label for="d7-x1">Küçük sayı (a): <span id="d7-x1-yazi">−1</span></label><input type="range" id="d7-x1" min="-4" max="4" step="0.5" value="-1"></div>
+            <div class="surgu"><label for="d7-x2">Büyük sayı (b): <span id="d7-x2-yazi">2</span></label><input type="range" id="d7-x2" min="-4" max="4" step="0.5" value="2"></div>
+            <div class="karsilastir tuttu" id="d7-kiyas">
+              <div><span class="soluk">f(a)</span><b id="d7-f1">−1</b></div>
+              <div><span class="soluk">f(b)</span><b id="d7-f2">2</b></div>
+            </div>
+            <p class="geri-bildirim dogru" id="d7-yorum" style="margin:0"></p>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <h3>2. Sonra harflerle göster</h3>
+            <p class="soluk" style="margin:0">Aşağıdaki kartlara doğru sırayla tıkla. Kanıt merdiveni yukarıdan aşağı dolacak.</p>
+            <ol class="ispat-merdiveni" id="d7-merdiven"></ol>
+            <div class="ispat-kartlari" id="d7-kartlar"></div>
+          </div>
+        </div>
+        <p class="geri-bildirim" id="d7-geri" role="status"></p>
+        <button class="dugme ileri" disabled>Devam</button>
+      </div>
+    </section>
+    <!-- ============ ADIM 8: SORULAR ============ -->
+    <section class="adim" data-baslik="Sorular">
+      <div class="kart" id="sorular"></div>
+    </section>
+
+    <!-- ============ BİTİŞ ============ -->
+    <section class="adim ek son" data-baslik="Durak tamamlandı">
+      <div class="kart bitis">
+        <div class="madalya" aria-hidden="true"><span id="madalya-ikon"></span></div>
+        <h2>Durak 2 tamamlandı!</h2>
+        <p class="yonerge" id="bitis-yazi"></p>
+        <div class="satir" style="justify-content:center">
+          <a class="dugme ikincil" href="../oyunlar/eslestirme.html" style="text-decoration:none;display:inline-flex;align-items:center">Oyunlara başla: Eşini Bul</a>
+          <a class="dugme" href="../index.html" style="text-decoration:none;display:inline-flex;align-items:center">Haritaya dön</a>
+        </div>
+      </div>
+    </section>
   </main>
+
+  <script src="../lib/gsap.min.js"></script>
   <script src="../js/veri.js"></script>
   <script src="../js/ilerleme.js"></script>
+  <script src="../js/makine.js"></script>
+  <script src="../js/grafik.js"></script>
+  <script src="../js/bolum.js"></script>
   <script>
-    document.getElementById("test-bitir").addEventListener("click", function () {
-      Ilerleme.durakBitir(2);
-      location.href = "../index.html";
+    function ayna(x) { return x; }
+    // Sayıyı Türkçe yazar: eksi işareti uzun, ondalık ayırıcı virgül
+    function sayi(n) { return (n < 0 ? "−" : "") + String(Math.abs(n)).replace(".", ","); }
+    const ALAN = { xMin: -4, xMax: 5, yMin: -4, yMax: 5, birim: 46, renkliEksen: true };
+
+    // Bir adım görünür olduğunda bir kez çalışacak kodu bağlar
+    function gorununce(sira, is) {
+      const adim = document.querySelectorAll(".adim")[sira];
+      const gozcu = new MutationObserver(function () {
+        if (!adim.classList.contains("gorunur")) return;
+        gozcu.disconnect();
+        is();
+      });
+      gozcu.observe(adim, { attributes: true });
+    }
+    // Seçenek düğmeleri kurar. secenekler: [metin, doğru mu, yanlışsa açıklama]
+    function secenekKur(kapId, secenekler, dogruysa) {
+      const kap = document.getElementById(kapId);
+      let bitti = false;
+      secenekler.forEach(function (s, i) {
+        const b = document.createElement("button");
+        b.className = "secenek";
+        b.innerHTML = '<span class="harf">' + "ABCD"[i] + "</span>" + s[0];
+        b.addEventListener("click", function () {
+          if (bitti) return;
+          if (s[1]) { bitti = true; b.classList.add("dogru"); dogruysa(); }
+          else { b.classList.add("yanlis"); b.disabled = true; if (s[2]) geriYaz(kap.dataset.geri, s[2], false); }
+        });
+        kap.appendChild(b);
+      });
+    }
+    function geriYaz(id, metin, dogru) {
+      const g = document.getElementById(id);
+      g.className = "geri-bildirim " + (dogru ? "dogru" : "yanlis");
+      g.textContent = metin;
+    }
+
+    /* ---------- GİRİŞ: HİKÂYE ----------
+       Ayna → fotokopi → ayna makinesi grafiği → referans fonksiyon. Her yazı en az 5 sn ekranda. */
+    const altyazi = document.getElementById("altyazi");
+    function yaz(m) { altyazi.textContent = m; }
+    const hkG = new Grafik(document.getElementById("hk-grafik"), Object.assign({}, ALAN, { izle: false }));
+    const HK_NOKTALAR = [[-3, -3], [-1, -1], [0, 0], [2, 2], [4, 4]];
+
+    function hikayeKur() {
+      const tl = gsap.timeline({ paused: true, onComplete: Bolum.tamam });
+      tl.call(function () {
+          hkG.temizle();
+          document.getElementById("hk-svg").style.display = "";
+          document.getElementById("hk-grafik").style.display = "none";
+          gsap.set(["#hk-ayna", "#hk-fotokopi", "#hk-kagit2"], { opacity: 0 });
+          gsap.set("#hk-kagit1", { x: 0, opacity: 1 });
+        })
+        // 1) Ayna
+        .call(yaz, ["Aynanın karşısına geçtin. Elini kaldırırsan, aynadaki görüntün de aynısını yapar."])
+        .to("#hk-ayna", { opacity: 1, duration: 0.8 })
+        .to(["#hk-kol", "#hk-kol2"], { rotation: -40, transformOrigin: "0% 50%", duration: 0.8, repeat: 3, yoyo: true }, "+=0.5")
+        .to({}, { duration: 2.5 })
+        .call(yaz, ["Ayna hiçbir şeyi değiştirmez: Ne gösterirsen, aynısını gösterir."])
+        .to({}, { duration: 5 })
+        .to("#hk-ayna", { opacity: 0, duration: 0.6 })
+        // 2) Fotokopi
+        .call(yaz, ["Fotokopi makinesi de öyle: Üzerinde 7 yazan bir kâğıt koyarsan, üzerinde 7 yazan bir kâğıt çıkar."])
+        .to("#hk-fotokopi", { opacity: 1, duration: 0.6 })
+        .to("#hk-kagit1", { x: 170, duration: 1.4, ease: "power2.inOut" }, "+=0.6")
+        .to("#hk-kagit1", { opacity: 0, duration: 0.3 })
+        .to("#hk-kagit2", { opacity: 1, duration: 0.5 }, "+=0.6")
+        .to({}, { duration: 3.5 })
+        // 3) Matematikteki karşılığı
+        .call(yaz, ["Matematikte de böyle bir makine var: Ne girerse aynısı çıkar. Kuralı f(x) = x. Biz ona ayna makinesi diyeceğiz."])
+        .to("#hk-fotokopi", { opacity: 0, duration: 0.6 }, "+=0.5")
+        .to({}, { duration: 5 })
+        .call(function () {
+          document.getElementById("hk-svg").style.display = "none";
+          document.getElementById("hk-grafik").style.display = "";
+        })
+        .call(yaz, ["Ayna makinesinin günlüğünü tutalım: −3 girer −3 çıkar, 2 girer 2 çıkar…"]);
+      HK_NOKTALAR.forEach(function (n) {
+        tl.call(function () { hkG.nokta(n[0], n[1], { etiket: "(" + sayi(n[0]) + ", " + sayi(n[1]) + ")" }); }, null, "+=0.9");
+      });
+      tl.to({}, { duration: 1.5 })
+        .call(yaz, ["Noktalar, eksenlerin tam ortasından geçen çapraz bir doğru üzerinde."])
+        .call(function () { hkG.dogru(ayna, { sure: 1.6 }); })
+        .to({}, { duration: 5 })
+        .call(yaz, ["Bu basit makine çok önemli: Diğer doğruları bu makinenin ayarlarıyla oynayarak elde edeceğiz. Bu yüzden ona referans fonksiyon denir."])
+        .to({}, { duration: 6.5 })
+        .call(yaz, ["Hadi ayna makinesini yakından tanıyalım!"]);
+      return tl;
+    }
+    let hikaye = null;
+    function hikayeSonHali() {
+      document.getElementById("hk-svg").style.display = "none";
+      document.getElementById("hk-grafik").style.display = "";
+      hkG.temizle();
+      HK_NOKTALAR.forEach(function (n) { hkG.nokta(n[0], n[1], { etiket: "(" + sayi(n[0]) + ", " + sayi(n[1]) + ")", anim: false }); });
+      hkG.dogru(ayna, { anim: false });
+      yaz("Hadi ayna makinesini yakından tanıyalım!");
+    }
+    if (typeof gsap !== "undefined") { hikaye = hikayeKur(); hikaye.play(); Bolum.hikayeKontrol(hikaye); }
+    else { hikayeSonHali(); Bolum.tamam(); }
+    document.getElementById("hk-tekrar").addEventListener("click", function () { if (hikaye) hikaye.restart(); });
+    document.getElementById("hk-atla").addEventListener("click", function () { if (hikaye) { hikaye.progress(1); hikayeSonHali(); } });
+
+    /* ---------- ADIM 1: AYNA MAKİNESİNİ ÇALIŞTIR ----------
+       Sayı at → nokta grafiğe düşer. 4 farklı nokta olunca soru gelir, doğru cevapta doğru çizilir. */
+    const makine1 = new Makine(document.getElementById("makine-1"), { kural: ayna, etiket: "x" });
+    const g1 = new Grafik(document.getElementById("g1"), ALAN);
+    const d1Noktalar = {};
+    [-3, -1, 0, 2, 4, 2.5].forEach(function (n) {
+      const b = document.createElement("button");
+      b.className = "sayi";
+      b.textContent = sayi(n);
+      b.style.width = "72px";
+      b.addEventListener("click", function () {
+        makine1.calistir(n).then(function (s) {
+          if (s === null) return;
+          b.classList.add("denendi");
+          if (d1Noktalar[n] === undefined) { d1Noktalar[n] = s; g1.nokta(n, s, { etiket: "(" + sayi(n) + ", " + sayi(s) + ")" }); }
+          if (Object.keys(d1Noktalar).length >= 4) document.getElementById("d1-soru").hidden = false;
+        });
+      });
+      document.getElementById("d1-dugmeler").appendChild(b);
     });
+    document.getElementById("d1-secenekler").dataset.geri = "d1-geri";
+    secenekKur("d1-secenekler", [
+      ["x ile y hep eşit", true],
+      ["y hep x'ten büyük", false, "Noktalara bak: (2, 2)'de y, x'ten büyük değil."],
+      ["y hep pozitif", false, "(−3, −3) noktasında y negatif."]
+    ], function () {
+      g1.dogru(ayna);
+      geriYaz("d1-geri", "Evet! Girdi ne ise çıktı o.", true);
+      document.getElementById("d1-aciklama").hidden = false;
+      Ilerleme.xpEkle(10);
+      Bolum.tamam();
+    });
+
+    /* ---------- ADIM 2: KELİME KİLİDİ ----------
+       Doğru çizilir, x ekseni (tanım kümesi) ve y ekseni (görüntü kümesi) kalın renkli çizgiyle vurgulanır. */
+    const g2 = new Grafik(document.getElementById("g2"), Object.assign({}, ALAN, { izle: false }));
+    gorununce(2, function () {
+      g2.dogru(ayna, { sure: 1 });
+      setTimeout(function () {
+        g2.cizgi(-4, 0, 5, 0, "tanim-cizgi");
+        g2.yazi(1.2, -1.5, "tanım kümesi: ℝ", "turkuaz-yazi");
+      }, 1100);
+      setTimeout(function () {
+        g2.cizgi(0, -4, 0, 5, "goruntu-cizgi");
+        g2.yazi(0.3, 4.4, "görüntü kümesi: ℝ", "mor-yazi");
+        Bolum.tamam();
+      }, 2000);
+    });
+
+    /* ---------- ADIM 3: ARTAN MI? ----------
+       Sürgüyle doğru üzerinde yürüyen nokta. Soru doğru cevaplanınca "Devam" açılır. */
+    const g3 = new Grafik(document.getElementById("g3"), Object.assign({}, ALAN, { izle: false }));
+    g3.dogru(ayna, { anim: false });
+    function d3Ciz() {
+      const x = Number(document.getElementById("d3-x").value);
+      document.getElementById("d3-x-yazi").textContent = sayi(x);
+      document.getElementById("d3-xd").textContent = sayi(x);
+      document.getElementById("d3-fd").textContent = sayi(x);
+      g3.temizle("noktalar"); g3.temizle("ust");
+      g3.cizgi(x, 0, x, x, "y-yol");
+      g3.nokta(x, x, { etiket: "(" + sayi(x) + ", " + sayi(x) + ")", anim: false, r: 11, etiketKonum: x > 2 ? "sol-ust" : "sag-ust" });
+    }
+    document.getElementById("d3-x").addEventListener("input", d3Ciz);
+    d3Ciz();
+    document.getElementById("d3-secenekler").dataset.geri = "d3-geri";
+    secenekKur("d3-secenekler", [
+      ["Büyüyor", true],
+      ["Küçülüyor", false, "Sürgüyü sağa kaydır ve f(x)'in sayısına bak."],
+      ["Hep aynı kalıyor", false, "Sürgüyü kaydırınca f(x)'in değeri değişiyor mu?"]
+    ], function () {
+      geriYaz("d3-geri", "Doğru! x büyüdükçe f(x) de büyüyor.", true);
+      document.getElementById("d3-aciklama").hidden = false;
+      Ilerleme.xpEkle(10);
+      Bolum.tamam();
+    });
+
+    /* ---------- ADIM 4: İŞARET VE SIFIR ----------
+       Doğrunun x ekseni üstündeki kısmı yeşil (pozitif), altındaki kısmı pembe (negatif).
+       Önce "hangi x'lerde negatif" sorusu, sonra "sıfır" sorusu. İkisi bitince "Devam" açılır. */
+    const g4 = new Grafik(document.getElementById("g4"), Object.assign({}, ALAN, { izle: false }));
+    g4.cizgi(-4, -4, 0, 0, "negatif-cizgi");
+    g4.cizgi(0, 0, 5, 5, "pozitif-cizgi");
+    g4.yazi(1.6, 3.7, "pozitif bölge", "yesil-yazi");
+    g4.yazi(-3.8, -3.2, "negatif bölge", "pembe-yazi");
+    const g4Ust = g4.katman.ust.innerHTML;   // sabit çizimleri sakla, sürgü değişince geri koy
+    function d4Ciz() {
+      const x = Number(document.getElementById("d4-x").value);
+      document.getElementById("d4-x-yazi").textContent = sayi(x);
+      const r = document.getElementById("d4-rozet");
+      const durum = x > 0 ? "pozitif" : (x < 0 ? "negatif" : "sıfır");
+      r.textContent = "f(" + sayi(x) + ") = " + sayi(x) + " → " + durum;
+      r.className = "isaret-rozet " + (x > 0 ? "poz" : (x < 0 ? "neg" : "sifir"));
+      g4.temizle("noktalar");
+      g4.nokta(x, x, { anim: false, r: 11, sinif: x > 0 ? "dogru" : (x < 0 ? "yanlis" : "") });
+    }
+    document.getElementById("d4-x").addEventListener("input", d4Ciz);
+    d4Ciz();
+    document.getElementById("d4-secenekler").dataset.geri = "d4-geri";
+    secenekKur("d4-secenekler", [
+      ["x 0'dan küçükken (x < 0)", true],
+      ["x 0'dan büyükken (x > 0)", false, "Sürgüyü sağa al: f(x) pozitif mi negatif mi?"],
+      ["Hiçbir zaman", false, "Sürgüyü sola, eksi sayılara kaydır."]
+    ], function () {
+      geriYaz("d4-geri", "Doğru! x negatifse f(x) = x de negatif.", true);
+      document.getElementById("d4-sifir").hidden = false;
+    });
+    document.getElementById("d4-sifir-kontrol").addEventListener("click", function () {
+      const v = document.getElementById("d4-sifir-kutu").value;
+      if (v !== "" && Number(v) === 0) {
+        geriYaz("d4-geri", "Doğru! 0 girerse 0 çıkar.", true);
+        g4.nokta(0, 0, { sinif: "dogru", etiket: "sıfır: x = 0", etiketKonum: "sag-alt", r: 12 });
+        document.getElementById("d4-aciklama").hidden = false;
+        Ilerleme.xpEkle(10);
+        Bolum.tamam();
+      } else {
+        geriYaz("d4-geri", "Ayna makinesi ne girerse aynısını verir. 0 çıkması için ne girmeli?", false);
+      }
+    });
+
+    /* ---------- ADIM 5: EN BÜYÜK, EN KÜÇÜK ----------
+       5a: Günlük hayat (indirim yaşı), parantez ve dolu/boş nokta, kontrol sorusu.
+       5b: Grafikte iki sürgüyle aralık. Açık aralıkta "Daha da yaklaş" düğmesi 2,9 → 2,99 → 2,999… gösterir.
+       Sonra kapalı aralık (3) ve açık aralık (yok) soruları. */
+    const g5 = new Grafik(document.getElementById("g5"), Object.assign({}, ALAN, { izle: false }));
+    let acikAralik = false, yaklasAdim = 0;
+    document.getElementById("d5-s0").dataset.geri = "d5-geri";
+    secenekKur("d5-s0", [
+      ["Evet, 3 var", false, "Normal parantez ( ) uçların dahil olmadığını söyler. “12 yaşından küçük” örneğindeki 12 gibi."],
+      ["Hayır, 3 yok", true]
+    ], function () {
+      geriYaz("d5-geri", "Doğru! (−2, 3) içinde 2,9 var, 2,99 var ama 3'ün kendisi yok.", true);
+      document.getElementById("d5-grafik-bolumu").hidden = false;
+    });
+    function d5Ciz() {
+      let a = Number(document.getElementById("d5-a").value), b = Number(document.getElementById("d5-b").value);
+      if (b <= a) { b = a + 1; document.getElementById("d5-b").value = b; }
+      document.getElementById("d5-a-yazi").textContent = sayi(a);
+      document.getElementById("d5-b-yazi").textContent = sayi(b);
+      g5.temizle();
+      g5.dogru(ayna, { anim: false, sinif: "soluk" });
+      g5.cizgi(a, a, b, b, "aralik-cizgi");
+      g5.cizgi(a, 0, b, 0, "tanim-cizgi");
+      g5.nokta(a, a, { sinif: acikAralik ? "bos" : "dogru", etiket: "(" + sayi(a) + ", " + sayi(a) + ")", etiketKonum: "sag-alt", anim: false, r: 10 });
+      g5.nokta(b, b, { sinif: acikAralik ? "bos" : "", etiket: "(" + sayi(b) + ", " + sayi(b) + ")", etiketKonum: "sol-ust", anim: false, r: 10 });
+      const ad = acikAralik ? "(" + sayi(a) + ", " + sayi(b) + ") açık aralığı" : "[" + sayi(a) + ", " + sayi(b) + "] kapalı aralığı";
+      document.getElementById("d5-sonuc").innerHTML = "<b>" + ad + "</b><br>" + (acikAralik
+        ? '<span class="neg-yazi">En küçük değer: yok</span> · <span class="neg-yazi">En büyük değer: yok</span><br><span class="soluk">Uç noktalar içi boş: aralıkta değiller.</span>'
+        : '<span class="x-yazi">En küçük değer: f(' + sayi(a) + ") = " + sayi(a) + '</span> · <span class="y-yazi">En büyük değer: f(' + sayi(b) + ") = " + sayi(b) + "</span><br><span class=\"soluk\">Uç noktalar içi dolu: aralıktalar.</span>");
+      document.getElementById("d5-yaklas").hidden = !acikAralik;
+      yaklasAdim = 0; yaklasYaz(b);
+    }
+    function yaklasYaz(b) {
+      // b'ye soldan yaklaşan sayı: b − 0,1 → b − 0,01 → …
+      const fark = Math.pow(10, -(yaklasAdim + 1));
+      const deger = (b - fark).toFixed(yaklasAdim + 1);
+      document.getElementById("d5-yaklas-sayi").textContent = deger.replace("-", "−").replace(".", ",");
+      document.getElementById("d5-yaklas-yazi").textContent = yaklasAdim === 0
+        ? "Bu sayı aralıkta. Ama en büyüğü mü? Düğmeye bas."
+        : "Hâlâ " + sayi(b) + "'ten küçük, yani aralıkta. Ama bundan daha büyüğü yine var! Bu böyle sonsuza kadar sürer, en büyük sayıyı hiç bulamazsın.";
+    }
+    document.getElementById("d5-yaklas-dugme").addEventListener("click", function () {
+      if (yaklasAdim < 6) yaklasAdim++;
+      yaklasYaz(Number(document.getElementById("d5-b").value));
+      if (typeof gsap !== "undefined") gsap.fromTo("#d5-yaklas-sayi", { scale: 1.25 }, { scale: 1, duration: 0.4 });
+    });
+    ["d5-a", "d5-b"].forEach(function (id) { document.getElementById(id).addEventListener("input", d5Ciz); });
+    document.getElementById("d5-kapali").addEventListener("click", function () { acikAralik = false; this.classList.add("secili-dugme"); document.getElementById("d5-acik").classList.remove("secili-dugme"); d5Ciz(); });
+    document.getElementById("d5-acik").addEventListener("click", function () { acikAralik = true; this.classList.add("secili-dugme"); document.getElementById("d5-kapali").classList.remove("secili-dugme"); d5Ciz(); });
+    d5Ciz();
+    document.getElementById("d5-s1").dataset.geri = "d5-geri";
+    document.getElementById("d5-s2").dataset.geri = "d5-geri";
+    secenekKur("d5-s1", [["−2", false, "−2 en küçük değer. En büyük için aralığın sonuna bak."], ["0", false, "Aralığın sonuna doğru f(x) daha da büyüyor."], ["3", true], ["Yoktur", false, "Kapalı aralıkta uçlar dahil, 3'e ulaşılır."]], function () {
+      geriYaz("d5-geri", "Doğru! Uçlar dahil olduğu için f(3) = 3 en büyük değer.", true);
+      document.getElementById("d5-s2-metin").hidden = false;
+      document.getElementById("d5-s2").hidden = false;
+    });
+    secenekKur("d5-s2", [["3", false, "Açık aralıkta 3 dahil değil. “Uçlar dahil değil” düğmesine basıp “Daha da yaklaş”ı dene."], ["2,9", false, "2,99 daha büyük ve o da aralıkta."], ["Yoktur", true]], function () {
+      geriYaz("d5-geri", "Doğru! Hangi sayıyı söylersen söyle, 3'e daha yakın bir sayı vardır.", true);
+      document.getElementById("d5-aciklama").hidden = false;
+      Ilerleme.xpEkle(10);
+      Bolum.tamam();
+    });
+    /* ---------- ADIM 6: BİRE BİR ----------
+       Yatay çizgi testi: Çizgi, f(x) = x'e her yükseklikte bir kez değer. */
+    const g6 = new Grafik(document.getElementById("g6"), Object.assign({}, ALAN, { izle: false }));
+    g6.dogru(ayna, { anim: false });
+    function d6Ciz() {
+      const y = Number(document.getElementById("d6-y").value);
+      document.getElementById("d6-y-yazi").textContent = sayi(y);
+      g6.temizle("noktalar"); g6.temizle("ust");
+      g6.cizgi(-4, y, 5, y, "yatay-test");
+      g6.nokta(y, y, { sinif: "dogru", etiket: "(" + sayi(y) + ", " + sayi(y) + ")", anim: false, r: 11, etiketKonum: y > 2 ? "sol-ust" : "sag-ust" });
+      const r = document.getElementById("d6-rozet");
+      r.className = "isaret-rozet poz";
+      r.innerHTML = "Çizgi doğruya <b>1 kez</b> değiyor. " + sayi(y) + " çıktısını veren tek girdi: x = " + sayi(y) + ".";
+    }
+    document.getElementById("d6-y").addEventListener("input", d6Ciz);
+    d6Ciz();
+    document.getElementById("d6-secenekler").dataset.geri = "d6-geri";
+    secenekKur("d6-secenekler", [
+      ["Her öğrenci → doğum ayı", false, "İki öğrenci aynı ayda doğabilir: farklı girdi, aynı çıktı."],
+      ["Her öğrenci → okul numarası", true],
+      ["Her insan → göz rengi", false, "Birçok insanın göz rengi aynı: farklı girdi, aynı çıktı."]
+    ], function () {
+      geriYaz("d6-geri", "Doğru! Farklı öğrencilerin numaraları hep farklıdır. f(x) = x de bire birdir: Yatay çizgi grafiğe hep tek bir kez değiyor.", true);
+      Ilerleme.xpEkle(10);
+      Bolum.tamam();
+    });
+
+    /* ---------- ADIM 7: KANIT ----------
+       Solda iki sayıyla deneme, sağda a ve b harfleriyle kanıt adımlarını doğru sıraya dizme. */
+    function d7Ciz() {
+      const x1 = Number(document.getElementById("d7-x1").value), x2 = Number(document.getElementById("d7-x2").value);
+      document.getElementById("d7-x1-yazi").textContent = sayi(x1);
+      document.getElementById("d7-x2-yazi").textContent = sayi(x2);
+      document.getElementById("d7-f1").textContent = sayi(x1);
+      document.getElementById("d7-f2").textContent = sayi(x2);
+      const y = document.getElementById("d7-yorum");
+      if (x1 < x2) { y.className = "geri-bildirim dogru"; y.textContent = sayi(x1) + ", " + sayi(x2) + "'den küçük. Çıktılar da öyle: " + sayi(x1) + " < " + sayi(x2) + ". Küçük sayı küçük çıktı verdi."; }
+      else { y.className = "geri-bildirim yanlis"; y.textContent = "a'yı b'den küçük seç."; }
+    }
+    ["d7-x1", "d7-x2"].forEach(function (id) { document.getElementById(id).addEventListener("input", d7Ciz); });
+    d7Ciz();
+    const ISPAT = [
+      "a ve b herhangi iki sayı olsun. a, b'den küçük olsun.",
+      "Ayna makinesi sayıyı değiştirmez: f(a) = a ve f(b) = b.",
+      "a, b'den küçük olduğu için f(a) da f(b)'den küçüktür.",
+      "Küçük sayı hep küçük çıktı veriyor. O hâlde f(x) = x artandır."
+    ];
+    let ispatSira = 0;
+    const merdiven = document.getElementById("d7-merdiven");
+    ISPAT.forEach(function (m, i) {
+      const li = document.createElement("li");
+      li.className = "bos-basamak";
+      li.textContent = (i + 1) + ". adım…";
+      merdiven.appendChild(li);
+    });
+    ISPAT.map(function (m, i) { return i; }).sort(function () { return Math.random() - 0.5; }).forEach(function (i) {
+      const b = document.createElement("button");
+      b.className = "ispat-karti";
+      b.textContent = ISPAT[i];
+      b.addEventListener("click", function () {
+        if (i === ispatSira) {
+          const li = merdiven.children[i];
+          li.className = "dolu-basamak";
+          li.textContent = ISPAT[i];
+          b.remove();
+          ispatSira++;
+          if (typeof gsap !== "undefined") gsap.from(li, { opacity: 0, x: -20, duration: 0.35 });
+          if (ispatSira === ISPAT.length) {
+            geriYaz("d7-geri", "Kanıt tamam! a ve b yerine hangi sayıları koyarsan koy bu adımlar doğru kalır. Bu yüzden kanıt, birkaç örnekle denemekten daha güçlüdür.", true);
+            Ilerleme.xpEkle(15);
+            Bolum.tamam();
+          } else geriYaz("d7-geri", "Doğru adım!", true);
+        } else {
+          geriYaz("d7-geri", ispatSira === 0 ? "Önce sayılarımızı tanıtmalıyız: “… olsun” diye başlayan kart." : "Bu adım daha sonra gelir. Bir önceki adımdan ne çıkıyor?", false);
+          if (typeof gsap !== "undefined") gsap.fromTo(b, { x: -6 }, { x: 0, duration: 0.4, ease: "elastic.out(1, 0.3)" });
+        }
+      });
+      document.getElementById("d7-kartlar").appendChild(b);
+    });
+    /* ---------- ADIM 8: SORULAR (sadece bu durakta anlatılanlar) ---------- */
+    const SORULAR_2 = [
+      { soru: "f(x) = x ise f(−4) kaçtır?",
+        secenekler: ["4", "−4", "0", "−8"], dogru: 1,
+        aciklama: "Ayna makinesi: ne girerse aynısı çıkar. f(−4) = −4.", ipucu: "Girdi ne ise çıktı o." },
+      { soru: "f(x) = x fonksiyonunun tanım kümesi nedir?",
+        secenekler: ["Sadece pozitif sayılar", "Sadece tam sayılar", "Bütün gerçek sayılar (ℝ)", "Sadece 0"], dogru: 2,
+        aciklama: "Makineye her gerçek sayı girebilir: −3, 0, 2,5… Tanım kümesi ℝ.", ipucu: "Makineye 2,5 ya da −3 atabildin mi?" },
+      { soru: "f(x) = x hangi x değerlerinde pozitiftir?",
+        secenekler: ["x < 0", "x > 0", "Sadece x = 0", "Her zaman"], dogru: 1,
+        aciklama: "x pozitifse f(x) = x de pozitif. Grafiğin x ekseninin üstündeki kısmı.", ipucu: "Termometre: 0'ın üstü artı." },
+      { soru: "f(x) = x fonksiyonunun sıfırı nedir?",
+        secenekler: ["x = 1", "x = 0", "Sıfırı yoktur", "x = −1"], dogru: 1,
+        aciklama: "f(0) = 0. Doğru, x eksenini orijinde keser.", ipucu: "Hangi girdi 0 çıktısını verir?" },
+      { soru: "f(x) = x, [−3, 5] kapalı aralığında en küçük değeri kaçtır?",
+        secenekler: ["−3", "0", "5", "Yoktur"], dogru: 0,
+        aciklama: "Fonksiyon artan, en küçük değer aralığın başında: f(−3) = −3. Uçlar dahil.", ipucu: "Artan fonksiyonda en küçük değer aralığın hangi ucundadır?" },
+      { soru: "Aşağıdakilerden hangisi doğrudur?",
+        secenekler: ["f(x) = x'te iki farklı girdi aynı çıktıyı verebilir.",
+                     "f(x) = x bire birdir, çünkü farklı girdiler hep farklı çıktı verir.",
+                     "f(x) = x azalandır.",
+                     "f(x) = x'in (−1, 2) açık aralığında en büyük değeri 2'dir."], dogru: 1,
+        aciklama: "Ayna makinesinde farklı girdiler farklı çıktılar verir, yatay çizgi grafiğe hep bir kez değer. Açık aralıkta 2 dahil olmadığı için en büyük değer yoktur.", ipucu: "Yatay çizgi testini hatırla." }
+    ];
+    Bolum.sorular(document.getElementById("sorular"), SORULAR_2, function (dogruSayisi) {
+      Ilerleme.durakBitir(2);
+      document.getElementById("madalya-ikon").innerHTML = ODUL.ikon;
+      document.getElementById("bitis-yazi").textContent =
+        SORULAR_2.length + " sorunun " + dogruSayisi + " tanesini ilk denemede bildin. Bu durağın 3 oyunu açıldı: Eşini Bul, Ayna Avcısı, Artan 2048. Sırayla oyna!";
+      Bolum.ac(document.querySelectorAll(".adim").length - 1);
+      konfeti();
+    });
+
+    function konfeti() {
+      const renkler = ["#7C5CFA", "#4F8CFF", "#22B3A6", "#3DD68C", "#F5A524", "#FF8FC7"];
+      for (let i = 0; i < 60; i++) {
+        const p = document.createElement("span");
+        p.className = "konfeti";
+        p.style.left = Math.random() * 100 + "vw";
+        p.style.background = renkler[i % renkler.length];
+        p.style.animationDelay = Math.random() * 0.8 + "s";
+        document.body.appendChild(p);
+        setTimeout(function () { p.remove(); }, 3600);
+      }
+    }
+
+    Bolum.baslat();
   </script>
 </body>
 </html>

@@ -47,7 +47,22 @@ const Bolum = (function () {
     // Her adımdaki "Devam" düğmesi bir sonraki adımı açar
     adimlar.forEach(function (a) {
       const ileri = a.querySelector(".ileri");
-      if (ileri) ileri.addEventListener("click", function () { ac(simdiki + 1); });
+      if (!ileri) return;
+      ileri.addEventListener("click", function () { ac(simdiki + 1); });
+      // Numaralı adımlarda "Bu adımı atla" düğmesi: Takılan öğrenci (ya da sunum yapan) görevi çözmeden geçebilir.
+      if (!a.classList.contains("ek")) {
+        const atla = document.createElement("button");
+        atla.className = "dugme ikincil adim-atla";
+        atla.textContent = "Bu adımı atla →";
+        atla.title = "Görevi çözmeden sonraki adıma geç";
+        atla.addEventListener("click", function () { ac(simdiki + 1); });
+        // "Bu adımı atla" ve "Devam" yan yana, sağda dursun
+        const satir = document.createElement("div");
+        satir.className = "adim-dugmeleri";
+        ileri.parentNode.insertBefore(satir, ileri);
+        satir.appendChild(atla);
+        satir.appendChild(ileri);
+      }
     });
     ac(0);
   }
@@ -84,6 +99,8 @@ const Bolum = (function () {
   function tamam() {
     const ileri = adimlar[simdiki].querySelector(".ileri");
     if (ileri) { ileri.disabled = false; ileri.classList.add("hazir"); }
+    const atla = adimlar[simdiki].querySelector(".adim-atla");
+    if (atla) atla.hidden = true;     // görev bitince atlamaya gerek kalmaz
   }
 
   /* ---- Cümle kurma ----
@@ -148,11 +165,34 @@ const Bolum = (function () {
         '<p class="soru-metni">' + s.soru + "</p>" +
         '<div class="secenekler"></div>' +
         '<p class="geri-bildirim" role="status"></p>' +
-        '<div class="satir sag"><button class="dugme sonraki" hidden>' + (i === liste.length - 1 ? "Bitir" : "Sonraki soru") + "</button></div>";
+        '<div class="satir soru-alt">' +
+          '<button class="dugme ikincil soru-ipucu"' + (s.ipucu ? "" : " hidden") + '>İpucu</button>' +
+          '<button class="dugme ikincil soru-gec">Soruyu geç</button>' +
+          '<button class="dugme sonraki" hidden>' + (i === liste.length - 1 ? "Bitir" : "Sonraki soru") + "</button>" +
+        "</div>";
       const secKutu = kap.querySelector(".secenekler");
       const geri = kap.querySelector(".geri-bildirim");
       const sonraki = kap.querySelector(".sonraki");
+      const ipucuBtn = kap.querySelector(".soru-ipucu"), gecBtn = kap.querySelector(".soru-gec");
       let ilkDeneme = true;
+      function cozuldu() { ipucuBtn.hidden = true; gecBtn.hidden = true; sonraki.hidden = false; }
+      // İpucu: soruyu çözdürmez, yol gösterir. İpucu alan ilk denemede bilse de dişli kazanmaz.
+      ipucuBtn.addEventListener("click", function () {
+        ilkDeneme = false;
+        geri.className = "geri-bildirim";
+        geri.innerHTML = "<b>İpucu:</b> " + s.ipucu;
+        ipucuBtn.hidden = true;
+      });
+      // Soruyu geç: doğru cevabı ve açıklamayı gösterir, dişli verilmez.
+      gecBtn.addEventListener("click", function () {
+        ilkDeneme = false;
+        const butonlar = secKutu.querySelectorAll(".secenek");
+        butonlar.forEach(function (x) { x.disabled = true; });
+        butonlar[s.dogru].classList.add("dogru");
+        geri.className = "geri-bildirim";
+        geri.innerHTML = "<b>Doğru cevap " + "ABCD"[s.dogru] + ".</b> " + (s.aciklama || "");
+        cozuldu();
+      });
 
       s.secenekler.forEach(function (metin, j) {
         const b = document.createElement("button");
@@ -165,13 +205,14 @@ const Bolum = (function () {
             geri.className = "geri-bildirim dogru";
             geri.textContent = "Doğru! " + (s.aciklama || "");
             if (ilkDeneme) { dogruSayisi++; Ilerleme.xpEkle(10); }
-            sonraki.hidden = false;
+            cozuldu();
           } else {
             b.classList.add("yanlis");
             b.disabled = true;
             ilkDeneme = false;
             geri.className = "geri-bildirim yanlis";
             geri.textContent = "Olmadı, bir daha dene." + (s.ipucu ? " İpucu: " + s.ipucu : "");
+            if (ipucuBtn) ipucuBtn.hidden = true;
           }
         });
         secKutu.appendChild(b);
@@ -196,5 +237,60 @@ const Bolum = (function () {
     return d;
   }
 
-  return { baslat: baslat, ac: ac, tamam: tamam, simdiki: function () { return simdiki; }, cumleKur: cumleKur, sorular: sorular };
+  /* Hikâye animasyonu için video düğmeleri: 5 sn geri, Durdur / Devam et, 5 sn ileri (siyah SVG simgeler).
+     "Tekrar izle" düğmesinin yanına eklenir. Geri/ileri sararken animasyon baştan sessizce
+     hedef saniyeye kadar yeniden oynatılır; böylece altyazı ve sahne o ana uygun olur. */
+  function hikayeKontrol(tl) {
+    const tekrar = document.getElementById("hk-tekrar");
+    if (!tl || !tekrar) return;
+    const kap = tekrar.parentNode;
+    // Siyah, sade simgeler (emoji yerine): yarım daire ok, oynat, durdur
+    const SIMGE = {
+      geri: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7.5A7 7 0 1 1 5 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M3.2 4.4 7.6 7.4 3.4 10.2Z" fill="currentColor"/></svg>',
+      ileri: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 7.5A7 7 0 1 0 19 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M20.8 4.4 16.4 7.4 20.6 10.2Z" fill="currentColor"/></svg>',
+      oynat: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5Z" fill="currentColor"/></svg>',
+      durdur: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5.5" width="4" height="13" rx="1" fill="currentColor"/><rect x="13.5" y="5.5" width="4" height="13" rx="1" fill="currentColor"/></svg>'
+    };
+    function dugme(metin, baslik, is) {
+      const b = document.createElement("button");
+      b.className = "dugme ikincil hk-kontrol";
+      b.innerHTML = metin; b.title = baslik; b.setAttribute("aria-label", baslik);
+      b.addEventListener("click", is);
+      kap.insertBefore(b, tekrar);
+      return b;
+    }
+    function git(t) {
+      const oynuyordu = !tl.paused() && tl.progress() < 1;
+      t = Math.max(0, Math.min(tl.duration(), t));
+      tl.pause();
+      // İleri sararken kaldığı yerden devam etmesi yeter; geri sararken sahne baştan kurulmalı
+      if (t < tl.time()) tl.seek(0, false);   // başa dön (sahneyi sıfırlayan ilk adımlar çalışır)
+      tl.seek(t, false);                      // hedefe kadar bütün adımları sırayla uygula
+      if (oynuyordu) tl.play();
+      durumYaz();
+    }
+    const geri = dugme(SIMGE.geri + "<span>5 sn</span>", "5 saniye geri", function () { git(tl.time() - 5); });
+    const oynat = dugme(SIMGE.durdur + "<span>Durdur</span>", "Durdur ya da devam et", function () {
+      if (tl.progress() >= 1) { tl.restart(); }
+      else tl.paused(!tl.paused());
+      durumYaz();
+    });
+    const ileri = dugme("<span>5 sn</span>" + SIMGE.ileri, "5 saniye ileri", function () { git(tl.time() + 5); });
+    // Düğmenin içi sadece durum değişince yenilenir. (Her karede yenilemek tıklamaları yutuyordu.)
+    let sonDurum = null;
+    function durumYaz() {
+      const durdu = tl.paused() || tl.progress() >= 1;
+      if (durdu === sonDurum) return;
+      sonDurum = durdu;
+      oynat.innerHTML = durdu ? SIMGE.oynat + "<span>Devam et</span>" : SIMGE.durdur + "<span>Durdur</span>";
+    }
+    tl.eventCallback("onUpdate", durumYaz);
+    tl.eventCallback("onComplete", (function (eski) { return function () { if (eski) eski(); durumYaz(); }; })(tl.eventCallback("onComplete")));
+    tekrar.addEventListener("click", function () { setTimeout(durumYaz, 0); });
+    const atla = document.getElementById("hk-atla");
+    if (atla) atla.addEventListener("click", function () { setTimeout(durumYaz, 0); });
+    durumYaz();
+  }
+
+  return { hikayeKontrol: hikayeKontrol, baslat: baslat, ac: ac, tamam: tamam, simdiki: function () { return simdiki; }, cumleKur: cumleKur, sorular: sorular };
 })();
